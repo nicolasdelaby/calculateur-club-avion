@@ -32,7 +32,10 @@ HYPOTHESES = [
     "(CADRAGE § 3b : « le calcul par paliers comptait une inspection de trop »). Choix recoupé par le témoin 78,2 $/h de R01.",
     "H5 Carburant payé par le membre : hors P&L de l'exploitant (montré à part, non compté dans les variables).",
     "H6 Heures retenues = membres × heures par membre, plafonnées par la capacité "
-    "((365 × (1 − météo %) − jours de maintenance) × heures par jour ÷ blocage). Statut « Sur capacité » si la demande dépasse.",
+    "((365 × (1 − météo %) − jours de maintenance) × heures par jour ÷ blocage). Statut « Sur capacité » si la demande dépasse. "
+    "[Corrigé le 06/12/2026 : avec une section [utilisation.pointes], les heures perdues se comptent mois par mois "
+    "(saison, météo plus mauvaise l'hiver, fins de semaine pleines, report en semaine), règle de la page retenue comme "
+    "référence ; ce volet n'est donc plus indépendant de la page.]",
     "H7 Coût d'acquisition (à acheter) = prix + améliorations + frais + taxes non récupérables ; chaque taxe (TPS, TVQ) "
     "porte sur les lignes soumises : le prix selon la provenance (QC particulier : aucune ; QC entreprise, É.-U., Europe : TPS + TVQ ; "
     "autre province : TPS seule), améliorations et frais taxés sauf « taxable = false » ou « tps/tvq = false » (H18-H19, 06/12/2026). "
@@ -79,6 +82,34 @@ def capacite(f):
     resa = jours * v(c.get("heures_par_jour"))
     blocage = v(p.get("blocage"), 1.0) or 1.0
     return resa / blocage
+
+
+# H6 (pointes) : forme de la météo dans l'année, hiver plus mauvais, ramenée à la moyenne meteo_pct de la fiche
+FORME_METEO = [1.6, 1.6, 1.4, 1.0, 0.7, 0.6, 0.6, 0.6, 0.7, 0.9, 1.3, 1.6]
+JOURS_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+
+def heures_perdues(f, demande):
+    """Heures demandées mais non volées, mois par mois. Fin de semaine = 3 jours sur 7, semaine = 4 ;
+    un jour offre (1 − météo du mois) × heures par jour ÷ blocage heures facturées. Le trop-plein de fin de
+    semaine est perdu, sauf la part reportée en semaine (elle-même plafonnée)."""
+    c = f.get("utilisation", {}).get("capacite", {})
+    p = f.get("utilisation", {}).get("pointes", {})
+    saison = v(p.get("saison_pct"))
+    total_saison, forme_moy = sum(saison), sum(FORME_METEO) / 12
+    perdues = 0.0
+    for m in range(12):
+        dem_mois = demande * saison[m] / total_saison
+        meteo_mois = min(0.95, v(c["meteo_pct"]) / 100 * FORME_METEO[m] / forme_moy)
+        jours = JOURS_MOIS[m] - v(c.get("jours_maintenance")) / 12
+        offre_jour = (1 - meteo_mois) * v(c["heures_par_jour"]) / v(p["blocage"])
+        fs = dem_mois * v(p["part_fin_semaine_pct"]) / 100
+        exces_fs = max(0.0, fs - jours * 3 / 7 * offre_jour)
+        report = v(p["report_pct"]) / 100
+        dem_sem = dem_mois - fs + exces_fs * report
+        exces_sem = max(0.0, dem_sem - jours * 4 / 7 * offre_jour)
+        perdues += exces_fs * (1 - report) + exces_sem
+    return perdues
 
 
 def pret(emprunt, taux_pct, duree):
@@ -263,7 +294,13 @@ def calculer(f, mode=None, H=None, P=None, marge_visee=None):
         demande = H
     cap = capacite(f)
     statut = "OK"
-    if cap is not None and demande > cap:
+    pointes = f.get("utilisation", {}).get("pointes")
+    if pointes and f.get("utilisation", {}).get("capacite", {}).get("meteo_pct") is not None:
+        perdues = heures_perdues(f, demande)
+        if perdues > 1e-9:
+            statut = "Sur capacité"
+            H = demande - perdues
+    elif cap is not None and demande > cap:
         statut = "Sur capacité"
         H = cap
     P = v(f["revenus"].get("tarif_moyen_ht")) if P is None else P

@@ -229,7 +229,7 @@ function creerMoteur(F){
     const baseCapital = () => achat() ? acquisition().cout : P.valeur;
     // prêt à mensualités constantes : équivalent de financement() de calcul.py (à acheter : emprunt = coût d'acquisition − apport)
     function financement(){
-      const emprunt = achat() ? Math.max(0, acquisition().cout - (P.apport || 0)) : (P.emprunt || 0), taux = (P.tauxp || 0) / 100, ans = P.duree == null ? 10 : Math.max(1, P.duree);
+      const emprunt = achat() ? Math.max(0, acquisition().cout - (P.apport || 0)) + (P.empSup || 0) : (P.emprunt || 0), taux = (P.tauxp || 0) / 100, ans = P.duree == null ? 10 : Math.max(1, P.duree);
       if (emprunt <= 0) return {emprunt: 0, paiement_annuel: 0, interets_moyens: 0, interets_an1: 0, mens: 0, ans};
       const i = taux / 12, n = ans * 12;
       const mens = i === 0 ? emprunt / n : emprunt * i / (1 - Math.pow(1 + i, -n));
@@ -261,7 +261,11 @@ function creerMoteur(F){
   // H23 (06/12/2026) : projet d'achat — on saisit l'apport, l'emprunt nécessaire = coût d'acquisition − apport.
   // Sans apport dans la fiche : apport de départ = coût − emprunt de la fiche (mêmes chiffres qu'avant au départ).
   if (ACHAT_OK) { const fa = (F.financement || {}).apport, a0 = avec(DEFAUT).acquisition();
-    DEFAUT.apport = fa != null ? (v(fa) || 0) : Math.max(0, a0.cout - (DEFAUT.emprunt || 0) - a0.amEmp); }
+    // Sans apport, l'emprunt de la fiche peut dépasser le coût d'acquisition (travaux, réserve de départ) : le surplus
+    // est gardé à part (empSup) et s'ajoute à l'emprunt nécessaire, comme dans calcul.py (décision du 06/12/2026, cas R14c).
+    const brut = (DEFAUT.emprunt || 0) + a0.amEmp;
+    DEFAUT.apport = fa != null ? (v(fa) || 0) : Math.max(0, a0.cout - brut);
+    DEFAUT.empSup = fa != null ? 0 : Math.max(0, brut - a0.cout); }
 
   return {DEFAUT, avec, v, TAXES, LIGNES, get, lib, PHK, FXK, MOT_CAD, HEL_CAD, ANN_ANCIENNE, HORS_ACHAT, ACHAT_OK, AVEC_PT, BUD, CAPA, PT,
     CARB_H, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME};
