@@ -2192,7 +2192,7 @@ id("methode").innerHTML = `<ul>
   <li><b>Stratégies :</b> 1) − rabais × tarif × heures de référence des mois choisis ${REF.length ? `(moyenne ${REF.join("-")}, ${AN} en cours exclu)` : "(historique à obtenir)"} + heures en plus × (tarif × (1 − rabais) − coût variable) ; 2) et 3) pilotes × heures par pilote × marge sur coûts variables ; 4) tarif moyen = somme (part des heures × prix du bloc), comparé à la grille d'aujourd'hui.</li>
   ${ARRET.length ? `<li><b>Avion au sol :</b> heures de ${MOISL[ARRET[0]-1]} à ${MOISL[ARRET[ARRET.length-1]-1]} ${AN} comparées à la moyenne ${REF.join("-")} des mêmes mois, × marge sur coûts variables.</li>` : ""}
   ${MT.length ? `<li><b>Marché :</b> relevé de ${MT.length} tarifs${DATE_MAR ? " du " + esc(DATE_MAR) : ""}, 1 $ US = ${DEFAUT.taux.toLocaleString("fr-CA")} $ CA, carburant retiré des tarifs « tout compris ». Échantillon, pas un inventaire.</li>` : ""}
-  <li><b>Sources :</b> fiche ${immat ? esc(immat) : "de l'avion"} (TOML)${SRC ? `, ${esc(SRC)} (heures, tarifs, pilotes ; aucune donnée nominative)` : ""}, calcul de référence <code>calcul.py</code>.</li></ul>`;
+  <li><b>Sources :</b> fiche ${immat ? esc(immat) : "de l'avion"} (TOML)${SRC ? `, ${esc(SRC)} (heures, tarifs, pilotes ; aucune donnée nominative)` : ""}, calcul <code>calcul/moteur.js</code>, vérifié par une recette indépendante.</li></ul>`;
 
 // =====================================================================
 function drawCtl(){

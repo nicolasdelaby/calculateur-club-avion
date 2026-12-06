@@ -33,7 +33,7 @@ l'avion et leur récupérabilité.
 
 ## Utilisation
 
-Python 3.11 ou plus récent, sans bibliothèque externe.
+Python 3.11 ou plus récent pour fabriquer la page, Node pour la recette ; aucune bibliothèque externe.
 
 ```bash
 # 1. Copier la fiche d'exemple et la remplir avec les chiffres de votre avion
@@ -41,9 +41,6 @@ cp fiches/exemple.toml fiches/mon-avion.toml
 
 # 2. Fabriquer la page interactive
 python3 page.py fiches/mon-avion.toml -o mon-avion.html
-
-# 3. (facultatif) Le même calcul en texte, dans le terminal
-python3 calcul.py fiches/mon-avion.toml
 ```
 
 Dans la page, tout se règle aussi à la main ; « Valeurs de départ » revient à la fiche.
@@ -56,20 +53,19 @@ Dans la page, tout se règle aussi à la main ; « Valeurs de départ » revient
 | `page.py` | Fabrique la page à partir d'une fiche et de `gabarit.html` |
 | `calcul/moteur.js` | Le calcul de la page, sans interface : `page.py` l'insère dans la page, la recette le vérifie |
 | `gabarit.html` | La page (HTML, CSS, JavaScript de l'interface) |
-| `calcul.py` | Le calcul de référence, en Python |
 | `public/index.html` | La page de la fiche d'exemple |
-| `tests/` | Recette : un oracle écrit indépendamment refait chaque calcul et le compare à `calcul.py` |
+| `tests/` | Recette : un oracle écrit indépendamment refait chaque calcul et le compare à `calcul/moteur.js` |
 
 ## Tests
 
 ```bash
 cd tests
-python3 oracle.py && python3 comparer.py && python3 verifier.py && node moteur.js
+python3 oracle.py && python3 variantes.py && node moteur.js
 ```
 
-`oracle.py` calcule les valeurs attendues de 18 cas (variantes de la fiche d'exemple : comptant, taux 0 %,
-améliorations, 50 h, sur capacité…), `comparer.py` lance `calcul.py` sur les mêmes fiches, `verifier.py`
-rapproche les deux, `moteur.js` (Node, sans bibliothèque) fait de même avec le calcul de la page. Attendu : 0 écart.
+`oracle.py` calcule les valeurs attendues de 20 cas (variantes de la fiche d'exemple : comptant, taux 0 %,
+améliorations, 50 h, sur capacité…), `variantes.py` fabrique les fiches de ces cas, `moteur.js` les calcule
+avec le moteur de la page et rapproche les deux. Attendu : 0 écart.
 
 ## Licence
 

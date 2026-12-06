@@ -1,5 +1,5 @@
 // Calculateur club avion : le calcul, sans interface.
-// Un seul exemplaire, utilisé par la page (page.py l'insère dans gabarit.html) et par la recette (tests/moteur.js, sous node).
+// Un seul exemplaire (l'ancien calcul.py est retiré depuis le 06/12/2026), utilisé par la page (page.py l'insère dans gabarit.html) et par la recette (tests/moteur.js, sous node).
 // creerMoteur(fiche) lit la fiche et rend les valeurs de départ (DEFAUT) ; avec(P) rend les fonctions de calcul
 // pour un jeu de paramètres P (les valeurs de départ, ou celles que l'utilisateur a modifiées dans la page).
 "use strict";
@@ -65,10 +65,10 @@ function creerMoteur(F){
   for (let i = LIGNES.length - 1; i >= 0; i--) { const x = get(LIGNES[i][3]);
     if (x === undefined || (LIGNES[i][0] === "hmo" && x && typeof x === "object" && "heures" in x)) LIGNES.splice(i, 1); }   // section absente de la fiche   // section absente de la fiche
   const DEFAUT = {};
-  // H31-H32 (06/12/2026) : gestion = coût horaire × heures par mois × 12 ; licences = somme de sous-postes (comme val_fixe() de calcul.py)
+  // H31-H32 (06/12/2026) : gestion = coût horaire × heures par mois × 12 ; licences = somme de sous-postes
   const valFixe = x => x && typeof x === "object" && "taux_horaire" in x ? (v(x.taux_horaire) || 0) * (v(x.heures_mois) || 0) * 12
     : x && typeof x === "object" && Array.isArray(x.postes) ? x.postes.reduce((a, p) => a + valPoste(p), 0) : v(x);
-  // H46 (06/12/2026) : une pièce = prix d'une intervention (pièces + main-d'œuvre) toutes les X h → $ par heure (val_poste() de calcul.py)
+  // H46 (06/12/2026) : une pièce = prix d'une intervention (pièces + main-d'œuvre) toutes les X h → $ par heure
   function valPoste(p){ if ("toutes_h" in p) { const h = v(p.toutes_h) || 0; return h > 0 ? (v(p.prix) || 0) / h : 0; } return v(p.valeur) || 0; }
   LIGNES.forEach(([k,,,p,kind]) => DEFAUT[k] = kind === "fix" || p[1] === "par_heure" ? valFixe(get(p)) : v(get(p)));
   DEFAUT.imode = {};       // H44 : inspections en détail ou au forfait
@@ -103,13 +103,13 @@ function creerMoteur(F){
   const ACHAT_OK = "prix" in DEFAUT;                                  // un prix d'avion dans la fiche
   DEFAUT.mode = (F.capital && ["a_acheter", "projet_achat"].includes(F.capital.mode) && ACHAT_OK) ? "achat" : "deja";
   // H18-H19 (06/12/2026) : provenance → taxes sur le prix ; améliorations et frais : cases TPS / TVQ par ligne ; acheteur inscrit → récupérables
-  const PROV = {qc_particulier: {lib: "Québec, particulier", tps: false, tvq: false},   // même table que PROVENANCES de calcul.py
+  const PROV = {qc_particulier: {lib: "Québec, particulier", tps: false, tvq: false},
     qc_entreprise: {lib: "Québec, entreprise", tps: true, tvq: true},
     autre_province: {lib: "Autre province", tps: true, tvq: false},
     etats_unis: {lib: "États-Unis", tps: true, tvq: true},
     europe: {lib: "Europe", tps: true, tvq: true}};
   const TXK = ["tps", "tvq"];
-  const taxeeL = (a, c) => a.taxable === false ? false : a[c] !== false;               // même règle que taxee() de calcul.py
+  const taxeeL = (a, c) => a.taxable === false ? false : a[c] !== false;
   const txL = a => ({tps: taxeeL(a, "tps"), tvq: taxeeL(a, "tvq"), tps0: taxeeL(a, "tps"), tvq0: taxeeL(a, "tvq")});
   const ligneL = (a, extra = {}) => ({lib: a.libelle || "Autre", val: v(a.valeur) || 0, prop: v(a.valeur) || 0, q: a.qualite || "estime", note: a.note || "", ajout: false, ...txL(a), ...extra});
   DEFAUT.prov = PROV[ACQ.provenance] ? ACQ.provenance : "qc_entreprise";
@@ -128,14 +128,14 @@ function creerMoteur(F){
   const EXIGE100 = !!F.inspections.exigee_100h, LISSER = !!F.inspections.lisser;
   const I50 = !!F.inspections.i50;
   // H50 (06/12/2026) : heures non facturées = heures par inspection × inspections de l'année (50 h, 100 h, annuelle) ;
-  // le nombre d'inspections dépend des heures moteur, qui comprennent ces vols : point fixe (heures_non_facturees() de calcul.py)
+  // le nombre d'inspections dépend des heures moteur, qui comprennent ces vols : point fixe
   const EC0 = F.variables.par_heure.entretien_courant;
   const HM_INSP = ["i50","i100"].some(n => F.inspections[n] && "vol_h" in F.inspections[n]) || !!(EC0 && typeof EC0 === "object" && "vol_h" in EC0);
   const ANNUELLE = "inspection_annuelle" in F.fixes || ANN_ANCIENNE;
 
   // ---------- fonctions de calcul pour un jeu de paramètres P ----------
   function avec(P){
-    // équivalent exact de heures_volees() de calcul.py
+    // heures réellement volées quand la demande se concentre (saison, météo, fins de semaine pleines)
     const JOURS_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     const FORME_METEO = [1.6, 1.6, 1.4, 1.0, 0.7, 0.6, 0.6, 0.6, 0.7, 0.9, 1.3, 1.6];
     function volees(dem){
@@ -171,8 +171,8 @@ function creerMoteur(F){
       }
       return hm;
     }
-    // H42 (06/12/2026) : main-d'œuvre d'une vidange = heures × taux ; appoints = 1 pinte toutes les X h (mêmes règles que calcul.py)
-    // H43 : entretien courant = (heures d'atelier × taux + pièces) toutes les X h de vol, ramené à l'heure (val_ph() de calcul.py)
+    // H42 (06/12/2026) : main-d'œuvre d'une vidange = heures × taux ; appoints = 1 pinte toutes les X h
+    // H43 : entretien courant = (heures d'atelier × taux + pièces) toutes les X h de vol, ramené à l'heure
     const ecMo = () => P.ech * P.ect, ecH = () => P.ecint > 0 ? (ecMo() + (P.ecp || 0)) / P.ecint : 0;
     const moVid = () => "hmoh" in P ? P.hmoh * P.hmot : (P.hmo || 0);
     const appQtH = () => "happh" in P ? (P.happh > 0 ? 1 / P.happh : 0) : (P.happ || 0);
@@ -180,13 +180,13 @@ function creerMoteur(F){
     const forfait = n => P.imode && P.imode[n] === "forfait" && (n + "f") in P;                          // H44 : prix forfaitaire
     const coutInsp = n => forfait(n) ? P[n + "f"] : (n + "t") in P ? P[n + "t"] * P[n + "h"] + (P[n + "p"] || 0) : (P[n] || 0);   // H41 : taux × heures + pièces
 
-    // ---------- calcul : équivalent de calcule() de calcul.py (option lisser comprise) ----------
+    // ---------- calcul des coûts pour H heures facturées au tarif donné (option lisser comprise) ----------
     function calc(H, tarif){
       const hm = HM_INSP ? hmInsp(H) : P.hmaint, ratio = P.ratio, tach = (H + hm) * ratio;
       const res = (cout, ih, ia) => cout / (REGIME === "prive" ? ih : Math.min(ih, ia * tach)) * ratio;
       const L = {};
       PHK.forEach(k => L[k] = k === "entretien_courant" && "ecint" in P ? ecH() : P["ph."+k]);
-      if (HUILE) {                                   // même règle que huile_par_h() de calcul.py
+      if (HUILE) {
         const vid = Math.max(tach / P.hint, 12 / (P.hmois || 12));
         L.huile = (vid * (P.hqt * P.hprix + (P.hfil || 0) + moVid()) + appQtH() * P.hprix * (H + hm)) / (H + hm);
       }
@@ -194,18 +194,18 @@ function creerMoteur(F){
       L.reserve_helice = res(coutHel(), P.helh ?? HEL_H, HEL_ANS);
       const n100 = !EXIGE100 ? 0 : LISSER ? Math.max(0, tach / 100 - 1) : Math.max(0, Math.ceil(tach / 100) - 1);
       L.inspections_100h = n100 * coutInsp("i100") / H;
-      // H41 : 50 h à 50, 150, 250… h moteur (même règle que calcul.py)
+      // H41 : 50 h à 50, 150, 250… h moteur
       if (I50) L.inspections_50h = (LISSER ? tach / 100 : Math.floor(tach / 50) - Math.floor(tach / 100)) * coutInsp("i50") / H;
       const sur = 1 + hm / H;
       for (const k in L) if (k !== "inspections_100h" && k !== "inspections_50h") L[k] *= sur;
       const varAP = Object.values(L).reduce((a,b)=>a+b,0);
-      const LF = {}; FXK.forEach(k => { if (!(achat() && HORS_ACHAT(k))) LF[k] = P["fx."+k]; });   // même règle que calcul.py
-      if (ANN_ANCIENNE) LF.inspection_annuelle = P.annuelle;                 // même règle que calcul.py
+      const LF = {}; FXK.forEach(k => { if (!(achat() && HORS_ACHAT(k))) LF[k] = P["fx."+k]; });
+      if (ANN_ANCIENNE) LF.inspection_annuelle = P.annuelle;
       P.autres.forEach((a, i) => LF["autre:" + i] = a.val);
       const fixes = Object.values(LF).reduce((a,b)=>a+b,0);
       const fin = financement(), base = baseCapital();
       const mise = Math.max(0, base - fin.emprunt);                         // apport : argent de l'exploitant immobilisé
-      const capital = base * P.dep / 100 + mise * P.opp / 100 + fin.interets_moyens;   // même règle que calcul.py
+      const capital = base * P.dep / 100 + mise * P.opp / 100 + fin.interets_moyens;
       const mcv = tarif - varAP;
       const prixTreso = (fixes + fin.paiement_annuel) / H + varAP;          // contrôle : variables + fixes + paiement du prêt
       return {H, tarif, hm, L, LF, n100, varAP, fixes, capital, mcv, carbu: CARB_H, fin, mise, base, prixTreso,
@@ -216,7 +216,7 @@ function creerMoteur(F){
         marge: mcv * H - fixes, resultat: mcv * H - fixes - capital,
         seuil: mcv > 0 ? fixes / mcv : Infinity};
     }
-    // coût d'acquisition d'un avion à acheter : équivalent de acquisition() de calcul.py
+    // coût d'acquisition d'un avion à acheter 
     function acquisition(){
       const prix = P.prix || 0, am = P.amel.reduce((a, x) => a + (x.val || 0), 0), fr = P.frais.reduce((a, x) => a + (x.val || 0), 0);
       const amEmp = P.amel.reduce((a, x) => a + (x.emp ? x.val || 0 : 0), 0);
@@ -227,7 +227,7 @@ function creerMoteur(F){
     }
     const achat = () => P.mode === "achat";
     const baseCapital = () => achat() ? acquisition().cout : P.valeur;
-    // prêt à mensualités constantes : équivalent de financement() de calcul.py (à acheter : emprunt = coût d'acquisition − apport)
+    // prêt à mensualités constantes (à acheter : emprunt = coût d'acquisition − apport)
     function financement(){
       const emprunt = achat() ? Math.max(0, acquisition().cout - (P.apport || 0)) + (P.empSup || 0) : (P.emprunt || 0), taux = (P.tauxp || 0) / 100, ans = P.duree == null ? 10 : Math.max(1, P.duree);
       if (emprunt <= 0) return {emprunt: 0, paiement_annuel: 0, interets_moyens: 0, interets_an1: 0, mens: 0, ans};
@@ -262,7 +262,7 @@ function creerMoteur(F){
   // Sans apport dans la fiche : apport de départ = coût − emprunt de la fiche (mêmes chiffres qu'avant au départ).
   if (ACHAT_OK) { const fa = (F.financement || {}).apport, a0 = avec(DEFAUT).acquisition();
     // Sans apport, l'emprunt de la fiche peut dépasser le coût d'acquisition (travaux, réserve de départ) : le surplus
-    // est gardé à part (empSup) et s'ajoute à l'emprunt nécessaire, comme dans calcul.py (décision du 06/12/2026, cas R14c).
+    // est gardé à part (empSup) et s'ajoute à l'emprunt nécessaire (décision du 06/12/2026, cas R14c).
     const brut = (DEFAUT.emprunt || 0) + a0.amEmp;
     DEFAUT.apport = fa != null ? (v(fa) || 0) : Math.max(0, a0.cout - brut);
     DEFAUT.empSup = fa != null ? 0 : Math.max(0, brut - a0.cout); }

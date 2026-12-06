@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Recette du moteur de la page (calcul/moteur.js) : rapproche ses résultats des valeurs de l'oracle (attendus.json),
-// sur les fiches variantes fabriquées par comparer.py (tests/fiches/R*.toml).
-// Ordre : python3 oracle.py && python3 comparer.py && node moteur.js
-// Code de retour 0 si aucun écart au-delà des tolérances d'arrondi (les mêmes que verifier.py), 1 sinon.
+// sur les fiches variantes fabriquées par variantes.py (tests/fiches/R*.toml).
+// Ordre : python3 oracle.py && python3 variantes.py && node moteur.js
+// Code de retour 0 si aucun écart au-delà des tolérances d'arrondi (celles de l'ancien verifier.py), 1 sinon.
 "use strict";
 const fs = require("fs"), path = require("path"), {execFileSync} = require("child_process");
 const {creerMoteur} = require("../calcul/moteur.js");
@@ -28,7 +28,7 @@ const ecarts = [], erreurs = [];
 let lus = 0;
 for (const cas of Object.keys(A)) {
   const f = path.join(ICI, "fiches", cas + ".toml");
-  if (!fs.existsSync(f)) { erreurs.push(`${cas} : fiche absente (lancer comparer.py)`); continue; }
+  if (!fs.existsSync(f)) { erreurs.push(`${cas} : fiche absente (lancer variantes.py)`); continue; }
   let s;
   try { s = resultats(lireToml(f)); } catch (e) { erreurs.push(`${cas} : ${e.message}`); continue; }
   const a = A[cas]; lus++;

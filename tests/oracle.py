@@ -2,7 +2,7 @@
 """Oracle indépendant du calculateur de coûts d'avion (recette, volet A).
 
 Écrit à partir de la spécification seule (README.md, fiche d'exemple et ses commentaires),
-sans lire calcul.py ni la page : il refait chaque calcul indépendamment.
+sans lire le calcul de la page : il refait chaque calcul indépendamment (sauf H6, voir HYPOTHESES).
 
 Usage :
     python3 oracle.py                 # calcule tous les cas R03-R20, écrit attendus.json

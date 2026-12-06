@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fabrique les fiches variantes (tests/fiches/, régénérées à chaque passage), lance calcul.py dessus et compare à l'oracle.
-Les fiches originales ne sont jamais modifiées."""
-import json, re, subprocess, sys
+"""Fabrique les fiches variantes (tests/fiches/, régénérées à chaque passage), à partir de la fiche d'exemple.
+La fiche d'exemple n'est jamais modifiée. Ensuite, node moteur.js les calcule et les rapproche de l'oracle."""
+import re
 from pathlib import Path
 import importlib.util
 
@@ -28,7 +28,7 @@ def tvq_nonrec(t):
     i = t.index('libelle = "TVQ"'); j = t.index("recuperable = true", i)
     return t[:j] + "recuperable = false" + t[j + len("recuperable = true"):]
 
-# tarif R13 = 1,10 × N3 de l'oracle (calcul.py n'a pas de saisie « marge visée »)
+# tarif R13 = 1,10 × N3 de l'oracle (la fiche n'a pas de saisie « marge visée »)
 r13 = O.calculer(O.charger(O.FICHE_EX), marge_visee=0.10)["tarif"]
 VAR = {
  "R03": E,
@@ -57,35 +57,8 @@ VAR = {
             r"^emprunt = \{", "apport = { valeur = 40000 }\nemprunt = {"),
 }
 
-def num(s): return float(s.replace(" ", "").replace(" ", "").replace(",", "."))
-
-def lancer(k, txt):
-    p = ICI / "fiches" / f"{k}.toml"; p.write_text(txt)
-    r = subprocess.run([sys.executable, str(ICI.parent / "calcul.py"), str(p)], capture_output=True, text=True)
-    out = r.stdout + r.stderr
-    d = {"brut": out, "code": r.returncode}
-    try:
-        H = num(re.search(r"scénario de référence ([\d.]+) h", out).group(1))
-        d["heures"] = H
-        d["variables_h"] = num(re.search(r"= total\s+([-\d.]+)\n", out).group(1))
-        d["fixes_an"] = num(re.search(r"COÛTS FIXES.*?= total\s+([\d  ]+)\n", out, re.S).group(1))
-        d["cap_possession"] = num(re.search(r"\((?:capital|possession|capital investi) : [^)]*\)\s+([\d  ]+)", out).group(1))
-        m = re.search(r"plancher ([-\d.]+) · exploitation ([-\d.]+) · capital compris ([-\d.]+) · trésorerie ([-\d.]+)", out)
-        d["prix_min"] = dict(n1=num(m[1]), n2=num(m[2]), n3=num(m[3]), tresorerie=num(m[4]))
-        d["cap_paiement_pret"] = (d["prix_min"]["tresorerie"] - d["prix_min"]["n2"]) * H
-        ls = re.search(r"Seuil de rentabilité : (.*)", out).group(1)
-        nums = re.findall(r"([-\d  ]+|[^\d·]+?) h", ls)
-        sm = re.search(r"(\S+) h \(exploitation\) · (\S+) h \(capital compris\) · seuil de trésorerie (\S+) h", ls)
-        d["seuils"] = dict(n2=sm[1], n3=sm[2], tresorerie=sm[3]) if sm else ls
-        d["taux_marge"] = num(re.search(r"capital compris\) : ([-\d.]+) %", out).group(1)) / 100
-        b = re.search(r"base ([\d  ]+) \$", out); d["cap_base"] = num(b.group(1)) if b else None
-    except Exception as e:
-        d["erreur_lecture"] = repr(e)
-    return d
-
 if __name__ == "__main__":
     (ICI / "fiches").mkdir(exist_ok=True)
-    res = {k: lancer(k, t) for k, t in VAR.items()}
-    (ICI / "fiches" / "_sorties-calcul.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
-    for k, d in res.items():
-        print(k, {x: y for x, y in d.items() if x != "brut"})
+    for k, t in VAR.items():
+        (ICI / "fiches" / f"{k}.toml").write_text(t)
+    print(f"{len(VAR)} fiches variantes → {ICI / 'fiches'}")

@@ -5,7 +5,7 @@ __pycache__/
 # Fichiers système macOS
 .DS_Store
 
-# Sorties des tests : régénérées par oracle.py et comparer.py (voir README, « Tests »)
+# Sorties des tests : régénérées par oracle.py et variantes.py (voir README, « Tests »)
 tests/attendus.json
 tests/fiches/
 
