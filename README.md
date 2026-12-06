@@ -69,3 +69,8 @@ python3 oracle.py && python3 comparer.py && python3 verifier.py
 `oracle.py` calcule les valeurs attendues de 18 cas (variantes de la fiche d'exemple : comptant, taux 0 %,
 améliorations, 50 h, sur capacité…), `comparer.py` lance `calcul.py` sur les mêmes fiches, `verifier.py`
 rapproche les deux. Attendu : 0 écart.
+
+## Licence
+
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) : libre de l'utiliser, le modifier et le
+partager en citant l'auteur (Nicolas Delaby), **pas d'usage commercial**. Texte complet : `LICENSE`.
