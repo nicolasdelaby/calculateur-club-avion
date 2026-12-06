@@ -71,7 +71,8 @@ function creerMoteur(F){
   // H46 (06/12/2026) : une pièce = prix d'une intervention (pièces + main-d'œuvre) toutes les X h → $ par heure (val_poste() de calcul.py)
   function valPoste(p){ if ("toutes_h" in p) { const h = v(p.toutes_h) || 0; return h > 0 ? (v(p.prix) || 0) / h : 0; } return v(p.valeur) || 0; }
   LIGNES.forEach(([k,,,p,kind]) => DEFAUT[k] = kind === "fix" || p[1] === "par_heure" ? valFixe(get(p)) : v(get(p)));
-  DEFAUT.imode = {};       // H44 : inspections en détail ou au forfait ["i50","i100"].forEach(n => { const x = F.inspections[n]; if (x) DEFAUT.imode[n] = x.mode === "forfait" ? "forfait" : "detail"; });
+  DEFAUT.imode = {};       // H44 : inspections en détail ou au forfait
+  ["i50","i100"].forEach(n => { const x = F.inspections[n]; if (x) DEFAUT.imode[n] = x.mode === "forfait" ? "forfait" : "detail"; });
   DEFAUT.vpost = {};          // H41 : postes $/h faits de sous-postes (autres pièces majeures)
   PHK.forEach(k => { const x = F.variables.par_heure[k];
     if (x && Array.isArray(x.postes)) DEFAUT.vpost[k] = x.postes.map(p => ({lib: p.libelle || "Poste", val: valPoste(p), note: p.note || "", ajout: false,
