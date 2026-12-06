@@ -32,6 +32,7 @@ p{margin:0 0 10px;max-width:68ch}
 .card{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin:0 0 18px;scroll-margin-top:96px}
 .num{font-variant-numeric:tabular-nums}
 .pos{color:var(--good-ink)}.neg{color:var(--bad-ink)}
+.tile .mise b.pos{color:var(--good-ink)}.tile .mise b.neg{color:var(--bad-ink)}
 .muted{color:var(--text-muted)}
 .hint{color:var(--text-secondary);font-size:15px;margin:-6px 0 12px}
 
@@ -443,7 +444,7 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 
 #acq-total,#fin-mise{margin-bottom:6px}
 #capi-rows{margin-top:10px}
-.prow{display:grid;grid-template-columns:minmax(190px,1fr) 1.2fr 1fr 1fr;gap:14px 24px;align-items:end}
+.prow{display:grid;grid-template-columns:minmax(190px,1fr) 2fr;gap:14px 24px;align-items:end}
 .tile.sug{border-top:4px solid var(--series-3)}
 table.mbr{width:100%;margin-top:10px;border-collapse:collapse}table.mbr th,table.mbr td{vertical-align:middle;padding:3px 10px;font-size:14px;text-align:right;border-bottom:1px solid var(--grid)}
 table.mbr th:first-child{text-align:left}table.mbr thead th{font-size:13px;font-weight:600;color:var(--text-muted)}

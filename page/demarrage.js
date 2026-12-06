@@ -10,7 +10,7 @@ function drawCtl(){
     const occ = cap ? P.Hd / cap * 100 : 0, cls = over ? "ko" : perd ? "lim" : "ok";
     st.className = "st " + cls; st.textContent = over ? "✕ Sur capacité" : perd ? "≈ À la limite" : "✓ Sous capacité";
     d.textContent = perd ? `−${nf0.format(P.HP.p)} h` : `${nf0.format(occ)} %`;
-    id("chk-i").innerHTML = I(`${over ? `Les membres demandent ${nf0.format(P.Hd)} h, plus que la capacité de l'avion (${nf0.format(cap)} h).` : perd ? `Les fins de semaine sont pleines : une partie des heures demandées est perdue.` : `L'avion a de la place : aucune heure perdue. Occupation : ${nf0.format(P.Hd)} h demandées ÷ ${nf0.format(cap || 0)} h de capacité = ${nf0.format(occ)} %.`}\nHeures réellement volées : ${nf0.format(P.Hd)} h demandées − ${nf0.format(P.HP.p)} h perdues quand l'avion est déjà réservé = ${nf0.format(P.H)} h. C'est ce chiffre qui sert aux coûts, au prix et aux scénarios.`, "Check"); }
+    id("chk-i").innerHTML = I(`${over ? `Les membres demandent ${nf0.format(P.Hd)} h, plus que la capacité de l'avion (${nf0.format(cap)} h).` : perd ? `Les fins de semaine sont pleines : une partie des heures demandées est perdue.` : `L'avion a de la place : aucune heure perdue. Occupation : ${nf0.format(P.Hd)} h demandées ÷ ${nf0.format(cap || 0)} h de capacité = ${nf0.format(occ)} %.`}\nHeures réellement facturées : ${nf0.format(P.Hd)} h demandées − ${nf0.format(P.HP.p)} h perdues quand l'avion est déjà réservé = ${nf0.format(P.H)} h. C'est ce chiffre qui sert aux coûts, aux tarifs et aux scénarios.`, "Vérification"); }
   const ii = (e, x, d) => id(e).innerHTML = I(`${d}${x && x.note ? "\nSource (fiche) : " + x.note + "." : ""}`, "Explication");
   if (CAPA) {
     ii("i-m", CAPA.meteo_pct || CAPA.jours_meteo, `Part de l'année où la météo empêche de voler à vue, surtout l'hiver.`);
@@ -18,11 +18,11 @@ function drawCtl(){
     ii("i-j", CAPA.heures_par_jour, `Heures de la journée où les membres réservent vraiment l'avion. L'avion peut voler de nuit, mais personne ne part au milieu de la nuit.`); }
   if (AVEC_PT) {
     ii("i-b", PT.blocage, `Une heure facturée occupe plus d'une heure de réservation : préparation, plein, attente, battement entre deux membres.`);
-    ii("i-f", PT.part_fin_semaine_pct, `Part des heures volées du vendredi au dimanche.`);
+    ii("i-f", PT.part_fin_semaine_pct, `Part des heures facturées du vendredi au dimanche.`);
     ii("i-r", PT.report_pct, `Quand la fin de semaine est pleine, une partie des membres refusés vole un autre jour ; les autres ne volent pas.`); }
   const nm = BUD.membres && BUD.membres.note, nh = BUD.heures_par_membre && BUD.heures_par_membre.note;
   id("cap-box").hidden = cap == null;
-  const depasse = over ? `\nLe budget (${nf0.format(P.Hd)} h) dépasse la capacité : les heures en trop sont perdues, le calcul part des ${nf0.format(P.H)} h volées.` : "";
+  const depasse = over ? `\nLe budget (${nf0.format(P.Hd)} h) dépasse la capacité : les heures en trop sont perdues, le calcul part des ${nf0.format(P.H)} h facturées.` : "";
   if (cap != null) {
     id("o-cap").textContent = nf0.format(cap) + " h/an";
     if (CAPA) id("c-mj").textContent = `≈ ${nf0.format(365 * P.cm / 100)} j`;

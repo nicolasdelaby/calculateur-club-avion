@@ -63,27 +63,30 @@ function coutArret(){ const c = calc(P.H, P.t);
 function niveaux(c, h = P.H){
   const f = c.fin, mcvTxt = c.mcv > 0 ? `${nf1.format(c.mcv)} $` : "", seuilTxt = (num, s) => !isFinite(s) ? "Seuil : jamais à ce tarif (il ne couvre pas les coûts variables)." : `Seuil au tarif : ${num} $ ÷ ${mcvTxt} de marge par heure = ${nf0.format(s)} h.`;
   const TIPS = {
-    plancher: {titre: "Coût variable", quoi: "Ce que coûte une heure en usure seule : entretien, réserves moteur et hélice, huile, inspections. En dessous, chaque heure volée fait perdre de l'argent (en économie : le seuil de fermeture).",
+    plancher: {titre: "Coût variable", quoi: "Ce que coûte une heure en usure seule : entretien, réserves moteur et hélice, huile, inspections. En dessous, chaque heure de vol fait perdre de l'argent.",
       calcul: "Somme des coûts variables par heure.",
       exemple: `${nf1.format(c.varAP)} $ par heure. Au tarif de ${nf0.format(P.t)} $, chaque heure laisse ${c.mcv > 0 ? mcvTxt : "rien"} pour payer le reste.`},
-    expl: {titre: "Rentabilité d'exploitation", quoi: "Le prix qui paie l'usure et les frais de l'année : hangar, assurance, annuelle, gestion.",
+    expl: {titre: "Tarif minimum d'exploitation", quoi: "Le tarif qui paie l'usure et les frais de l'année : hangar, assurance, annuelle, gestion.",
       calcul: "Coûts variables + coûts fixes ÷ heures.",
       exemple: `${nf1.format(c.varAP)} $ + ${nf0.format(c.fixes)} $ ÷ ${nf0.format(h)} h = ${nf1.format(c.coutH)} $.\n${seuilTxt(nf0.format(c.fixes), c.seuil)}`},
-    cap: {titre: "Rentabilité capital compris", quoi: "Le prix qui paie aussi l'avion lui-même : sa perte de valeur et l'argent qu'il immobilise. C'est le coût de revient.",
-      calcul: "Prix d'exploitation + coût du capital investi ÷ heures.",
+    cap: {titre: "Tarif minimum capital compris", quoi: "Le tarif qui paie aussi l'avion lui-même : sa dépréciation et l'argent qu'il immobilise. C'est le coût complet.",
+      calcul: "Tarif minimum d'exploitation + coût du capital investi ÷ heures.",
       exemple: `${nf1.format(c.coutH)} $ + ${nf0.format(c.capital)} $ ÷ ${nf0.format(h)} h = ${nf1.format(c.coutHcap)} $.\n${seuilTxt(`(${nf0.format(c.fixes)} + ${nf0.format(c.capital)})`, c.seuilCap)}`},
-    treso: {titre: "Cash-flow positif", quoi: "Le prix pour que la caisse paie aussi le prêt, intérêts et remboursement : au-dessus, il n'y a pas d'argent à remettre. En comptabilité : point mort de trésorerie (flux de trésorerie nul).",
+    treso: {titre: "Tarif minimum de trésorerie", quoi: "Le tarif pour que la caisse paie aussi le prêt, intérêts et remboursement : au-dessus, la caisse ne baisse pas.",
       calcul: "Coûts variables + (coûts fixes + paiement du prêt) ÷ heures.",
       exemple: `${nf1.format(c.varAP)} $ + (${nf0.format(c.fixes)} $ + ${nf0.format(f.paiement_annuel)} $) ÷ ${nf0.format(h)} h = ${nf1.format(c.prixTreso)} $.\n${seuilTxt(`(${nf0.format(c.fixes)} + ${nf0.format(f.paiement_annuel)})`, c.seuilTreso)}`,
       source: `Un contrôle : le remboursement (${nf0.format(c.rembours)} $ par an) n'est pas un coût, mais l'argent sort.`}};
   const L = [
     {k:"plancher", lab:"Coût variable", col:"--neutral", p:c.varAP, s: c.mcv > 0 ? 0 : Infinity, tipo: TIPS.plancher,
       tip:`${GL.plancher}\nCoûts variables : ${nf1.format(c.varAP)} $ par heure.`},
-    {k:"expl", lab:"Rentabilité d'exploitation", col:"--series-1", p:c.coutH, s:c.seuil, tipo: TIPS.expl,
+    {k:"expl", lab:"Exploitation", col:"--series-1", p:c.coutH, s:c.seuil, tipo: TIPS.expl,
+      res: {lab: "marge d'exploitation", v: c.marge, pct: P.t / c.coutH - 1},
       tip:`${GL.seuilExpl}\n${nf1.format(c.varAP)} $ + ${nf0.format(c.fixes)} $ de coûts fixes ÷ ${nf0.format(h)} h = ${nf1.format(c.coutH)} $.\nMarge d'exploitation au tarif : ${sg(r100(c.marge))} par an.`},
-    {k:"cap", lab:"Rentabilité capital compris", col:"--series-2", p:c.coutHcap, s:c.seuilCap, tipo: TIPS.cap,
-      tip:`${GL.seuilCap}\n${nf1.format(c.coutH)} $ + ${nf0.format(c.capital)} $ de coût du capital investi ÷ ${nf0.format(h)} h = ${nf1.format(c.coutHcap)} $.\nC'est le coût de revient du taux de marge.`}];
-  if (f.emprunt) L.push({k:"treso", ctrl:true, lab:"Cash-flow positif", col:"--series-3", p:c.prixTreso, s:c.seuilTreso, tipo: TIPS.treso,
+    {k:"cap", lab:"Capital compris", col:"--series-2", p:c.coutHcap, s:c.seuilCap, tipo: TIPS.cap,
+      res: {lab: "bénéfice", v: c.resultat, pct: P.t / c.coutHcap - 1},
+      tip:`${GL.seuilCap}\n${nf1.format(c.coutH)} $ + ${nf0.format(c.capital)} $ de coût du capital investi ÷ ${nf0.format(h)} h = ${nf1.format(c.coutHcap)} $.\nC'est le coût complet par heure.`}];
+  if (f.emprunt) L.push({k:"treso", ctrl:true, lab:"Trésorerie", col:"--series-3", p:c.prixTreso, s:c.seuilTreso, tipo: TIPS.treso,
+    res: {lab: "caisse", v: c.marge - f.paiement_annuel},
     tip:`${GL.seuilTreso}\n${nf1.format(c.varAP)} $ + (${nf0.format(c.fixes)} $ + ${nf0.format(f.paiement_annuel)} $ de sortie de caisse pour le prêt) ÷ ${nf0.format(h)} h = ${nf1.format(c.prixTreso)} $.\nDont remboursement du capital emprunté : ${nf0.format(c.rembours)} $ par an en moyenne.\nReste en caisse au tarif : ${sg(r100(c.marge - f.paiement_annuel))} par an.`});
   return L;
 }
@@ -92,43 +95,41 @@ const carbH = () => CARB_UI && P.carb && CARB_H ? CARB_H : 0;        // carburan
 let HS = null, PSUG = null;      // H56 : heures choisies dans la bande du haut (null = heures prévues)
 function drawPrix(){
   const hPrev = Math.min(1000, Math.max(50, Math.round(P.H / 50) * 50)), HSel = HS ?? hPrev, Hr = HS ?? P.H;
-  const c = calc(Hr, P.t), benef = (P.t - c.coutHcap) * Hr;      // = résultat capital compris
+  const c = calc(Hr, P.t);
   // carburant inclus : + carburant par heure HT au prix coûtant ; seuils, statuts et taux de marge inchangés
   const C = carbH(), wet = C > 0;
   id("carb").hidden = !CARB_UI || !CARB_H;
   document.querySelectorAll("#carb-btn button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.c === "1") === wet)));
   id("carb-i").innerHTML = I(`Carburant : ${nfp.format(v(carb.consommation_l_h))} L/h × ${nf2.format(v(carb.prix_l))} $/L${carb.prix_ttc ? " (taxes comprises, ramené hors taxes)" : ""} = ${nf1.format(CARB_H)} $ par heure, hors taxes.\nRefacturé au prix coûtant : seuils et taux de marge ne bougent pas. Le tarif saisi reste sans carburant.${(() => { const src = [carb.consommation_l_h, carb.prix_l].map(x => x && typeof x === "object" ? x.source || x.note : "").filter(Boolean); return src.length ? "\nSource (fiche) : " + src.join(" ; ") + "." : ""; })()}`, "Carburant");
-  id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant inclus : ${nf0.format(P.t + C)} $` : "";
-  id("tarif-titre").innerHTML = `Prix proposé ($/h, hors taxes, dry)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par niveau (couleurs des tuiles du dessus) et le marché en gris.`, "Prix proposé")}`;
+  id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
+  id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par niveau (couleurs des tuiles du dessus) et le marché en gris.`, "Tarif proposé")}`;
   const tm = (P.t / c.coutH - 1) * 100;
-  id("tm-titre").innerHTML = `Taux de marge souhaité (%)${I({titre: "Taux de marge souhaité", quoi: "Ce qu'on ajoute aux coûts fixes + variables (hors amortissement et financement) pour fixer le prix.",
-    calcul: "Prix proposé = coûts fixes + variables à l'heure × (1 + taux), aux heures prévues.",
+  id("tm-titre").innerHTML = `Taux de marge souhaité (%)${I({titre: "Taux de marge souhaité", quoi: "Ce qu'on ajoute aux coûts fixes + variables (hors coût du capital investi) pour fixer le tarif.",
+    calcul: "Tarif proposé = coûts fixes + variables à l'heure × (1 + taux), aux heures prévues.",
     exemple: `${nf1.format(c.coutH)} $ × (1 + ${nfp.format(tm)} %) = ${nf0.format(P.t)} $, à ${nf0.format(P.H)} h par an.`,
-    source: "La marge doit couvrir l'amortissement et le financement : voir les seuils ci-dessous."}, "Taux de marge souhaité")}`;
+    source: "La marge doit aussi couvrir le coût du capital investi : voir les tarifs minimums."}, "Taux de marge souhaité")}`;
   // H55 (06/12/2026) : le prix se choisit entre les planchers (indicateurs) et le marché ; la marge en est le résultat
-  id("prix-prop").innerHTML = `<div class="lab">Marge${I({titre: "Marge", quoi: "Ce que le prix choisi ajoute aux coûts fixes + variables (hors amortissement et financement). C'est un résultat, pas une cible.",
-      calcul: "Prix ÷ coûts fixes + variables à l'heure − 1, aux heures prévues.", exemple: `${nf0.format(P.t)} $ ÷ ${nf1.format(c.coutH)} $ − 1 = ${nfp.format(tm)} %.`,
-      source: "Pas le taux de marque, qui se calcule sur le prix de vente."}, "Marge")}</div>
-    <div class="val ${tm >= 0 ? "" : "neg"}">${tm >= 0 ? "+" : "−"}${nfp.format(Math.abs(tm))} %</div><div class="mise"><span>sur ${nf1.format(c.coutH)} $ à ${nf0.format(Hr)} h</span></div>`;
+  // 06/12/2026 : cartes Marge et Bénéfice retirées ; marge, bénéfice et caisse au tarif proposé sont dans les tuiles des tarifs minimums
   const nv = niveaux(c, Hr), M180 = STANDARD ? [] : MT.filter(FILTRES["180"]), med = M180.length ? mediane(M180.map(m => m.tarif)) : NaN;
-  id("min-titre").innerHTML = `Prix minimum à ${nf0.format(Hr)} h par an${wet ? ", carburant inclus" : ", dry"}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Le prix choisi doit au moins couvrir la trésorerie, et viser le capital compris. Le marché donne le plafond.", "Prix minimum")}${HS != null ? ` <button type="button" class="lk" id="hs-reset">revenir aux heures prévues (${nf0.format(P.H)} h)</button>` : ""}`;
+  id("min-titre").innerHTML = `Tarif minimum à ${nf0.format(Hr)} h par an${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Sous chaque tarif : ce qui reste par an au tarif proposé (marge d'exploitation, bénéfice, caisse). Le tarif choisi doit au moins couvrir la trésorerie, et viser le capital compris. Le marché donne le plafond.", "Tarif minimum")}${HS != null ? ` <button type="button" class="lk" id="hs-reset">revenir aux heures prévues (${nf0.format(P.H)} h)</button>` : ""}`;
   id("mins").innerHTML = nv.filter(r => r.k !== "plancher").map(r => { const d = P.t - r.p, ok = Math.round(d) >= 0;
+      const x = r.res, pct = x.pct != null ? ` · ${x.pct >= 0 ? "+" : "−"}${nfp.format(Math.abs(x.pct * 100))} %` : "";
       return `<div class="tile mn" style="--c:var(${r.col})"><div class="lab">${r.lab}${I(r.tipo, r.lab)}</div><div class="val">${nf0.format(r.p + C)} $<small>/h</small></div>
-      </div>`; }).join("") +
+      <div class="mise"><span>${x.lab} <b class="${x.v >= 0 ? "pos" : "neg"}">${sg(r100(x.v))}</b>/an${pct}</span></div></div>`; }).join("") +
     (isFinite(med) ? `<div class="tile mn" style="--c:var(--text-muted)"><div class="lab">Marché (médiane)${I(`Médiane de ${M180.length} tarifs d'avions comparables${DATE_MAR ? ` relevés le ${DATE_MAR}` : ""}, en $ CA hors taxes, sans carburant. Détail dans l'onglet Marché.`, "Marché")}</div><div class="val">${nf0.format(med + C)} $<small>/h</small></div><div class="mise"><span>le plafond à ne pas dépasser</span></div></div>` : "");
   // H59 (06/12/2026) : prix suggéré = cash-flow positif aux heures retenues, arrondi aux 5 $ au-dessus (capital compris s'il n'y a pas de prêt)
   { const ref = nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap"), sug = Math.ceil(ref.p / 5) * 5; PSUG = sug;
-    id("prix-sug").innerHTML = `<div class="lab">Prix suggéré${I({titre: "Prix suggéré", quoi: ref.k === "treso" ? "Le plus bas prix qui laisse un cash-flow positif : la caisse paie l'usure, les frais de l'année et le prêt (intérêts et remboursement)." : "Pas de prêt : le plus bas prix qui couvre le capital compris.",
+    id("prix-sug").innerHTML = `<div class="lab">Tarif suggéré${I({titre: "Tarif suggéré", quoi: ref.k === "treso" ? "Le plus bas tarif qui ne fait pas baisser la caisse : elle paie l'usure, les frais de l'année et le prêt (intérêts et remboursement)." : "Pas de prêt : le plus bas tarif qui couvre le capital compris.",
         calcul: `${ref.lab} à ${nf0.format(Hr)} h, arrondi aux 5 $ au-dessus.`, exemple: `${nf1.format(ref.p)} $ → ${nf0.format(sug)} $.`,
-        source: "Cliquer une case d'heures en haut pour le recalculer à un autre nombre d'heures."}, "Prix suggéré")}</div>
+        source: "Cliquer une case d'heures en haut pour le recalculer à un autre nombre d'heures."}, "Tarif suggéré")}</div>
       <div class="val">${nf0.format(sug)} $<small>/h</small></div>
-      ${Math.round(P.t) === sug ? `<div class="mise"><span>appliqué</span></div>` : `<button type="button" class="lk" id="sug-ok">appliquer ce prix</button>`}`; }
+      ${Math.round(P.t) === sug ? `<div class="mise"><span>appliqué</span></div>` : `<button type="button" class="lk" id="sug-ok">appliquer ce tarif</button>`}`; }
   // H60 (06/12/2026) : heures par membre et par an pour atteindre chaque niveau au prix proposé, selon le nombre de membres
   { const lv = nv.filter(r => r.k !== "plancher"), base = Array.from({length: 7}, (_, i) => 20 + i * 5), mbs = [...new Set(base.concat(Math.round(P.mb)))].sort((a, b) => a - b);
     const cel = (s, n) => { if (!isFinite(s)) return `<td class="no">jamais</td>`; const h = Math.max(0, s) / n, ok = h <= P.hp + 1e-9;
       return `<td class="${ok ? "ok" : "ko"}" title="${nf1.format(h / 12)} h par mois"><b>${nf1.format(h)} h</b></td>`; };
-    id("mbr-titre").innerHTML = `Levier : heures par membre et par an, au prix proposé <small class="sub">(${nf0.format(P.t)} $)</small>${I({titre: "Levier : heures par membre et par an", quoi: "Combien chaque membre doit voler dans l'année pour que l'avion atteigne chaque niveau, au prix proposé. Survoler une case : l'équivalent par mois.",
-        calcul: "Heures par an pour atteindre le niveau au prix proposé ÷ nombre de membres.", exemple: lv.length && isFinite(lv[lv.length - 1].s) ? `${lv[lv.length - 1].lab} : ${nf0.format(lv[lv.length - 1].s)} h ÷ 20 membres = ${nf1.format(lv[lv.length - 1].s / 20)} h chacun.` : "",
+    id("mbr-titre").innerHTML = `Levier : heures par membre et par an, au tarif proposé <small class="sub">(${nf0.format(P.t)} $)</small>${I({titre: "Levier : heures par membre et par an", quoi: "Combien chaque membre doit voler dans l'année pour que l'avion atteigne chaque niveau, au tarif proposé. Survoler une case : l'équivalent par mois.",
+        calcul: "Heures par an pour atteindre le niveau au tarif proposé ÷ nombre de membres.", exemple: lv.length && isFinite(lv[lv.length - 1].s) ? `${lv[lv.length - 1].lab} : ${nf0.format(lv[lv.length - 1].s)} h ÷ 20 membres = ${nf1.format(lv[lv.length - 1].s / 20)} h chacun.` : "",
         source: `En vert : au plus ${nf1.format(P.hp)} h par membre, le rythme actuel de la fiche. En rouge : il faudrait voler plus qu'aujourd'hui.`}, "Heures par membre")}`;
     id("t-mbr").innerHTML = `<thead><tr><th>Membres</th>${lv.map(r => `<th><i class="sw" style="background:var(${r.col});margin-right:6px"></i>${r.lab}</th>`).join("")}</tr></thead><tbody>` +
       mbs.map(n => `<tr class="${n === Math.round(P.mb) ? "cur" : ""}"><th>${n}${n === Math.round(P.mb) ? ` <small>aujourd'hui</small>` : ""}</th>${lv.map(r => cel(r.s, n)).join("")}</tr>`).join("") + "</tbody>"; }
@@ -139,16 +140,15 @@ function drawPrix(){
     id("r-marks").innerHTML = pts.map(x => `<i style="left:${(x.p - lo) / (hi - lo) * 100}%;background:var(${x.col})" title="${esc(x.lab)} : ${nf0.format(x.p)} $"></i>`).join(""); }
   // H56 (06/12/2026) : en haut, coût variable puis coût d'exploitation 50 → 1 000 h ; un clic sur une case fixe les heures des prix minimum
   const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50);
-  id("cv-h").innerHTML = `<div class="lab">Coût variable${I(niveaux(c, Hr)[0].tipo, "Coût variable")}</div><div class="val">${nf1.format(c.varAP)} $<small>/h</small></div><div class="mise"><span>usure seule, dry</span></div>`;
-  id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h, dry)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors amortissement et financement (ceux-là sont dans « capital compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
+  id("cv-h").innerHTML = `<div class="lab">Coût variable${I(niveaux(c, Hr)[0].tipo, "Coût variable")}</div><div class="val">${nf1.format(c.varAP)} $<small>/h</small></div><div class="mise"><span>usure seule</span></div>`;
+  id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût du capital investi (ceux-là sont dans « capital compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
       calcul: "Coûts fixes ÷ heures facturées + coût variable.", exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $.`,
-      source: "Cliquer sur une case pour voir les prix minimum, la marge et le bénéfice à ce nombre d'heures ; recliquer pour revenir aux heures prévues (● prévu)."}, "Coût d'exploitation")}</div>
+      source: "Cliquer sur une case pour voir les tarifs minimums, la marge et le bénéfice à ce nombre d'heures ; recliquer pour revenir aux heures prévues (● prévu)."}, "Coût d'exploitation")}</div>
     <div class="ph-sc strip">${hs.map(h => `<button type="button" data-hs="${h}" class="${h === HSel ? "on" : ""}${h === hPrev ? " pv" : ""}" aria-pressed="${h === HSel}"${h === hPrev ? ' title="Heures prévues"' : ""}><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH)} $</span></button>`).join("")}</div>`;
-  id("benef").innerHTML = `<div class="lab">Bénéfice, capital compris${I(`(Tarif − coût de revient) × heures : (${nf1.format(P.t)} $ − ${nf1.format(c.coutHcap)} $) × ${nf0.format(Hr)} h.\nCapital compris : après coûts variables, coûts fixes et coût du capital investi.`, "Bénéfice")}</div><div class="val ${benef >= 0 ? "pos" : "neg"}">${sg(r100(benef))}<small>/an</small></div>`;
-  id("t-niv").innerHTML = `<thead><tr><th></th><th>Atteint à partir de${I(`Heures par an à partir desquelles ce niveau est couvert, au prix proposé (${nf0.format(P.t)} $).`, "Seuil")}</th><th>Prix minimum ($/h)${I(`Le plus bas tarif qui couvre ce niveau, à ${nf0.format(Hr)} h par an${wet ? `, carburant inclus (+ ${nf1.format(C)} $)` : ", sans carburant"}.`, "Prix minimum")}</th><th></th></tr></thead><tbody>` +
+  id("t-niv").innerHTML = `<thead><tr><th></th><th>Atteint à partir de${I(`Heures par an à partir desquelles ce niveau est couvert, au tarif proposé (${nf0.format(P.t)} $).`, "Seuil")}</th><th>Tarif minimum ($/h)${I(`Le plus bas tarif qui couvre ce niveau, à ${nf0.format(Hr)} h par an${wet ? `, carburant compris (+ ${nf1.format(C)} $)` : ", sans carburant"}.`, "Tarif minimum")}</th><th></th></tr></thead><tbody>` +
     niveaux(c, Hr).map(r => { const d = P.t - r.p, st = Math.round(d) >= 0 ? status("ok", "Couvert") : status("bad", "Manque " + nf0.format(-d) + " $");
       const sTxt = r.k === "plancher" ? (isFinite(r.s) ? `<span class="sd">dès la 1re h</span><span class="sm">1re h</span>` : "jamais") : !isFinite(r.s) ? "jamais" : r.s < 1 ? `<span class="sd">dès la 1re h</span><span class="sm">1re h</span>` : nf0.format(r.s) + " h";
-      return `<tr class="${r.ctrl ? "ctrl" : ""}"><td><span><i class="sw" style="background:var(${r.col});margin-right:8px"></i>${r.lab}${I(wet ? {...r.tipo, exemple: r.tipo.exemple + `\nCarburant inclus : + ${nf1.format(C)} $ = ${nf1.format(r.p + C)} $.`} : r.tipo, r.lab)}</span></td><td><span class="big">${sTxt}</span><span class="stm">${st}</span></td><td>${nf0.format(r.p + C)} $</td><td class="stc">${st}</td></tr>`; }).join("") + "</tbody>";
+      return `<tr class="${r.ctrl ? "ctrl" : ""}"><td><span><i class="sw" style="background:var(${r.col});margin-right:8px"></i>${r.lab}${I(wet ? {...r.tipo, exemple: r.tipo.exemple + `\nCarburant compris : + ${nf1.format(C)} $ = ${nf1.format(r.p + C)} $.`} : r.tipo, r.lab)}</span></td><td><span class="big">${sTxt}</span><span class="stm">${st}</span></td><td>${nf0.format(r.p + C)} $</td><td class="stc">${st}</td></tr>`; }).join("") + "</tbody>";
 }
 
 // =====================================================================
@@ -160,7 +160,7 @@ function drawPointes(){
   const r = P.HP, svg = id("ch-pt"); svg.innerHTML = "";
   const perd = r.p >= 0.5;
   id("pt-det").hidden = !AVEC_PT;
-  id("pt-leg").innerHTML = `<span><i class="sw" style="background:var(--series-1)"></i>Volées</span>` + (perd ? `<span><i class="sw" style="background:var(--bad-ink)"></i>Perdues : fins de semaine pleines</span>` : "") + I(`Demande de chaque mois (saisonnalité de la fiche)${perd ? `, et en haut des barres les heures perdues : ${nf0.format(r.p)} h sur l'année` : ""}.\nPourquoi des heures se perdent : tout le monde veut voler les fins de semaine d'été (${nfp.format(P.pfs)} % des heures du vendredi au dimanche) ; une heure facturée bloque ${nfp.format(P.bl)} h de calendrier ; quand la fin de semaine est pleine, ${nfp.format(P.rep)} % des membres reportent en semaine, les autres ne volent pas.\nLa météo du mois réduit aussi les heures volables (plus en hiver).`, "Heures demandées par mois");
+  id("pt-leg").innerHTML = `<span><i class="sw" style="background:var(--series-1)"></i>Facturées</span>` + (perd ? `<span><i class="sw" style="background:var(--bad-ink)"></i>Perdues : fins de semaine pleines</span>` : "") + I(`Demande de chaque mois (saisonnalité de la fiche)${perd ? `, et en haut des barres les heures perdues : ${nf0.format(r.p)} h sur l'année` : ""}.\nPourquoi des heures se perdent : tout le monde veut voler les fins de semaine d'été (${nfp.format(P.pfs)} % des heures du vendredi au dimanche) ; une heure facturée bloque ${nfp.format(P.bl)} h de calendrier ; quand la fin de semaine est pleine, ${nfp.format(P.rep)} % des membres reportent en semaine, les autres ne volent pas.\nLa météo du mois réduit aussi les heures de vol possibles (plus en hiver).`, "Heures demandées par mois");
   const W = width(svg), narrow = W < 560, L = narrow ? 30 : 40, R = W - 6, T0 = 14, PH = narrow ? 120 : 150, B = T0 + PH;
   const hi = Math.max(1, ...r.det.map(d => d.demande)) * 1.12, Y = y => B - y / hi * PH;
   ticks(0, hi, 3).forEach(y => { el("line",{x1:L,x2:R,y1:Y(y),y2:Y(y),stroke:css(y===0?"--axis":"--grid")},svg); txt(svg, L-5, Y(y)+4, nf0.format(y), {"text-anchor":"end"}); });
@@ -198,7 +198,7 @@ function drawJauge(c, cap = capacite()){
   lanes(up, L, R); const n = lanes(dn, L, R, 10);
   size(svg, W, base + 21 + Math.max(0, n - 1) * 15 + 8);
   svg.setAttribute("aria-label", `${AN ? nf0.format(YTD) + " heures facturées depuis janvier, " : ""}budget ${nf0.format(P.Hd)} heures${cap != null ? ", capacité " + nf0.format(cap) + " heures" : ""}`);
-  hit(svg, {x:L, y:top, width:R - L, height:bh}, () => `${AN ? `<b>${nf1.format(YTD)} h</b> facturées depuis janvier${DATE_AU ? " (au " + DATE_AU + ")" : ""}<br>` : ""}Budget <b>${nf0.format(P.Hd)} h</b>${P.HP.p >= 0.5 ? ` (volées ≈ ${nf0.format(P.H)} h)` : ""}${cap != null ? ` · capacité <b>${nf0.format(cap)} h</b>` : ""}${AN ? `<br>${YTD >= P.Hd ? `Budget atteint (+${nf0.format(YTD - P.Hd)} h)` : `Reste <b>${nf0.format(P.Hd - YTD)} h</b> pour atteindre le budget`}` : ""}`, "Heures");
+  hit(svg, {x:L, y:top, width:R - L, height:bh}, () => `${AN ? `<b>${nf1.format(YTD)} h</b> facturées depuis janvier${DATE_AU ? " (au " + DATE_AU + ")" : ""}<br>` : ""}Budget <b>${nf0.format(P.Hd)} h</b>${P.HP.p >= 0.5 ? ` (facturées ≈ ${nf0.format(P.H)} h)` : ""}${cap != null ? ` · capacité <b>${nf0.format(cap)} h</b>` : ""}${AN ? `<br>${YTD >= P.Hd ? `Budget atteint (+${nf0.format(YTD - P.Hd)} h)` : `Reste <b>${nf0.format(P.Hd - YTD)} h</b> pour atteindre le budget`}` : ""}`, "Heures");
 }
 const HREF2 = v(POT.atteint) || Math.max(...(F.utilisation.scenarios_heures || [DEFAUT.H * 1.4]));
 
@@ -225,19 +225,19 @@ function drawCout(){
   lv.forEach(r => el("path", {d: hs.map((h, i) => `${i ? "L" : "M"}${X(h).toFixed(1)},${Y(val(r, cs[i])).toFixed(1)}`).join(""), fill:"none",
     stroke:css(r.col), "stroke-width":2.5, "stroke-dasharray": r.ctrl ? "6 4" : "none", "stroke-linejoin":"round"}, g));
   el("line",{x1:L,x2:R,y1:Y(T),y2:Y(T),stroke:css("--ink-ref"),"stroke-width":2},svg);
-  txt(svg, R, Y(T) - 6, C ? "tarif, carburant inclus" : "tarif", {class:"ink halo", "text-anchor":"end"});
+  txt(svg, R, Y(T) - 6, C ? "tarif, carburant compris" : "tarif", {class:"ink halo", "text-anchor":"end"});
   lv.forEach(r => { if (r.k !== "plancher" && isFinite(r.s) && r.s >= hmin && r.s <= hmax)
     el("circle", {cx:X(r.s), cy:Y(T), r:5.5, fill:css(r.col), stroke:css("--surface-1"), "stroke-width":2}, svg); });
   txt(svg, L - 5, T0 - 18, "$/h", {"text-anchor":"end"});
   txt(svg, R, B + 32, "heures facturées par an", {"text-anchor":"end"});
   size(svg, W, B + 38);
-  const tipAt = h => { const c = calc(h, P.t); return `<b>${nf0.format(h)} h</b> par an<br>` + lv.map(r => `${key(`var(${r.col})`)}${r.lab} <b>${nf0.format(val(r, c))} $</b>`).join("<br>") + `<br>Tarif <b>${nf0.format(T)} $</b>${C ? " (carburant inclus)" : ""}`; };
+  const tipAt = h => { const c = calc(h, P.t); return `<b>${nf0.format(h)} h</b> par an<br>` + lv.map(r => `${key(`var(${r.col})`)}${r.lab} <b>${nf0.format(val(r, c))} $</b>`).join("<br>") + `<br>Tarif <b>${nf0.format(T)} $</b>${C ? " (carburant compris)" : ""}`; };
   const hr = el("rect", {x:L, y:T0, width:R - L, height:PH, class:"hit", tabindex:0, role:"img", "aria-label":"Coût de l'heure selon les heures"}, svg);
   hr.addEventListener("pointermove", ev => { const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) * W / b.width;
     showTT(ev, tipAt(Math.round(hmin + (x - L) / (R - L) * (hmax - hmin)))); });
   hr.addEventListener("pointerleave", hideTT);
   hr.addEventListener("focus", () => showTTat(hr, tipAt(P.H))); hr.addEventListener("blur", hideTT);
-  svg.setAttribute("aria-label", `Coût de l'heure selon les heures facturées par an ; seuils au tarif de ${nf0.format(T)} $${C ? ", carburant inclus" : ""} : ` + lv.filter(r => r.k !== "plancher").map(r => `${r.lab} ${isFinite(r.s) ? nf0.format(r.s) + " h" : "jamais"}`).join(", "));
+  svg.setAttribute("aria-label", `Coût de l'heure selon les heures facturées par an ; seuils au tarif de ${nf0.format(T)} $${C ? ", carburant compris" : ""} : ` + lv.filter(r => r.k !== "plancher").map(r => `${r.lab} ${isFinite(r.s) ? nf0.format(r.s) + " h" : "jamais"}`).join(", "));
   id("leg-cout").innerHTML = lv.map(r => `<span><i class="line" style="background:var(${r.col})"></i>${r.lab.replace(/^Rentabilité /, "").replace(/^d'e/, "E").replace(/^c/, "C")}</span>`).join("") +
     `<span><i class="line" style="background:var(--ink-ref)"></i>Tarif</span>` + I(`Coût d'une heure selon les heures facturées par an, à chaque niveau. Plus l'avion vole, moins les coûts fixes et le coût du capital investi pèsent sur chaque heure. Un point marque le seuil : là où la courbe passe sous le tarif. Trait pointillé vertical : heures prévues.`, "Lecture");
 }
@@ -270,8 +270,8 @@ function drawGrid(){
   const hv = dh => volees(P.Hd * (1 + dh / 100)).v;
   const cells = PAS.slice().reverse().map(dp => PAS.map(dh => calc(hv(dh), P.t * (1 + dp / 100)).resultat));   // v5.2 : capital compris, comme la case Bénéfice
   const max = Math.max(...cells.flat().map(Math.abs));
-  id("grid-titre").innerHTML = `Bénéfice ou perte autour du prix proposé (par an)${I(`Bénéfice capital compris (marge d'exploitation − coût du capital investi), par an, selon le prix (lignes) et les heures (colonnes) : ±5 % de membres, convertis en heures volées (pertes aux pointes déduites). Case encadrée : réglage actuel (${nf0.format(P.H)} h à ${nf0.format(P.t)} $).\n±5 % d'heures ≈ ±${nf0.format(d5)} h ≈ ±${nfp.format(Math.round(d5 / P.hp * 2) / 2)} membre.\nInspections des 100 h ${LISSER ? "lissées (coût réparti à l'heure)" : "comptées par paliers"}.`)}`;
-  const head = `<thead><tr><th class="l">${narrow ? "Prix ↓ Heures →" : "Prix ↓ / Heures →"}</th>` + PAS.map(dh => { const h = hv(dh), dpil = P.Hd * dh / 100 / P.hp;
+  id("grid-titre").innerHTML = `Bénéfice ou perte autour du tarif proposé (par an)${I(`Bénéfice capital compris (marge d'exploitation − coût du capital investi), par an, selon le tarif (lignes) et les heures (colonnes) : ±5 % de membres, convertis en heures facturées (pertes aux pointes déduites). Case encadrée : réglage actuel (${nf0.format(P.H)} h à ${nf0.format(P.t)} $).\n±5 % d'heures ≈ ±${nf0.format(d5)} h ≈ ±${nfp.format(Math.round(d5 / P.hp * 2) / 2)} membre.\nInspections des 100 h ${LISSER ? "lissées (coût réparti à l'heure)" : "comptées par paliers"}.`)}`;
+  const head = `<thead><tr><th class="l">${narrow ? "Tarif ↓ Heures →" : "Tarif ↓ / Heures →"}</th>` + PAS.map(dh => { const h = hv(dh), dpil = P.Hd * dh / 100 / P.hp;
     return `<th>${dh ? sgn(dh) + " %" : "="}<small>${nf0.format(h)} h</small><small>${dh ? sgn(dpil, nfp) + " membres" : "actuel"}</small></th>`; }).join("") + "</tr></thead>";
   const k = narrow ? `<caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--text-muted);padding-top:4px">En milliers de dollars par an (+8,6 = +8 600 $).</caption>` : "";
   const body = PAS.slice().reverse().map((dp, i) => `<tr><th class="l">${dp ? sgn(dp) + " %" : "="} <small>${nf0.format(P.t * (1 + dp / 100) + carbH())} $</small></th>` +
@@ -284,11 +284,11 @@ function drawRetour(){
   const c0 = calc(P.H, P.t);
   const rows = [-10, -5, 5, 10].map(dp => { const t = P.t * (1 + dp / 100), h = heuresPour(c0.marge, t), dh = h - P.H;
     return {dp, t, dh, pct: dh / P.H * 100, pil: dh / P.hp}; });
-  id("retour-titre").innerHTML = `Heures en plus pour compenser un prix${I("On ne sait pas comment les membres réagiraient à un changement de prix. On sait en revanche combien d'heures il faudrait ajouter (ou combien on peut en perdre) pour garder la même marge. Celui qui connaît ses membres juge si c'est réaliste. Calcul complet pour chaque ligne, pas une règle de trois.")}`;
+  id("retour-titre").innerHTML = `Heures en plus pour compenser un changement de tarif${I("On ne sait pas comment les membres réagiraient à un changement de tarif. On sait en revanche combien d'heures il faudrait ajouter (ou combien on peut en perdre) pour garder la même marge. Celui qui connaît ses membres juge si c'est réaliste. Calcul complet pour chaque ligne, pas une règle de trois.")}`;
   id("t-retour").innerHTML = `<thead><tr><th>Tarif de l'heure</th><th>Même marge si les heures changent de</th><th>Soit, en membres</th></tr></thead><tbody>` +
     rows.map(r => `<tr><td>${sgn(r.dp)} % → <b>${nf0.format(r.t)} $</b></td><td>${!isFinite(r.dh) ? "impossible" : r.dh >= 0 ? `<b>+${nf0.format(r.dh)} h</b>` : `<b>−${nf0.format(-r.dh)} h</b>`}</td><td>${!isFinite(r.dh) ? "—" : `<b>${r.dh >= 0 ? "+" : "−"}${nf0.format(Math.abs(Math.round(r.pil)))}</b>`}</td></tr>`).join("") + "</tbody>";
   const b = rows.find(r => r.dp === -5), h = rows.find(r => r.dp === 5);
-  id("retour-regle").innerHTML = `<b>1 % de prix ≈ ${nfp.format(Math.round((Math.abs(b.pct) + Math.abs(h.pct)) / 2 / 5 * 2) / 2)} % d'heures</b>${I(`Règle simple, dans l'autre sens. Exactement : ${nfp.format(Math.abs(b.pct) / 5)} % à la baisse, ${nfp.format(Math.abs(h.pct) / 5)} % à la hausse. ` + rows.filter(r => isFinite(r.dh)).map(r => `${sgn(r.dp)} % de prix : ${sgn(Math.round(r.pct))} % d'heures`).join(" ; ") + ".")}`;
+  id("retour-regle").innerHTML = `<b>1 % de tarif ≈ ${nfp.format(Math.round((Math.abs(b.pct) + Math.abs(h.pct)) / 2 / 5 * 2) / 2)} % d'heures</b>${I(`Règle simple, dans l'autre sens. Exactement : ${nfp.format(Math.abs(b.pct) / 5)} % à la baisse, ${nfp.format(Math.abs(h.pct) / 5)} % à la hausse. ` + rows.filter(r => isFinite(r.dh)).map(r => `${sgn(r.dp)} % de tarif : ${sgn(Math.round(r.pct))} % d'heures`).join(" ; ") + ".")}`;
 }
 
 // --- les quatre stratégies ---
@@ -307,8 +307,8 @@ function buildStrats(){
   const why = [
     `Les mois creux (≈ ${nf0.format(moyRef(mBas))} h en ${MOISL[mBas-1]} contre ${nf0.format(moyRef(mHaut))} en ${MOISL[mHaut-1]}, en temps normal) et la semaine. Le rabais ne touche que les mois choisis : les mois chargés gardent le plein tarif.`,
     `${nonC} des ${af[AN]} membres qui ont volé en ${AN} n'ont volé que les autres avions. Prise en main de ${immat}, vol découverte.`,
-    `${rot.partis} pilotes de ${immat} en ${rot.de || ""} ne l'ont plus volé en ${rot.a || ""}${rot.partis_hors_exploitant != null ? `, dont ${rot.partis_hors_exploitant} n'ont plus volé chez ${plain(ORGn)} du tout` : ""}. Premier gisement, avant même le prix.`,
-    `Récompenser ceux qui volent beaucoup (gros bloc) sans offrir un rabais à tous. Le prix du petit bloc reste à ${TARIFS[BLOCS[0]]} $. ${GL.bloc}`];
+    `${rot.partis} pilotes de ${immat} en ${rot.de || ""} ne l'ont plus volé en ${rot.a || ""}${rot.partis_hors_exploitant != null ? `, dont ${rot.partis_hors_exploitant} n'ont plus volé chez ${plain(ORGn)} du tout` : ""}. Premier gisement, avant même le tarif.`,
+    `Récompenser ceux qui volent beaucoup (gros bloc) sans offrir un rabais à tous. Le tarif du petit bloc reste à ${TARIFS[BLOCS[0]]} $. ${GL.bloc}`];
   const LONG = ["Rabais là où l'avion est libre (mois creux, semaine).", `Activer les membres qui ne volent pas ${immat}.`, "Relancer les pilotes perdus.", "Garder l'écart entre les blocs plutôt que baisser la grille."];
   const h4 = i => `<h4>${esc(STRAT_LIB[i])}${I(LONG[i] + " " + why[i])}</h4>`;
   id("strat-titre").textContent = "Leviers commerciaux";
@@ -325,7 +325,7 @@ function buildStrats(){
     ${slider("s3", "Anciens qui reviennent", 0, rot.partis || 20, 1, P.s3, FMT.n)}
     <div class="eff" id="e3"></div></div>
   <div class="strat" id="st4"${S_ON[3] ? "" : " hidden"}>${h4(3)}
-    ${slider("s4e", "Écart de prix ($/h)", 0, 20, 1, P.s4e, FMT.d)}
+    ${slider("s4e", "Écart de tarif ($/h)", 0, 20, 1, P.s4e, FMT.d)}
     ${blocsCtl}
     ${slider("s4x", "Heures en plus (/an)", 0, 80, 5, P.s4x, FMT.h)}
     <div class="eff" id="e4"></div></div>`;
@@ -373,7 +373,7 @@ function drawStrats(){
   id("e2").innerHTML = eff(s.e2, `${P.s2} membre${P.s2 > 1 ? "s" : ""} × ${nfp.format(P.hp)} h × ${nf0.format(c.mcv)} $ de marge sur coûts variables${volees(P.Hd + P.s2 * P.hp).p - P.HP.p >= 0.5 ? `, moins ${nf0.format(volees(P.Hd + P.s2 * P.hp).p - P.HP.p)} h perdues aux pointes` : ""}. Les heures prises sur un autre avion ${plain(ORGd)} ne sont pas déduites : si le membre vole moins l'autre avion, le gain est plus petit.`);
   id("e3").innerHTML = eff(s.e3, `${P.s3} ancien${P.s3 > 1 ? "s" : ""} × ${nfp.format(P.hp)} h × ${nf0.format(c.mcv)} $${volees(P.Hd + P.s3 * P.hp).p - P.HP.p >= 0.5 ? `, moins ${nf0.format(volees(P.Hd + P.s3 * P.hp).p - P.HP.p)} h perdues aux pointes` : ""}. Un ancien qui revient vole comme la moyenne.`);
   const blocsTxt = BLOCS.map((b,i) => `${cap(b)} ${nf0.format(s.prixNew(b,i))} $ (${nf0.format(s.parts[b])} %)`).join(" · ");
-  id("e4").innerHTML = eff(s.e4, `${blocsTxt} → tarif moyen ${nf1.format(s.moyNew)} $ contre ${nf1.format(s.moyCur)} $ avec la grille et les parts d'aujourd'hui (${sgn(s.dT, nf1)} $ l'heure × ${nf0.format(P.H)} h)${P.s4x ? ` ; + ${P.s4x} h en plus à ${nf0.format(P.t + s.dT - c.varAP)} $ chacune` : " ; heures inchangées"}.${resteNote ? ` Les ${resteNote[2]} % d'heures encore aux tarifs ${resteNote[1]} sont répartis au prorata.` : ""} À comparer : donner à tous le prix du gros bloc coûterait ${nf0.format(r100(s.tousBas))} $ par an.`);
+  id("e4").innerHTML = eff(s.e4, `${blocsTxt} → tarif moyen ${nf1.format(s.moyNew)} $ contre ${nf1.format(s.moyCur)} $ avec la grille et les parts d'aujourd'hui (${sgn(s.dT, nf1)} $ l'heure × ${nf0.format(P.H)} h)${P.s4x ? ` ; + ${P.s4x} h en plus à ${nf0.format(P.t + s.dT - c.varAP)} $ chacune` : " ; heures inchangées"}.${resteNote ? ` Les ${resteNote[2]} % d'heures encore aux tarifs ${resteNote[1]} sont répartis au prorata.` : ""} À comparer : donner à tous le tarif du gros bloc coûterait ${nf0.format(r100(s.tousBas))} $ par an.`);
   const on = [0,1,2,3].filter(i => S_ON[i]), vals = on.map(i => [s.e1, s.e2, s.e3, s.e4][i]);
   const tot = vals.reduce((a,b)=>a+b,0);
   id("strat-total").innerHTML = `<span>${vals.length > 1 ? "Ensemble" : "Total"}</span><span class="big ${tot >= 0 ? "pos" : "neg"}">${sg(r50(tot))}</span><span>$/an → marge <b>${sg(r100(c.marge + tot))}</b></span>${I(`La marge d'exploitation passerait de ${sg(r100(c.marge))} à ${sg(r100(c.marge + tot))} par an. Estimation : les effets s'additionnent à peu près.`)}`;
@@ -410,7 +410,7 @@ function drawInds(){
       status("missing","à construire"),
       ARRET.length && ar.h > 0 ? `≈ ${nf0.format(r100(ar.$))} $<small> perdus</small>` : manq("—"),
       ""),
-    ind(4, `Entretien par heure`, `Budget : main-d'œuvre, pièces et inspections des 100 h. Le réel : factures d'entretien ÷ heures volées.`,
+    ind(4, `Entretien par heure`, `Budget : main-d'œuvre, pièces et inspections des 100 h. Le réel : factures d'entretien ÷ heures facturées.`,
       status("missing","à obtenir"), `≈ ${nf0.format(entrH)} $<small> budget</small>`, ""),
     ind(5, `Caisse moteur`, `${GL.caisse}\nCe qui devrait y être = heures moteur depuis la révision (SMOH, au compteur tach) × ${nf1.format(rTach)} $ (≈ ${nf0.format(c.L.reserve_moteur)} $ par heure facturée).`,
       smohOk ? status("warn","à comparer") : status("missing","à obtenir"),

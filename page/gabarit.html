@@ -126,22 +126,20 @@
   <section class="card" id="sec-cout-h"><div class="cvx"><div class="tile" id="cv-h"></div><div id="cout-h"></div></div></section>
   <section class="card" id="sec-min"><div class="lab-sec" id="min-titre"></div><div class="tiles mins" id="mins"></div></section>
   <section class="card" id="sec-tarif">
-    <div class="carb" id="carb"><div class="seg-btn" id="carb-btn" role="group" aria-label="Carburant dans le prix">
-      <button type="button" data-c="0" aria-pressed="true">Sans carburant</button><button type="button" data-c="1" aria-pressed="false">Carburant inclus</button></div><span id="carb-i"></span></div>
+    <div class="carb" id="carb"><div class="seg-btn" id="carb-btn" role="group" aria-label="Carburant dans le tarif">
+      <button type="button" data-c="0" aria-pressed="true">Sans carburant</button><button type="button" data-c="1" aria-pressed="false">Carburant compris</button></div><span id="carb-i"></span></div>
     <div class="prow">
       <div class="tile sug" id="prix-sug"></div>
       <div class="ctl" id="t-ctl"><label for="t-n"><span id="tarif-titre"></span><input type="number" class="nb" id="t-n" min="0" step="any" inputmode="decimal"></label>
         <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div><small class="teq" id="t-eq" hidden></small></div>
       <div class="ctl" id="tm-ctl" hidden><label for="tm-n"><span id="tm-titre"></span><input type="number" class="nb" id="tm-n" step="any" inputmode="decimal"></label>
         <input type="range" id="tm-r" min="-30" max="80" step="0.5" aria-label="Taux de marge (curseur)"></div>
-      <div class="tile main" id="prix-prop"></div>
-      <div class="tile" id="benef"></div>
     </div>
   </section>
   <section class="card" id="sec-membres"><div class="lab-sec" id="mbr-titre"></div><div class="scroll"><table class="mbr" id="t-mbr"></table></div></section>
   <!-- H64 (06/12/2026) : seuils au prix proposé retirés de l'affichage (redondants avec les prix minimum et le tableau Levier) -->
   <section class="card" id="sec-niveaux" hidden style="display:none">
-    <details class="pli" id="pli-niv"><summary>Seuils au prix proposé</summary>
+    <details class="pli" id="pli-niv"><summary>Seuils au tarif proposé</summary>
     <div class="scroll"><table class="niv" id="t-niv"></table></div>
     </details>
   </section>
@@ -160,22 +158,22 @@
         <details class="capd" id="capd"><summary>régler</summary><div class="capp">
           <label for="c-m"><span>Jours de mauvaise météo (% de l'année)<span id="i-m"></span></span><span class="u"><input type="number" id="c-m" min="0" max="100" step="any" inputmode="decimal">%</span></label>
           <small id="c-mj"></small>
-          <label for="c-x"><span>Jours au sol pour maintenance, par an<span id="i-x"></span></span><span class="u"><input type="number" id="c-x" min="0" max="365" step="any" inputmode="decimal">j</span></label>
+          <label for="c-x"><span>Jours au sol pour l'entretien (/an)<span id="i-x"></span></span><span class="u"><input type="number" id="c-x" min="0" max="365" step="any" inputmode="decimal">j</span></label>
           <label for="c-b" id="row-b"><span>Temps réservé pour 1 h facturée (h)<span id="i-b"></span></span><span class="u"><input type="number" id="c-b" min="0.5" step="any" inputmode="decimal">h</span></label>
           <label for="c-j"><span>Plage horaire où les membres volent (h par jour)<span id="i-j"></span></span><span class="u"><input type="number" id="c-j" min="0" max="24" step="any" inputmode="decimal">h</span></label>
           <div class="pt-set" id="pt-set"><div class="pt-h">Fins de semaine chargées <small class="pt-note" id="pt-note"></small></div>
-          <label for="c-f"><span>Heures volées du vendredi au dimanche (%)<span id="i-f"></span></span><span class="u"><input type="number" id="c-f" min="0" max="100" step="any" inputmode="decimal">%</span></label>
+          <label for="c-f"><span>Heures du vendredi au dimanche (%)<span id="i-f"></span></span><span class="u"><input type="number" id="c-f" min="0" max="100" step="any" inputmode="decimal">%</span></label>
           <label for="c-r"><span>Membres refusés en fin de semaine qui volent en semaine (%)<span id="i-r"></span></span><span class="u"><input type="number" id="c-r" min="0" max="100" step="any" inputmode="decimal">%</span></label></div></div></details></div>
       <div class="v"><output id="o-cap"></output></div></div>
     <div class="sep" aria-hidden="true"></div>
-    <div class="bk chk" id="chk" aria-live="polite"><div class="lab">Check<span id="chk-i"></span></div><div class="v"><span class="st" id="chk-s"></span><small id="chk-d"></small></div></div>
+    <div class="bk chk" id="chk" aria-live="polite"><div class="lab">Vérification<span id="chk-i"></span></div><div class="v"><span class="st" id="chk-s"></span><small id="chk-d"></small></div></div>
   </div>
   <div id="jauge-bloc"><div class="chart"><svg class="c" id="ch-jauge" role="img"></svg></div></div>
   <details id="pt-det"><summary id="pt-titre">Heures par mois</summary><div id="pt-bloc"><div class="legend" id="pt-leg"></div><div class="chart"><svg class="c" id="ch-pt" role="img"></svg></div></div></details>
   </section>
   <!-- H65 (06/12/2026) : graphique « Coût de l'heure selon les heures volées » retiré de l'affichage (inapproprié, la bande du haut suffit) -->
   <section class="card" id="b3" hidden style="display:none">
-    <details class="pli" id="pli-cout"><summary>Coût de l'heure selon les heures volées</summary>
+    <details class="pli" id="pli-cout"><summary>Coût d'exploitation selon les heures facturées</summary>
     <div class="legend" id="leg-cout"></div>
     <div class="chart"><svg class="c" id="ch-cout" role="img"></svg></div>
     </details>

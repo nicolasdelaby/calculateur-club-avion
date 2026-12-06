@@ -36,7 +36,7 @@ heures_par_jour = { valeur = 12, fourchette = [6, 24], note = "hypothèse : plag
 
 [utilisation.pointes]
 blocage = { valeur = 2.0, fourchette = [1.2, 3.5], note = "hypothèse : heures de calendrier réservées par heure facturée" }
-part_fin_semaine_pct = { valeur = 50, fourchette = [30, 80], note = "hypothèse : part des heures volées du vendredi au dimanche" }
+part_fin_semaine_pct = { valeur = 50, fourchette = [30, 80], note = "hypothèse : part des heures facturées du vendredi au dimanche" }
 report_pct = { valeur = 50, fourchette = [0, 100], note = "hypothèse : part des pilotes refusés en fin de semaine qui volent en semaine" }
 saison_pct = { valeur = [3, 3, 4, 8, 10, 13, 14, 13, 11, 9, 7, 5], note = "hypothèse : part de l'année par mois, climat à hiver marqué" }
 
@@ -58,10 +58,10 @@ reserve_composants = { libelle = "Autres pièces majeures", qualite = "estime", 
 ] }
 
 [variables.huile]
-capacite_qt = { valeur = 8, fourchette = [6, 12], qualite = "reference", note = "capacité d'huile d'un O-360 : 8 quarts US (fiche technique du motoriste) ; vérifier le POH de votre avion" }
+capacite_qt = { valeur = 8, fourchette = [6, 12], qualite = "reference", note = "capacité d'huile d'un O-360 : 8 pintes (quarts US) (fiche technique du motoriste) ; vérifier le POH de votre avion" }
 intervalle_heures = { valeur = 50, fourchette = [25, 100], qualite = "reference", note = "Lycoming SI 1014 : vidange et filtre toutes les 50 h (filtre à cartouche)" }
 intervalle_mois = { valeur = 4, fourchette = [3, 6], qualite = "reference", note = "Lycoming SI 1014 : au plus tard tous les 4 mois" }
-prix_qt = { valeur = 20, fourchette = [10, 30], qualite = "estime", note = "$ CA le quart US, huile aviation 20W-50 ou W100 Plus (prix catalogue des distributeurs canadiens)" }
+prix_qt = { valeur = 20, fourchette = [10, 30], qualite = "estime", note = "$ CA la pinte (quart US), huile aviation 20W-50 ou W100 Plus (prix catalogue des distributeurs canadiens)" }
 filtre = { valeur = 50, fourchette = [30, 90], qualite = "estime", note = "filtre à cartouche" }
 main_oeuvre = { heures = { valeur = 0.5, fourchette = [0, 2], qualite = "estime", note = "temps d'atelier par vidange : ~0,5 h d'atelier par vidange" }, taux_horaire = { valeur = 120, fourchette = [60, 200], qualite = "estime", note = "taux de l'atelier, $ CA de l'heure" } }  # H42 (06/12/2026) : 0,5 h × 120 $ = 60 $, comme avant
 appoint_toutes_h = { valeur = 10, fourchette = [3, 50], qualite = "estime", note = "une pinte ajoutée toutes les X heures de vol, entre deux vidanges (H42, 06/12/2026) ; avant : hypothèse : 1 quart toutes les 10 h de vol" }

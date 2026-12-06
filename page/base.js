@@ -2,6 +2,9 @@
 "use strict";
 const DATA = /*__DATA__*/null;
 const F = DATA.fiche, MT = DATA.marche || [];
+// les notes de la fiche gardent la trace des décisions, ex. « (H41, 06/12/2026) » : utile au projet, pas au lecteur
+(function sansTrace(o){ if (!o || typeof o !== "object") return;
+  for (const k in o) { if (k === "note" && typeof o[k] === "string") o[k] = o[k].replace(/\s*\(H\d+[^)]*\)/g, ""); else sansTrace(o[k]); } })(F);
 const v = x => (x && typeof x === "object" && "valeur" in x) ? x.valeur : x;
 const q = x => (x && typeof x === "object" && x.qualite) || "";
 const nf0 = new Intl.NumberFormat("fr-CA",{maximumFractionDigits:0});
@@ -52,8 +55,8 @@ const GL = {
   "ch": "Chevaux (puissance du moteur).",
   "C&D": "Conklin & de Decker : référence américaine des coûts d'avions. On reprend leur découpage, pas leurs chiffres.",
   "IBCS": "International Business Communication Standards : convention des rapports financiers.",
-  "mcv": "Marge sur coûts variables : le tarif moins ce que l'heure use (entretien, réserves moteur et hélice, huile, 100 h). C'est ce que chaque heure laisse dans la caisse pour payer le fixe, puis faire du profit.",
-  "seuil": "Seuil de rentabilité : nombre d'heures facturées par an pour payer tous les coûts fixes. En dessous, l'avion coûte de l'argent à l'exploitant ; au-dessus, chaque heure est du profit.",
+  "mcv": "Marge sur coûts variables : le tarif moins ce que l'heure use (entretien, réserves moteur et hélice, huile, 100 h). C'est ce que chaque heure laisse dans la caisse pour payer les coûts fixes, puis dégager une marge.",
+  "seuil": "Seuil de rentabilité : nombre d'heures facturées par an pour payer tous les coûts fixes. En dessous, l'avion coûte de l'argent à l'exploitant ; au-dessus, chaque heure dégage une marge.",
   "marge": "Marge d'exploitation : revenus − coûts variables − coûts fixes, sur un an. Ce que l'avion laisse à l'exploitant, sans compter le capital.",
   "capital": "Ce que coûte le fait de posséder l'avion : il perd un peu de valeur, et l'argent immobilisé ne rapporte rien ailleurs. Pas une dépense, mais le prix de l'investissement.",
   "fixes": "Coûts fixes : payés que l'avion vole ou non (hangar, assurance, annuelle, gestion…). C'est le ralenti.",
@@ -69,9 +72,9 @@ const GL = {
   "reference": "Chiffre tiré d'une publication ou d'un autre exploitant, pas de l'avion lui-même.",
   "mesure": "Chiffre relevé (facture, logiciel de réservation, pompe). Montré en plein.",
   "modifie": "Vous avez changé ce chiffre : il n'est plus celui de la fiche. « Reprendre la proposition » le remet.",
-  "resultat": "Résultat : marge d'exploitation moins le capital (intérêts, perte de valeur, rendement perdu). Ce que l'avion rapporte vraiment, investissement compris.",
-  "amortEco": "Amortissement économique : la valeur que l'avion perd vraiment d'une année à l'autre (marché, usure, âge).",
-  "mise": "Mise de fonds : la part de l'avion payée avec l'argent de l'exploitant, sans emprunt. C'est cet argent qui aurait pu rapporter ailleurs.",
+  "resultat": "Bénéfice : marge d'exploitation moins le coût du capital investi (dépréciation, intérêts, rendement perdu). Ce que l'avion rapporte vraiment, investissement compris.",
+  "amortEco": "Dépréciation : la valeur que l'avion perd vraiment d'une année à l'autre (marché, usure, âge).",
+  "mise": "Apport : la part de l'avion payée avec l'argent de l'exploitant, sans emprunt. C'est cet argent qui aurait pu rapporter ailleurs.",
   "tresorerie": "Trésorerie : l'argent réellement disponible en caisse. Un remboursement de prêt la fait baisser même s'il n'est pas une dépense.",
   "interets": "Intérêts : ce que coûte l'argent emprunté. C'est une vraie dépense, contrairement au remboursement du montant emprunté.",
   "manquant": "Donnée à obtenir : la page ne peut pas encore la montrer.",
@@ -82,17 +85,17 @@ const GL = {
   "sansrevenu": "Vols d'entretien ou d'essai : ils usent l'avion sans rien rapporter. Leur coût est réparti sur les heures facturées.",
   "mediane": "Valeur du milieu : la moitié des tarifs est en dessous, l'autre moitié au-dessus.",
   "opportunite": "Rendement qu'on aurait touché en plaçant ailleurs l'argent immobilisé dans l'avion.",
-  "plancher": "Coût variable : le coût variable d'une heure. En dessous, voler fait perdre de l'argent à chaque heure ; au-dessus, chaque heure dégage une marge sur coûts variables.",
-  "seuilExpl": "Seuil de rentabilité d'exploitation : coûts variables + coûts fixes (hangar, assurance…). Au-dessus, l'exploitation dégage de l'argent.",
-  "seuilCap": "Seuil de rentabilité capital compris : + coût du capital investi (amortissement économique, intérêts, coût d'opportunité). Au-dessus, le capital rapporte plus qu'un placement.",
-  "seuilTreso": "Cash-flow positif (point mort de trésorerie) : coûts variables + coûts fixes + sortie de caisse du prêt (intérêts + remboursement du capital emprunté). Au-dessus, le prêt se paie seul. Le remboursement n'est pas un coût, mais l'argent sort ; la perte de valeur et le coût d'opportunité ne sortent pas de la caisse.",
-  "possession": "Coût du capital investi : amortissement économique (perte de valeur) + intérêts du prêt + coût d'opportunité (rendement perdu sur l'argent mis dans l'avion : l'apport, ou le capital immobilisé si l'avion est déjà acheté). Pas tous des sorties d'argent, mais le prix de l'investissement.",
+  "plancher": "Coût variable : ce que coûte une heure en usure seule. En dessous, voler fait perdre de l'argent à chaque heure ; au-dessus, chaque heure dégage une marge sur coûts variables.",
+  "seuilExpl": "Tarif minimum d'exploitation : coût variable + coûts fixes (hangar, assurance…) par heure. Au-dessus, l'exploitation dégage une marge.",
+  "seuilCap": "Tarif minimum capital compris : + coût du capital investi (dépréciation, intérêts, coût d'opportunité) par heure. Au-dessus, le capital rapporte plus qu'un placement.",
+  "seuilTreso": "Tarif minimum de trésorerie : coût variable + coûts fixes + sortie de caisse du prêt (intérêts + remboursement du capital emprunté). Au-dessus, le prêt se paie seul. Le remboursement n'est pas un coût, mais l'argent sort ; la dépréciation et le coût d'opportunité ne sortent pas de la caisse.",
+  "possession": "Coût du capital investi : dépréciation + intérêts du prêt + coût d'opportunité (rendement perdu sur l'argent mis dans l'avion : l'apport, ou le capital immobilisé si l'avion est déjà acheté). Pas tous des sorties d'argent, mais le prix de l'investissement.",
   "acquisition": "Coût d'acquisition : prix + travaux prévus + frais liés à l'achat + taxes non récupérables. Base du coût du capital investi d'un projet d'achat.",
   "ameliorations": "Travaux prévus sur l'avion à l'achat : overhaul moteur, avionique, peinture, intérieur… Ils entrent dans le coût d'acquisition. À ne pas confondre avec l'entretien courant (coûts fixes ou variables).",
-  "frais": "Frais liés à l'achat : inspection avant achat, convoyage, immatriculation, courtier, douane. Coche TPS / TVQ si le frais est taxé (l'immatriculation de Transports Canada ne l'est pas).",
+  "frais": "Frais liés à l'achat : inspection avant achat, convoyage, immatriculation, courtier, douane. Cochez TPS / TVQ si le frais est taxé (l'immatriculation de Transports Canada ne l'est pas).",
   "taxesAchat": "Chaque taxe porte sur les lignes cochées (prix selon la provenance, travaux, frais). Acheteur inscrit : à avancer, pas un coût. Non inscrit : entre dans le coût d'acquisition. À valider avec le comptable.",
   "residuelle": "Valeur résiduelle : ce que vaudrait l'avion à la fin de la durée de détention.",
-  "tauxMarge": "Taux de marge : ce qu'on ajoute aux coûts fixes + variables (hors amortissement et financement), en %. Pas le taux de marque, qui se calcule sur le prix.",
+  "tauxMarge": "Taux de marge : ce qu'on ajoute au coût d'exploitation (coûts fixes + variables, hors coût du capital investi), en %. Pas le taux de marque, qui se calcule sur le tarif.",
   "valeurMarchande": "Valeur marchande : ce que l'avion se vendrait aujourd'hui. Base du coût du capital investi, pas le prix payé.",
 };
 const AUTO = ["SI 1009BF","SI 1009","ADS-B","O-360","100LL","h-homme","flying411","Lycoming","McCauley","FLYING","AvWeb","AOPA","Hobbs","tach","TBO","SMOH","STC","TTC","USD","GPS","PoA","HT","TC","qt","ch"];
