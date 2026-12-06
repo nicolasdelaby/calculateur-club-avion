@@ -54,7 +54,8 @@ Dans la page, tout se règle aussi à la main ; « Valeurs de départ » revient
 |---|---|
 | `fiches/exemple.toml` | Fiche d'exemple commentée : le modèle à copier |
 | `page.py` | Fabrique la page à partir d'une fiche et de `gabarit.html` |
-| `gabarit.html` | La page (HTML, CSS, JavaScript) ; le calcul y est refait pour que les curseurs répondent |
+| `calcul/moteur.js` | Le calcul de la page, sans interface : `page.py` l'insère dans la page, la recette le vérifie |
+| `gabarit.html` | La page (HTML, CSS, JavaScript de l'interface) |
 | `calcul.py` | Le calcul de référence, en Python |
 | `public/index.html` | La page de la fiche d'exemple |
 | `tests/` | Recette : un oracle écrit indépendamment refait chaque calcul et le compare à `calcul.py` |
@@ -63,12 +64,12 @@ Dans la page, tout se règle aussi à la main ; « Valeurs de départ » revient
 
 ```bash
 cd tests
-python3 oracle.py && python3 comparer.py && python3 verifier.py
+python3 oracle.py && python3 comparer.py && python3 verifier.py && node moteur.js
 ```
 
 `oracle.py` calcule les valeurs attendues de 18 cas (variantes de la fiche d'exemple : comptant, taux 0 %,
 améliorations, 50 h, sur capacité…), `comparer.py` lance `calcul.py` sur les mêmes fiches, `verifier.py`
-rapproche les deux. Attendu : 0 écart.
+rapproche les deux, `moteur.js` (Node, sans bibliothèque) fait de même avec le calcul de la page. Attendu : 0 écart.
 
 ## Licence
 

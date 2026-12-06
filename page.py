@@ -4,7 +4,7 @@
 Usage : python3 page.py <fiche.toml> [-o sortie.html]
 
 Embarque la fiche dans gabarit.html et écrit une page autonome (un seul fichier HTML, sans dépendance).
-Le calcul est refait en JavaScript dans la page (mêmes règles que calcul.py) pour que les curseurs répondent.
+Le calcul vient de calcul/moteur.js, inséré dans la page : le même code passe la recette (tests/moteur.js).
 
 Exemple : python3 page.py fiches/exemple.toml -o public/index.html
 """
@@ -24,6 +24,9 @@ def main():
     data = {"fiche": fiche, "marche": []}
     sortie = Path(a[a.index("-o") + 1]) if "-o" in a else Path(a[0]).with_suffix(".html")
     html = (ICI / "gabarit.html").read_text(encoding="utf-8")
+    moteur = (ICI / "calcul" / "moteur.js").read_text(encoding="utf-8")
+    assert html.count("/*__MOTEUR__*/") == 1
+    html = html.replace("/*__MOTEUR__*/", moteur.replace('"use strict";\n', ""))
     html = html.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     immat = fiche["avion"].get("immatriculation")
     html = html.replace("__TITRE__", f"{immat} : coûts et rentabilité" if immat else "Coûts et rentabilité d'un avion")
