@@ -554,3 +554,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .erow input{border:0;background:none}
   .months button[aria-pressed=false]{display:none}
 }
+/* résultats au tarif proposé, sous le curseur */
+.tres{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:12px;font-size:14px;color:var(--text-secondary)}
+.tres-lab{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--text-primary)}
+.tres-it{display:inline-flex;align-items:center;gap:6px}.tres-it b{font-variant-numeric:tabular-nums}.tres-it b.pos{color:var(--good-ink)}.tres-it b.neg{color:var(--bad-ink)}

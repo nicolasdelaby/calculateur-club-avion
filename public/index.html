@@ -561,6 +561,10 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .erow input{border:0;background:none}
   .months button[aria-pressed=false]{display:none}
 }
+/* résultats au tarif proposé, sous le curseur */
+.tres{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:12px;font-size:14px;color:var(--text-secondary)}
+.tres-lab{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--text-primary)}
+.tres-it{display:inline-flex;align-items:center;gap:6px}.tres-it b{font-variant-numeric:tabular-nums}.tres-it b.pos{color:var(--good-ink)}.tres-it b.neg{color:var(--bad-ink)}
 </style>
 </head>
 <body>
@@ -686,7 +690,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
     <div class="prow">
       <div class="tile sug" id="prix-sug"></div>
       <div class="ctl" id="t-ctl"><label for="t-n"><span id="tarif-titre"></span><input type="number" class="nb" id="t-n" min="0" step="any" inputmode="decimal"></label>
-        <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div><small class="teq" id="t-eq" hidden></small></div>
+        <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div><small class="teq" id="t-eq" hidden></small><div class="tres" id="t-res" aria-live="polite"></div></div>
       <div class="ctl" id="tm-ctl" hidden><label for="tm-n"><span id="tm-titre"></span><input type="number" class="nb" id="tm-n" step="any" inputmode="decimal"></label>
         <input type="range" id="tm-r" min="-30" max="80" step="0.5" aria-label="Taux de marge (curseur)"></div>
     </div>
@@ -1538,6 +1542,10 @@ function drawPrix(){
     source: "La marge doit aussi couvrir le coût du capital investi : voir les tarifs minimums."}, "Taux de marge souhaité")}`;
   // H55 (06/12/2026) : le prix se choisit entre les planchers (indicateurs) et le marché ; la marge en est le résultat
   // 06/12/2026 : cartes Marge et Bénéfice retirées ; marge, bénéfice et caisse au tarif proposé sont dans les tuiles des tarifs minimums
+  // résultats au tarif proposé, sous le curseur : un par tarif minimum, dans sa couleur
+  { const lv = niveaux(c, Hr).filter(r => r.res);
+    id("t-res").innerHTML = `<span class="tres-lab">Au tarif proposé${I(`À ${nf0.format(P.t)} $ de l'heure et ${nf0.format(Hr)} h par an.\nMarge d'exploitation : revenus − coûts variables − coûts fixes.\nBénéfice : marge d'exploitation − coût du capital investi.\nCaisse : marge d'exploitation − remboursements du prêt (intérêts et capital).`, "Au tarif proposé")}</span>` +
+      lv.map(r => `<span class="tres-it"><i class="sw" style="background:var(${r.col})"></i>${r.res.lab} <b class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</b>/an</span>`).join(""); }
   const nv = niveaux(c, Hr), M180 = STANDARD ? [] : MT.filter(FILTRES["180"]), med = M180.length ? mediane(M180.map(m => m.tarif)) : NaN;
   id("min-titre").innerHTML = `Tarif minimum à ${nf0.format(Hr)} h par an${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Le tarif choisi doit au moins couvrir la trésorerie, et viser le capital compris. Le marché donne le plafond.", "Tarif minimum")}${HS != null ? ` <button type="button" class="lk" id="hs-reset">revenir aux heures prévues (${nf0.format(P.H)} h)</button>` : ""}`;
   id("mins").innerHTML = nv.filter(r => r.k !== "plancher").map(r => { const d = P.t - r.p, ok = Math.round(d) >= 0;

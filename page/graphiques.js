@@ -110,6 +110,10 @@ function drawPrix(){
     source: "La marge doit aussi couvrir le coût du capital investi : voir les tarifs minimums."}, "Taux de marge souhaité")}`;
   // H55 (06/12/2026) : le prix se choisit entre les planchers (indicateurs) et le marché ; la marge en est le résultat
   // 06/12/2026 : cartes Marge et Bénéfice retirées ; marge, bénéfice et caisse au tarif proposé sont dans les tuiles des tarifs minimums
+  // résultats au tarif proposé, sous le curseur : un par tarif minimum, dans sa couleur
+  { const lv = niveaux(c, Hr).filter(r => r.res);
+    id("t-res").innerHTML = `<span class="tres-lab">Au tarif proposé${I(`À ${nf0.format(P.t)} $ de l'heure et ${nf0.format(Hr)} h par an.\nMarge d'exploitation : revenus − coûts variables − coûts fixes.\nBénéfice : marge d'exploitation − coût du capital investi.\nCaisse : marge d'exploitation − remboursements du prêt (intérêts et capital).`, "Au tarif proposé")}</span>` +
+      lv.map(r => `<span class="tres-it"><i class="sw" style="background:var(${r.col})"></i>${r.res.lab} <b class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</b>/an</span>`).join(""); }
   const nv = niveaux(c, Hr), M180 = STANDARD ? [] : MT.filter(FILTRES["180"]), med = M180.length ? mediane(M180.map(m => m.tarif)) : NaN;
   id("min-titre").innerHTML = `Tarif minimum à ${nf0.format(Hr)} h par an${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Le tarif choisi doit au moins couvrir la trésorerie, et viser le capital compris. Le marché donne le plafond.", "Tarif minimum")}${HS != null ? ` <button type="button" class="lk" id="hs-reset">revenir aux heures prévues (${nf0.format(P.H)} h)</button>` : ""}`;
   id("mins").innerHTML = nv.filter(r => r.k !== "plancher").map(r => { const d = P.t - r.p, ok = Math.round(d) >= 0;
