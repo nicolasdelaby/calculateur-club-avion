@@ -9,7 +9,7 @@ Il produit **une page web autonome** (un seul fichier HTML, sans serveur ni dép
 2. **Coûts fixes** : assurance, hangar, inspection annuelle, gestion, licences… payés que l'avion vole ou non.
 3. **Coûts variables** : huile, petites réparations, inspections des 50 h et 100 h, réserves moteur, hélice
    et pièces majeures, ramenés à l'heure de vol.
-4. **Stratégie de commercialisation** : coût d'exploitation de 50 à 1 000 h, prix minimum (rentabilité
+4. **Tarifs horaires (à sec)** : coût d'exploitation de 50 à 1 000 h, prix minimum (rentabilité
    d'exploitation, rentabilité capital compris, cash-flow positif), prix suggéré, marge, heures que chaque
    membre doit voler, bénéfice ou perte autour du prix proposé.
 
