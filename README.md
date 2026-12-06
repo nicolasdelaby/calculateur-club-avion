@@ -50,9 +50,11 @@ Dans la page, tout se règle aussi à la main ; « Valeurs de départ » revient
 | Fichier | Rôle |
 |---|---|
 | `fiches/exemple.toml` | Fiche d'exemple commentée : le modèle à copier |
-| `page.py` | Fabrique la page à partir d'une fiche et de `gabarit.html` |
-| `calcul/moteur.js` | Le calcul de la page, sans interface : `page.py` l'insère dans la page, la recette le vérifie |
-| `gabarit.html` | La page (HTML, CSS, JavaScript de l'interface) |
+| `page.py` | Assemble la page à partir d'une fiche et des fichiers ci-dessous, en un seul fichier HTML |
+| `calcul/moteur.js` | Le calcul, sans interface : `page.py` l'insère dans la page, la recette le vérifie |
+| `page/gabarit.html` | La structure de la page |
+| `page/styles.css` | L'apparence |
+| `page/*.js` | L'interface : `base.js` (fiche, formats, glossaire), `interface.js` (info-bulles, curseurs, onglets), `graphiques.js`, `editeurs.js` (saisie des valeurs), `demarrage.js` |
 | `public/index.html` | La page de la fiche d'exemple |
 | `tests/` | Recette : un oracle écrit indépendamment refait chaque calcul et le compare à `calcul/moteur.js` |
 

@@ -3,8 +3,12 @@
 
 Usage : python3 page.py <fiche.toml> [-o sortie.html]
 
-Embarque la fiche dans gabarit.html et écrit une page autonome (un seul fichier HTML, sans dépendance).
-Le calcul vient de calcul/moteur.js, inséré dans la page : le même code passe la recette (tests/moteur.js).
+Assemble une page autonome (un seul fichier HTML, sans dépendance) à partir de :
+  page/gabarit.html   la structure de la page
+  page/styles.css     l'apparence
+  calcul/moteur.js    le calcul (le même code passe la recette, tests/moteur.js)
+  page/*.js           l'interface, dans l'ordre de SCRIPTS
+et de la fiche, embarquée dans la page.
 
 Exemple : python3 page.py fiches/exemple.toml -o public/index.html
 """
@@ -14,6 +18,26 @@ import tomllib
 from pathlib import Path
 
 ICI = Path(__file__).parent
+# ordre d'exécution : base (données, calcul) → interface → graphiques → éditeurs → démarrage
+SCRIPTS = ["base.js", "interface.js", "graphiques.js", "editeurs.js", "demarrage.js"]
+
+
+def lire(chemin):
+    return (ICI / chemin).read_text(encoding="utf-8").removesuffix("\n")
+
+
+def remplace(html, repere, contenu):
+    assert html.count(repere) == 1, repere
+    return html.replace(repere, contenu)
+
+
+def assembler():
+    """La page sans sa fiche : gabarit + styles + scripts + moteur de calcul."""
+    html = (ICI / "page/gabarit.html").read_text(encoding="utf-8")
+    html = remplace(html, "/*__STYLES__*/", lire("page/styles.css"))
+    html = remplace(html, "/*__SCRIPTS__*/", "\n".join(lire("page/" + n) for n in SCRIPTS))
+    moteur = (ICI / "calcul/moteur.js").read_text(encoding="utf-8")
+    return remplace(html, "/*__MOTEUR__*/", moteur.replace('"use strict";\n', ""))
 
 
 def main():
@@ -23,10 +47,7 @@ def main():
     fiche = tomllib.load(open(a[0], "rb"))
     data = {"fiche": fiche, "marche": []}
     sortie = Path(a[a.index("-o") + 1]) if "-o" in a else Path(a[0]).with_suffix(".html")
-    html = (ICI / "gabarit.html").read_text(encoding="utf-8")
-    moteur = (ICI / "calcul" / "moteur.js").read_text(encoding="utf-8")
-    assert html.count("/*__MOTEUR__*/") == 1
-    html = html.replace("/*__MOTEUR__*/", moteur.replace('"use strict";\n', ""))
+    html = assembler()
     html = html.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     immat = fiche["avion"].get("immatriculation")
     html = html.replace("__TITRE__", f"{immat} : coûts et rentabilité" if immat else "Coûts et rentabilité d'un avion")

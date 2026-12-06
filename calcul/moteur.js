@@ -1,5 +1,5 @@
 // Calculateur club avion : le calcul, sans interface.
-// Un seul exemplaire (l'ancien calcul.py est retiré depuis le 06/12/2026), utilisé par la page (page.py l'insère dans gabarit.html) et par la recette (tests/moteur.js, sous node).
+// Un seul exemplaire (l'ancien calcul.py est retiré depuis le 06/12/2026), utilisé par la page (page.py l’insère dans page/gabarit.html) et par la recette (tests/moteur.js, sous node).
 // creerMoteur(fiche) lit la fiche et rend les valeurs de départ (DEFAUT) ; avec(P) rend les fonctions de calcul
 // pour un jeu de paramètres P (les valeurs de départ, ou celles que l'utilisateur a modifiées dans la page).
 "use strict";

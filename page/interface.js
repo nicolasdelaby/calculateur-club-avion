@@ -1,0 +1,151 @@
+// page/interface.js : info-bulles, en-tête, curseurs et onglets.
+// ---------- v4 : icône d'info-bulle, texte brut, point de qualité ----------
+// I(tip) : petite icône « i » ; le détail (définition, source, formule, hypothèse) vit dans l'info-bulle, pas en clair.
+const I = (tip, lab = "Explication") => !tip ? "" : typeof tip === "object" ? `<button type="button" class="i" ${tipAttrs(tip)}>i</button>`
+  : `<button type="button" class="i" data-tip="${esc(tip)}" aria-label="${esc(lab)} : ${esc(tip)}">i</button>`;
+// v5.7 (pilote) : info-bulle structurée. Sections facultatives : C'est quoi · Calcul · Exemple (chiffres de la page) · source.
+const TIP_SEC = [["quoi", "C'est quoi"], ["calcul", "Calcul"], ["exemple", "Exemple"]];
+const tipHtml = o => (o.titre ? `<b class="tt">${esc(o.titre)}</b>` : "") +
+  TIP_SEC.filter(([k]) => o[k]).map(([k, h]) => `<span class="th">${h}</span><span class="tb">${esc(o[k]).replace(/(\d) (\$|%|h\b)/g, "$1&nbsp;$2").replace(/\n/g, "<br>")}</span>`).join("") +
+  (o.source ? `<small class="ts">${esc(o.source)}</small>` : "");
+const tipTexte = o => [o.titre, ...TIP_SEC.filter(([k]) => o[k]).map(([k, h]) => `${h} : ${o[k]}`), o.source].filter(Boolean).join("\n");
+const tipAttrs = o => `data-tip="${esc(tipTexte(o))}" data-tiph="${esc(tipHtml(o))}" aria-label="${esc(tipTexte(o))}"`;
+function majTip(btn, o){ if (!btn) return; const t = tipTexte(o); btn.dataset.tip = t; btn.dataset.tiph = tipHtml(o); btn.setAttribute("aria-label", t); if (tipOwner === btn) showFor(btn); }
+const plain = s => { const d = document.createElement("div"); d.innerHTML = s; return d.textContent.replace(/[ \t]+/g, " ").trim(); };
+const QUAL_LIB = {mesure:"mesuré", estime:"estimé", reference:"référence publiée", devis:"devis", manquant:"à obtenir"};
+
+// ---------- en-tête ----------
+document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentabilité d'un avion";
+{ const type = F.avion.type || "", court = type.split(/[,(]/)[0].trim();
+  const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
+    `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
+  id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
+id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.54`;
+
+// ---------- curseurs ----------
+const rt = id("r-t");
+function syncCtl(){ [["m-n","m-r","mb"],["hp-n","hp-r","hp"]].forEach(([n, r, key]) => {
+    id(n).value = +P[key].toFixed(2); if (+id(r).max < P[key]) id(r).max = P[key]; id(r).value = P[key]; });
+  if (CAPA) [["c-m","cm"],["c-x","cx"],["c-j","cj"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
+  if (AVEC_PT) [["c-b","bl"],["c-f","pfs"],["c-r","rep"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
+  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
+// taux de marge (% des coûts fixes + variables, hors capital ; H54) et tarif : deux poignées pour un même prix
+const coutRevient = () => calc(P.H, P.t).coutH;     // H54 (06/12/2026) : marge sur coûts fixes + variables, hors capital
+function syncTm(from){ const tm = (P.t / coutRevient() - 1) * 100;
+  if (from !== "n") { id("tm-n").value = +tm.toFixed(1); marque(id("tm-n"), false); } if (from !== "r") { borne(id("tm-r"), tm); id("tm-r").value = tm; } }
+// M2 — saisie invalide : case en erreur, le calcul garde la dernière valeur valide, la case la reprend en sortant
+function marque(t, bad){ t.classList.toggle("bad", bad); if (bad) { t.setAttribute("aria-invalid", "true"); t.title = "Valeur invalide : la dernière valeur valide est gardée"; } else { t.removeAttribute("aria-invalid"); t.removeAttribute("title"); } }
+function lire(t, {min = 0, strict = false, max = Infinity} = {}){
+  const x = t.validity && t.validity.badInput ? NaN : parseFloat(String(t.value).replace(",", "."));
+  const ok = t.value !== "" && isFinite(x) && (strict ? x > min : x >= min) && x <= max;
+  marque(t, !ok); return ok ? x : null; }
+const borne = (r, x) => { if (+r.max < x) r.max = Math.ceil(x); if (+r.min > x) r.min = Math.floor(x); };
+document.addEventListener("change", e => { const t = e.target; if (!t.classList || !t.classList.contains("bad")) return;
+  marque(t, false);
+  if (t.dataset.k) syncRow(t.dataset.k); else if (t.dataset.l) t.value = P[t.dataset.l][+t.dataset.i][t.dataset.f]; else syncCtl(); });
+if (!CAPA) id("capd").hidden = true;
+if (!AVEC_PT) { id("pt-set").hidden = true; id("row-b").hidden = true; }
+function bind(n, r, key){
+  id(n).oninput = () => { const x = lire(id(n), {strict: true}); if (x == null) return; P[key] = x; borne(id(r), x); id(r).value = x; draw(); };
+  id(r).oninput = () => { P[key] = +id(r).value; id(n).value = P[key]; draw(); };
+}
+bind("m-n", "m-r", "mb"); bind("hp-n", "hp-r", "hp");
+const LIM_C = {cm: {max: 99}, cx: {max: 364}, cj: {strict: true, max: 24}, bl: {strict: true}, pfs: {max: 100}, rep: {max: 100}};
+[["c-m","cm"],["c-x","cx"],["c-j","cj"],["c-b","bl"],["c-f","pfs"],["c-r","rep"]].forEach(([n, key]) => id(n).oninput = () => { const x = lire(id(n), LIM_C[key]); if (x == null) return; P[key] = x; draw(); });
+document.addEventListener("pointerdown", e => { const d = id("capd"); if (d.open && !d.contains(e.target) && matchMedia("(min-width:761px)").matches) d.open = false; });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && id("capd").open) { id("capd").open = false; id("capd").querySelector("summary").focus(); } });
+rt.oninput = () => { P.t = +rt.value; id("t-n").value = P.t; draw(); };
+id("t-n").oninput = () => { const x = lire(id("t-n"), {strict: true}); if (x == null) return; P.t = x; borne(rt, x); rt.value = x; draw(); };
+const setTm = (x, from) => { P.t = coutRevient() * (1 + x / 100); id("t-n").value = Math.round(P.t); borne(rt, P.t); rt.value = P.t; marque(id("t-n"), false); draw(from); };
+id("tm-n").oninput = () => { const x = lire(id("tm-n"), {min: -100, strict: true}); if (x == null) return; setTm(x, "n"); };
+id("tm-r").oninput = () => setTm(+id("tm-r").value, "r");
+id("sec-cout-h").addEventListener("click", e => { const b = e.target.closest("[data-hs]"); if (!b) return; const h = +b.dataset.hs; HS = HS === h ? null : h; drawPrix(); });
+document.querySelectorAll("details.pli").forEach(d => d.addEventListener("toggle", () => { if (d.open) draw(); }));
+id("prix-sug").addEventListener("click", e => { if (e.target.id !== "sug-ok" || PSUG == null) return; P.t = PSUG; id("t-n").value = PSUG; marque(id("t-n"), false); draw(); });
+id("sec-min").addEventListener("click", e => { if (e.target.id === "hs-reset") { HS = null; drawPrix(); } });
+// À venir (pas encore implémenté) : sauvegarde dans le navigateur. Brancher ici : lire localStorage au chargement
+// (avant syncCtl/buildEditors, en fusionnant sur DEFAUT dans P et R), écrire P et R à la fin de draw() ; « Valeurs de départ » efface la clé.
+id("reset").onclick = () => { HS = null; P = structuredClone(DEFAUT); R = structuredClone(R0); syncCtl(); buildStrats(); buildEditors(); draw(); };
+
+// ---------- onglets (clavier : flèches, Début, Fin ; adresse #slug pour un lien direct) ----------
+// v5 : Capital → Coûts fixes → Coûts variables → Heures et prix ; les adresses v3 et v4 mènent à la bonne section.
+const ALIAS = {couts:["couts-fixes","sec-fixes"], essentiel:["heures-prix","sec-cout-h"], heures:["heures-prix","sec-cout-h"],
+  prix:["heures-prix","sec-niveaux"], scenarios:["heures-prix","sec-grid"], strategies:["heures-prix","sec-strat"],
+  financement:["capital","sec-fin"], indicateurs:["suivi","sec-ind"], historique:["suivi","sec-hist"], methode:["annexes","sec-methode"]};
+// H67 (06/12/2026) : modèle 100 % standard, même présentation quel que soit l'avion : rien de propre à une fiche
+// (onglets Marché et Suivi, leviers commerciaux, médiane du marché). false les remet.
+const STANDARD = true;
+const SANS = {marche: !MT.length || PUB || STANDARD, suivi: PUB || STANDARD};
+document.querySelectorAll("[role=tab]").forEach(t => { if (SANS[t.dataset.slug]) t.hidden = true; });
+const TABS = [...document.querySelectorAll("[role=tab]")].filter(t => !t.hidden);
+// étapes numérotées dans l'ordre du budget, « Suivant → » en bas de chacune
+const STEPS = TABS.filter(t => t.hasAttribute("data-step"));
+STEPS.forEach((t, i) => { t.insertAdjacentHTML("afterbegin", `<span class="num" aria-hidden="true">${i + 1}</span>`);
+  const nx = STEPS[i + 1]; if (!nx) return;
+  const d = document.createElement("div"); d.className = "next no-print";
+  d.innerHTML = `<button type="button">Suivant : ${esc(nx.textContent.replace(/^\d+/, ""))} →</button>`;
+  d.querySelector("button").onclick = () => { selectTab(nx, false); nx.parentNode.scrollIntoView({block:"start"}); };
+  id(t.getAttribute("aria-controls")).appendChild(d); });
+function selectTab(tab, focus = true, majAdresse = true){
+  TABS.forEach(t => { const on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+    id(t.getAttribute("aria-controls")).hidden = !on; });
+  if (focus) tab.focus();
+  const bar = tab.parentNode, r = tab.getBoundingClientRect(), rb = bar.getBoundingClientRect();
+  if (r.left < rb.left || r.right > rb.right) bar.scrollLeft += r.left - rb.left - 24;
+  if (majAdresse && location.hash !== "#" + tab.dataset.slug) history.replaceState(null, "", "#" + tab.dataset.slug);
+  hideTT(); drawCharts();
+}
+const tabSlug = slug => TABS.find(t => t.dataset.slug === slug);
+function goSlug(slug, scroll){
+  const a = ALIAS[slug], t = tabSlug(a ? a[0] : slug); if (!t) return false;
+  selectTab(t, false, !a);
+  if (a) { const s = id(a[1]); if (!s || s.hidden) { if (scroll) t.parentNode.scrollIntoView({block:"start"}); return true; }
+    const d = s.querySelector("details"); if ((a[1] === "sec-methode" || a[1] === "sec-strat") && d) d.open = true;
+    s.scrollIntoView({block:"start"}); }
+  else if (scroll) t.parentNode.scrollIntoView({block:"start"});
+  return true;
+}
+TABS.forEach((t, i) => {
+  t.addEventListener("click", () => selectTab(t, false));
+  t.addEventListener("keydown", e => {
+    let j = null;
+    if (e.key === "ArrowRight") j = (i + 1) % TABS.length;
+    else if (e.key === "ArrowLeft") j = (i - 1 + TABS.length) % TABS.length;
+    else if (e.key === "Home") j = 0; else if (e.key === "End") j = TABS.length - 1;
+    if (j != null) { e.preventDefault(); selectTab(TABS[j]); }
+  });
+});
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[data-tab]");
+  if (a) { e.preventDefault(); goSlug(a.dataset.tab, true); } });
+addEventListener("hashchange", () => goSlug(location.hash.slice(1), false));
+
+// ---------- info-bulles (survol, toucher, clavier ; maintenues dans l'écran) ----------
+const tip = id("tip");
+let tipOwner = null;
+function placeTip(x, y, below = 14, ax = null){
+  tip.style.left = "0px"; tip.style.top = "0px";             // mesurer à gauche : sinon la largeur dépend de l'ancienne position
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  const left = Math.min(Math.max(8, x), innerWidth - w - 8);
+  let top = y + below, side = "below"; if (top + h > innerHeight - 8) { top = Math.max(8, y - h - (ax != null ? 32 : 10)); side = "above"; }
+  tip.style.left = left + "px"; tip.style.top = top + "px"; tip.dataset.side = side;
+  if (ax != null) tip.style.setProperty("--ax", Math.min(Math.max(14, ax - left), w - 14) + "px");
+}
+function showTT(ev, html){ tipOwner = "chart"; tip.classList.remove("t", "s"); tip.innerHTML = html; tip.style.opacity = 1; placeTip(ev.clientX + 12, ev.clientY, 12); }
+function showTTat(node, html){ tipOwner = "chart"; tip.classList.remove("t", "s"); tip.innerHTML = html; tip.style.opacity = 1; const r = node.getBoundingClientRect(); placeTip(r.left, r.bottom, 6); }
+function hideTT(){ tip.style.opacity = 0; tipOwner = null; }
+function showFor(a){ tipOwner = a; tip.classList.add("t"); tip.classList.toggle("s", !!a.dataset.tiph);
+  if (a.dataset.tiph) tip.innerHTML = a.dataset.tiph; else tip.textContent = a.dataset.tip; tip.style.opacity = 1;
+  const r = a.getBoundingClientRect(); placeTip(r.left + r.width / 2 - 24, r.bottom, 10, r.left + r.width / 2); }
+document.addEventListener("pointerover", e => { const a = e.target.closest && e.target.closest("[data-tip]");
+  if (a && e.pointerType === "mouse") showFor(a); });
+document.addEventListener("pointerout", e => { const a = e.target.closest && e.target.closest("[data-tip]");
+  if (a && e.pointerType === "mouse" && tipOwner === a && !a.contains(e.relatedTarget)) hideTT(); });
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-tip]");
+  if (a) { if (a.tagName === "ABBR" || a.closest("summary")) e.preventDefault(); if (tipOwner === a && e.pointerType !== "mouse") hideTT(); else showFor(a); }
+  else if (tipOwner && tipOwner !== "chart") hideTT(); });
+document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches("[data-tip]")) showFor(e.target); });
+document.addEventListener("focusout", e => { if (tipOwner === e.target || tipOwner === "chart") hideTT(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideTT(); });
+addEventListener("scroll", () => { if (tipOwner) hideTT(); }, {passive:true});
+const key = col => `<span class="k" style="background:${col}"></span>`;
+

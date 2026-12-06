@@ -13,5 +13,5 @@ tests/fiches/
 fiches/*.toml
 !fiches/exemple.toml
 *.html
-!gabarit.html
+!page/gabarit.html
 !public/index.html

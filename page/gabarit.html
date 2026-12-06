@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITRE__</title>
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<div class="viz-root"><div class="wrap" id="wrap">
+
+
+<header class="hd">
+  <h1><span id="soustitre"></span></h1>
+</header>
+
+
+<div class="tabs" role="tablist" aria-label="Étapes du calcul">
+  <button role="tab" id="tab-capital" data-slug="capital" data-step aria-controls="p-capital" aria-selected="true" tabindex="0">Capital</button>
+  <button role="tab" id="tab-couts-fixes" data-slug="couts-fixes" data-step aria-controls="p-couts-fixes" aria-selected="false" tabindex="-1">Coûts fixes</button>
+  <button role="tab" id="tab-couts-variables" data-slug="couts-variables" data-step aria-controls="p-couts-variables" aria-selected="false" tabindex="-1">Coûts variables</button>
+  <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
+  <button role="tab" id="tab-marche" data-slug="marche" aria-controls="p-marche" aria-selected="false" tabindex="-1">Marché</button>
+  <button role="tab" id="tab-suivi" data-slug="suivi" aria-controls="p-suivi" aria-selected="false" tabindex="-1">Suivi</button>
+  <button role="tab" id="tab-annexes" data-slug="annexes" aria-controls="p-annexes" aria-selected="false" tabindex="-1">Annexes</button>
+</div>
+<div class="recap"><span class="sp"></span><button id="reset" type="button">↺ Valeurs de départ</button></div>
+
+<!-- ======================= 1. Capital ======================= -->
+<div role="tabpanel" id="p-capital" aria-labelledby="tab-capital" tabindex="0">
+  <section class="card" id="sec-capital">
+    <div class="caphd"><div class="seg-btn no-print" id="mode-btn" role="group" aria-label="Situation de l'avion">
+      <button type="button" data-m="deja" aria-pressed="true">Avion déjà acheté</button>
+      <button type="button" data-m="achat" aria-pressed="false">Projet d'achat</button></div><span id="cap-etat" aria-live="polite"></span></div>
+    <div id="acq-bloc" hidden>
+      <div class="acqb" data-b="avion">
+        <div class="bhd"><button type="button" class="bt" data-b="avion" aria-expanded="true">L'avion et ses travaux<span class="bdet" id="det-avion"></span></button><span class="bsum" id="sum-avion"></span><button type="button" class="badd" id="amel-add">+ Ajouter</button></div>
+        <div class="bbody">
+        <div class="lhead" aria-hidden="true"><div></div><div>Montant</div><div class="span2">Provenance</div><div>TPS</div><div>TVQ</div><div></div></div>
+        <div class="lrow prov" id="prix-row"><div class="el"><label for="prix-n" class="elab">Prix de l'avion (HT)</label><span id="prix-i"></span></div>
+          <div class="ev"><input type="number" id="prix-n" step="any" min="0" inputmode="decimal" aria-label="Prix de l'avion, hors taxes, en $"><span class="u">$</span></div>
+          <div class="ps"><select id="prov-sel" aria-label="Provenance de l'avion"></select><span id="prov-i"></span></div>
+          <label class="cb tx"><input type="checkbox" id="ptx-tps" aria-label="TPS sur le prix de l'avion"><span class="mlab">TPS</span></label>
+          <label class="cb tx"><input type="checkbox" id="ptx-tvq" aria-label="TVQ sur le prix de l'avion"><span class="mlab">TVQ</span></label>
+          <div class="eb"><button type="button" class="ic back" id="prov-back" hidden aria-label="Revenir au prix et aux taxes de départ" title="Revenir au prix et aux taxes de départ">↺</button></div></div>
+        <div id="acq-rows" hidden></div>
+        <div class="lhead sub" id="amel-head" aria-hidden="true"><div>Travaux prévus</div><div></div><div>Année</div><div></div><div></div><div></div><div></div></div>
+        <div id="amel-list"></div>
+        </div>
+      </div>
+      <div class="acqb" data-b="frais">
+        <div class="bhd"><button type="button" class="bt" data-b="frais" aria-expanded="true">Frais liés à l'achat</button><span class="bsum" id="sum-frais"></span><button type="button" class="badd" id="frais-add">+ Ajouter</button></div>
+        <div class="bbody">
+        <div class="lhead" aria-hidden="true"><div></div><div>Montant</div><div></div><div></div><div>TPS</div><div>TVQ</div><div></div></div>
+        <div id="frais-list"></div>
+        </div>
+      </div>
+      <div class="acqb" id="tax-bloc" data-b="taxes">
+        <div class="bhd"><button type="button" class="bt" data-b="taxes" aria-expanded="true">Taxes<span class="bdet" id="det-taxes"></span></button><span class="bsum" id="sum-taxes"></span></div>
+        <div class="bbody">
+        <div class="lhead" aria-hidden="true"><div></div><div>Taux</div><div>Sur</div><div>Montant</div><div></div><div></div><div></div></div>
+        <div class="lrow insc"><div class="el"><span class="elab">Acheteur inscrit aux taxes</span><span id="insc-i"></span></div>
+          <div class="ps"><div class="seg-btn no-print" id="insc-btn" role="group" aria-label="Acheteur inscrit aux taxes">
+            <button type="button" data-v="1" aria-pressed="true">Oui</button><button type="button" data-v="0" aria-pressed="false">Non</button></div></div></div>
+        <div id="tax-list"></div>
+        </div>
+      </div>
+      <div class="acq-tot tiles two" id="acq-total"></div>
+    </div>
+  </section>
+  <section class="card" id="sec-fin">
+    <div class="acqb" id="fin-bloc" data-b="fin">
+      <div id="fin-head"><div class="bhd"><button type="button" class="bt" data-b="fin" aria-expanded="true">Financement<span class="bdet" id="det-fin"></span></button><span class="bsum" id="sum-fin"></span></div>
+</div>
+      <div class="bbody">
+      <div id="apport-bloc" hidden>
+        <div class="erow" id="row-apport"><div class="el"><label for="apport-n" class="elab">Apport</label><span id="apport-i"></span><small class="sub" id="apport-sub" hidden></small></div>
+          <div class="ev"><input type="number" class="nin" id="apport-n" step="any" min="0" inputmode="decimal" aria-label="Apport, en $"><span class="u">$</span></div>
+          <div class="er"><input type="range" class="rin" id="apport-r" min="0" step="1000" aria-label="Apport (curseur)"></div>
+          <div class="re pct" id="apport-pct"></div>
+          <div class="eb"><button type="button" class="ic back" id="apport-back" hidden aria-label="Revenir à l'apport de départ" title="Revenir à l'apport de départ">↺</button></div></div>
+        <div class="erow calc" id="row-emprunt-nec"><div class="el"><span class="elab">Emprunt nécessaire</span><span id="empnec-i"></span></div>
+          <div class="ev"><b id="empnec-v"></b><span class="u">$</span></div><div class="er"></div><div class="re"></div><div class="eb"></div></div>
+      </div>
+      <div id="capi-rows"></div>
+      </div>
+    </div>
+    <div class="kline" id="fin-mise"></div>
+  </section>
+  <section class="card">
+    <div class="tiles" id="cap-res"></div>
+  </section>
+  <section class="card" id="sec-pret">
+    <details id="pret-det"><summary>Solde du prêt</summary>
+      <div class="chart"><svg class="c" id="ch-pret" role="img"></svg></div>
+      <div class="scroll"><table id="t-pret"></table></div></details>
+  </section>
+</div>
+
+<!-- ======================= 2. Coûts fixes ======================= -->
+<div role="tabpanel" id="p-couts-fixes" aria-labelledby="tab-couts-fixes" tabindex="0" hidden>
+  <section class="card" id="sec-fixes">
+    <div class="ehead" aria-hidden="true"><div>Poste</div><div>Montant</div><div></div><div></div><div></div></div>
+    <div id="fx-rows"></div>
+    <div class="eact"><button type="button" id="fx-add">+ Poste</button></div>
+    <div class="tiles fx-tot" id="fx-total"></div>
+  </section>
+</div>
+
+<!-- ======================= 3. Coûts variables ======================= -->
+<div role="tabpanel" id="p-couts-variables" aria-labelledby="tab-couts-variables" tabindex="0" hidden>
+  <section class="card" id="sec-variables">
+    <div id="var-rows"></div>
+    <div class="vsec" id="vsec-p"><span>Autres paramètres</span></div>
+    <div id="cap-rows" class="vpar"></div>
+    <div class="vunit"><span>Coûts affichés</span><div class="seg-btn" id="vu-btn" role="group" aria-label="Coûts par heure de vol ou par heure moteur">
+      <button type="button" data-u="vol" aria-pressed="true">par heure de vol</button><button type="button" data-u="moteur" aria-pressed="false">par heure moteur</button></div></div>
+    <div class="tiles fx-tot" id="var-total"></div>
+  </section>
+</div>
+
+<!-- ======================= 4. Heures et prix ======================= -->
+<div role="tabpanel" id="p-heures-prix" aria-labelledby="tab-heures-prix" tabindex="0" hidden>
+  <section class="card" id="sec-cout-h"><div class="cvx"><div class="tile" id="cv-h"></div><div id="cout-h"></div></div></section>
+  <section class="card" id="sec-min"><div class="lab-sec" id="min-titre"></div><div class="tiles mins" id="mins"></div></section>
+  <section class="card" id="sec-tarif">
+    <div class="carb" id="carb"><div class="seg-btn" id="carb-btn" role="group" aria-label="Carburant dans le prix">
+      <button type="button" data-c="0" aria-pressed="true">Sans carburant</button><button type="button" data-c="1" aria-pressed="false">Carburant inclus</button></div><span id="carb-i"></span></div>
+    <div class="prow">
+      <div class="tile sug" id="prix-sug"></div>
+      <div class="ctl" id="t-ctl"><label for="t-n"><span id="tarif-titre"></span><input type="number" class="nb" id="t-n" min="0" step="any" inputmode="decimal"></label>
+        <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div><small class="teq" id="t-eq" hidden></small></div>
+      <div class="ctl" id="tm-ctl" hidden><label for="tm-n"><span id="tm-titre"></span><input type="number" class="nb" id="tm-n" step="any" inputmode="decimal"></label>
+        <input type="range" id="tm-r" min="-30" max="80" step="0.5" aria-label="Taux de marge (curseur)"></div>
+      <div class="tile main" id="prix-prop"></div>
+      <div class="tile" id="benef"></div>
+    </div>
+  </section>
+  <section class="card" id="sec-membres"><div class="lab-sec" id="mbr-titre"></div><div class="scroll"><table class="mbr" id="t-mbr"></table></div></section>
+  <!-- H64 (06/12/2026) : seuils au prix proposé retirés de l'affichage (redondants avec les prix minimum et le tableau Levier) -->
+  <section class="card" id="sec-niveaux" hidden style="display:none">
+    <details class="pli" id="pli-niv"><summary>Seuils au prix proposé</summary>
+    <div class="scroll"><table class="niv" id="t-niv"></table></div>
+    </details>
+  </section>
+  <!-- H63 (06/12/2026) : bandeau membres × heures retiré de l'affichage ; les heures prévues viennent de la fiche -->
+  <section class="card band open" id="sec-heures" aria-label="Heures prévues et capacité de l'avion" hidden style="display:none">
+  <div class="band-body" id="band-body">
+    <div class="ctl"><label for="m-n"><span>Membres</span><input type="number" class="nb" id="m-n" min="0" step="any" inputmode="decimal"></label>
+      <input type="range" id="m-r" min="1" max="80" step="1" aria-label="Membres (curseur)"></div>
+    <div class="op" aria-hidden="true">×</div>
+    <div class="ctl"><label for="hp-n"><span>Heures par membre (/an)</span><input type="number" class="nb" id="hp-n" min="0" step="any" inputmode="decimal"></label>
+      <input type="range" id="hp-r" min="2" max="40" step="0.5" aria-label="Heures par membre, par an (curseur)"></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="tot"><output id="o-H" aria-label="Heures demandées par an"></output></div>
+    <div class="sep" aria-hidden="true"></div>
+    <div class="bk" id="cap-box"><div class="lab">Capacité<span id="cap-i"></span>
+        <details class="capd" id="capd"><summary>régler</summary><div class="capp">
+          <label for="c-m"><span>Jours de mauvaise météo (% de l'année)<span id="i-m"></span></span><span class="u"><input type="number" id="c-m" min="0" max="100" step="any" inputmode="decimal">%</span></label>
+          <small id="c-mj"></small>
+          <label for="c-x"><span>Jours au sol pour maintenance, par an<span id="i-x"></span></span><span class="u"><input type="number" id="c-x" min="0" max="365" step="any" inputmode="decimal">j</span></label>
+          <label for="c-b" id="row-b"><span>Temps réservé pour 1 h facturée (h)<span id="i-b"></span></span><span class="u"><input type="number" id="c-b" min="0.5" step="any" inputmode="decimal">h</span></label>
+          <label for="c-j"><span>Plage horaire où les membres volent (h par jour)<span id="i-j"></span></span><span class="u"><input type="number" id="c-j" min="0" max="24" step="any" inputmode="decimal">h</span></label>
+          <div class="pt-set" id="pt-set"><div class="pt-h">Fins de semaine chargées <small class="pt-note" id="pt-note"></small></div>
+          <label for="c-f"><span>Heures volées du vendredi au dimanche (%)<span id="i-f"></span></span><span class="u"><input type="number" id="c-f" min="0" max="100" step="any" inputmode="decimal">%</span></label>
+          <label for="c-r"><span>Membres refusés en fin de semaine qui volent en semaine (%)<span id="i-r"></span></span><span class="u"><input type="number" id="c-r" min="0" max="100" step="any" inputmode="decimal">%</span></label></div></div></details></div>
+      <div class="v"><output id="o-cap"></output></div></div>
+    <div class="sep" aria-hidden="true"></div>
+    <div class="bk chk" id="chk" aria-live="polite"><div class="lab">Check<span id="chk-i"></span></div><div class="v"><span class="st" id="chk-s"></span><small id="chk-d"></small></div></div>
+  </div>
+  <div id="jauge-bloc"><div class="chart"><svg class="c" id="ch-jauge" role="img"></svg></div></div>
+  <details id="pt-det"><summary id="pt-titre">Heures par mois</summary><div id="pt-bloc"><div class="legend" id="pt-leg"></div><div class="chart"><svg class="c" id="ch-pt" role="img"></svg></div></div></details>
+  </section>
+  <!-- H65 (06/12/2026) : graphique « Coût de l'heure selon les heures volées » retiré de l'affichage (inapproprié, la bande du haut suffit) -->
+  <section class="card" id="b3" hidden style="display:none">
+    <details class="pli" id="pli-cout"><summary>Coût de l'heure selon les heures volées</summary>
+    <div class="legend" id="leg-cout"></div>
+    <div class="chart"><svg class="c" id="ch-cout" role="img"></svg></div>
+    </details>
+  </section>
+  <section class="card" id="sec-retour" hidden>
+    <h2 id="retour-titre"></h2>
+    <div class="scroll"><table id="t-retour"></table></div>
+    <p class="rule" id="retour-regle"></p>
+  </section>
+  <section class="card" id="sec-strat">
+    <details class="pli" id="strat-det"><summary id="strat-titre">Leviers commerciaux</summary>
+    <div class="strats" id="strats"></div>
+    <div class="total" id="strat-total"></div></details>
+  </section>
+  <section class="card" id="sec-grid">
+    <h2 id="grid-titre"></h2>
+    <div class="scroll"><table class="grid" id="t-grid"></table></div>
+  </section>
+</div>
+
+<!-- ======================= Marché (consultation) ======================= -->
+<div role="tabpanel" id="p-marche" aria-labelledby="tab-marche" tabindex="0" hidden>
+  <section class="card" id="sec-marche">
+    <h2 id="mar-titre"></h2>
+    <div class="seg-btn no-print" id="filtre-ch" role="group" aria-label="Quels avions comparer">
+      <button type="button" data-f="180" aria-pressed="true">Même puissance</button>
+      <button type="button" data-f="tous" aria-pressed="false">Tous les tarifs</button>
+    </div>
+    <div class="legend" id="leg-mar"></div>
+    <div class="chart"><svg class="c" id="ch-mar" role="img"></svg></div>
+    <p id="mar-facts" style="margin-top:8px"></p>
+  </section>
+</div>
+
+<!-- ======================= Suivi (indicateurs + historique) ======================= -->
+<div role="tabpanel" id="p-suivi" aria-labelledby="tab-suivi" tabindex="0" hidden>
+  <section class="card" id="sec-sit">
+    <h2 id="sit-titre">Où on en est</h2>
+    <div class="kpis" id="t-sit"></div>
+  </section>
+  <section class="card" id="sec-ind">
+    <h2>Indicateurs</h2>
+    <div class="inds" id="inds"></div>
+  </section>
+  <section class="card" id="sec-hist">
+    <h2 id="hist-h2"></h2>
+    <div class="chart"><svg class="c" id="ch-ann" role="img"></svg></div>
+    <h3 id="mois-titre"></h3>
+    <div class="legend" id="leg-mois"></div>
+    <div class="chart"><svg class="c" id="ch-mois" role="img"></svg></div>
+    <details><summary>Tableau</summary><div class="scroll"><table id="t-mois"></table></div></details>
+    <div id="pil-card">
+      <h3 id="pil-titre"></h3>
+      <div class="legend" id="leg-pil"></div>
+      <div class="chart"><svg class="c" id="ch-pil" role="img"></svg></div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= Annexes (méthode) ======================= -->
+<div role="tabpanel" id="p-annexes" aria-labelledby="tab-annexes" tabindex="0" hidden>
+  <section class="card method" id="sec-methode">
+    <details id="methode-det"><summary>Méthode et sources</summary><div id="methode"></div></details>
+  </section>
+</div>
+
+<p class="foot" id="foot"></p>
+</div></div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/*__SCRIPTS__*/
+</script>
+</body>
+</html>
