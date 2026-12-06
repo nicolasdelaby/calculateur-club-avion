@@ -1507,13 +1507,13 @@ function niveaux(c, h = P.H){
   const L = [
     {k:"plancher", lab:"Coût variable", col:"--neutral", p:c.varAP, s: c.mcv > 0 ? 0 : Infinity, tipo: TIPS.plancher,
       tip:`${GL.plancher}\nCoûts variables : ${nf1.format(c.varAP)} $ par heure.`},
-    {k:"expl", lab:"Exploitation", col:"--series-1", p:c.coutH, s:c.seuil, tipo: TIPS.expl,
+    {k:"expl", lab:"Couvrir l'exploitation", col:"--series-1", p:c.coutH, s:c.seuil, tipo: TIPS.expl,
       res: {lab: "marge d'exploitation", v: c.marge, pct: P.t / c.coutH - 1},
       tip:`${GL.seuilExpl}\n${nf1.format(c.varAP)} $ + ${nf0.format(c.fixes)} $ de coûts fixes ÷ ${nf0.format(h)} h = ${nf1.format(c.coutH)} $.\nMarge d'exploitation au tarif : ${sg(r100(c.marge))} par an.`},
-    {k:"cap", lab:"Capital compris", col:"--series-2", p:c.coutHcap, s:c.seuilCap, tipo: TIPS.cap,
+    {k:"cap", lab:"Couvrir le capital", col:"--series-2", p:c.coutHcap, s:c.seuilCap, tipo: TIPS.cap,
       res: {lab: "bénéfice", v: c.resultat, pct: P.t / c.coutHcap - 1},
       tip:`${GL.seuilCap}\n${nf1.format(c.coutH)} $ + ${nf0.format(c.capital)} $ de coût du capital investi ÷ ${nf0.format(h)} h = ${nf1.format(c.coutHcap)} $.\nC'est le coût complet par heure.`}];
-  if (f.emprunt) L.push({k:"treso", ctrl:true, lab:"Trésorerie", col:"--series-3", p:c.prixTreso, s:c.seuilTreso, tipo: TIPS.treso,
+  if (f.emprunt) L.push({k:"treso", ctrl:true, lab:"Assurer la trésorerie", col:"--series-3", p:c.prixTreso, s:c.seuilTreso, tipo: TIPS.treso,
     res: {lab: "caisse", v: c.marge - f.paiement_annuel},
     tip:`${GL.seuilTreso}\n${nf1.format(c.varAP)} $ + (${nf0.format(c.fixes)} $ + ${nf0.format(f.paiement_annuel)} $ de sortie de caisse pour le prêt) ÷ ${nf0.format(h)} h = ${nf1.format(c.prixTreso)} $.\nDont remboursement du capital emprunté : ${nf0.format(c.rembours)} $ par an en moyenne.\nReste en caisse au tarif : ${sg(r100(c.marge - f.paiement_annuel))} par an.`});
   return L;
@@ -1539,11 +1539,10 @@ function drawPrix(){
   // H55 (06/12/2026) : le prix se choisit entre les planchers (indicateurs) et le marché ; la marge en est le résultat
   // 06/12/2026 : cartes Marge et Bénéfice retirées ; marge, bénéfice et caisse au tarif proposé sont dans les tuiles des tarifs minimums
   const nv = niveaux(c, Hr), M180 = STANDARD ? [] : MT.filter(FILTRES["180"]), med = M180.length ? mediane(M180.map(m => m.tarif)) : NaN;
-  id("min-titre").innerHTML = `Tarif minimum à ${nf0.format(Hr)} h par an${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Sous chaque tarif : ce qui reste par an au tarif proposé (marge d'exploitation, bénéfice, caisse). Le tarif choisi doit au moins couvrir la trésorerie, et viser le capital compris. Le marché donne le plafond.", "Tarif minimum")}${HS != null ? ` <button type="button" class="lk" id="hs-reset">revenir aux heures prévues (${nf0.format(P.H)} h)</button>` : ""}`;
+  id("min-titre").innerHTML = `Tarif minimum à ${nf0.format(Hr)} h par an${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Le tarif choisi doit au moins couvrir la trésorerie, et viser le capital compris. Le marché donne le plafond.", "Tarif minimum")}${HS != null ? ` <button type="button" class="lk" id="hs-reset">revenir aux heures prévues (${nf0.format(P.H)} h)</button>` : ""}`;
   id("mins").innerHTML = nv.filter(r => r.k !== "plancher").map(r => { const d = P.t - r.p, ok = Math.round(d) >= 0;
-      const x = r.res, pct = x.pct != null ? ` · ${x.pct >= 0 ? "+" : "−"}${nfp.format(Math.abs(x.pct * 100))} %` : "";
       return `<div class="tile mn" style="--c:var(${r.col})"><div class="lab">${r.lab}${I(r.tipo, r.lab)}</div><div class="val">${nf0.format(r.p + C)} $<small>/h</small></div>
-      <div class="mise"><span>${x.lab} <b class="${x.v >= 0 ? "pos" : "neg"}">${sg(r100(x.v))}</b>/an${pct}</span></div></div>`; }).join("") +
+      </div>`; }).join("") +
     (isFinite(med) ? `<div class="tile mn" style="--c:var(--text-muted)"><div class="lab">Marché (médiane)${I(`Médiane de ${M180.length} tarifs d'avions comparables${DATE_MAR ? ` relevés le ${DATE_MAR}` : ""}, en $ CA hors taxes, sans carburant. Détail dans l'onglet Marché.`, "Marché")}</div><div class="val">${nf0.format(med + C)} $<small>/h</small></div><div class="mise"><span>le plafond à ne pas dépasser</span></div></div>` : "");
   // H59 (06/12/2026) : prix suggéré = cash-flow positif aux heures retenues, arrondi aux 5 $ au-dessus (capital compris s'il n'y a pas de prêt)
   { const ref = nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap"), sug = Math.ceil(ref.p / 5) * 5; PSUG = sug;

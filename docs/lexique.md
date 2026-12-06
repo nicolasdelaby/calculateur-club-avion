@@ -73,7 +73,7 @@ Relevé sur la page de la fiche d'exemple : 943 textes, ≈ 12 000 mots visibles
 ## Décisions
 
 1. **« Exploitant » ou « club » : en attente.** La page garde « l'exploitant ».
-2. **Marges (06/12/2026)** : l'onglet 4 range les résultats sous les trois tarifs minimums, au tarif proposé :
-   marge d'exploitation (et taux sur le coût d'exploitation), bénéfice (et taux sur le coût complet), caisse.
+2. **Marges et tarifs minimums (06/12/2026)** : les trois tuiles du tarif minimum s'appellent « Couvrir l'exploitation »,
+   « Couvrir le capital », « Assurer la trésorerie », sans résultat dessous (le tarif se choisit juste après).
    Les cartes « Marge » et « Bénéfice » sont retirées ; les textes qui disaient le taux de marge « capital compris »
    sont corrigés.
