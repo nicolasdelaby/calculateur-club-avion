@@ -1,0 +1,71 @@
+# Calculateur club avion
+
+Combien coûte vraiment une heure de vol, et à quel prix la facturer ? Ce calculateur répond pour un avion
+de club ou en propriété partagée, à partir d'une simple fiche texte.
+
+Il produit **une page web autonome** (un seul fichier HTML, sans serveur ni dépendance) en quatre étapes :
+
+1. **Capital** : l'avion, déjà acheté ou à acheter, son financement, ce que coûte l'argent immobilisé.
+2. **Coûts fixes** : assurance, hangar, inspection annuelle, gestion, licences… payés que l'avion vole ou non.
+3. **Coûts variables** : huile, petites réparations, inspections des 50 h et 100 h, réserves moteur, hélice
+   et pièces majeures, ramenés à l'heure de vol.
+4. **Stratégie de commercialisation** : coût d'exploitation de 50 à 1 000 h, prix minimum (rentabilité
+   d'exploitation, rentabilité capital compris, cash-flow positif), prix suggéré, marge, heures que chaque
+   membre doit voler, bénéfice ou perte autour du prix proposé.
+
+Démo : ouvrir `public/index.html` (fiche d'exemple, valeurs arrondies).
+
+## Méthode
+
+La structure des coûts s'inspire de la méthode **Conklin & de Decker** : on reprend leur découpage, pas
+leurs chiffres. Toutes les valeurs viennent de la fiche, chacune avec sa qualité
+(`mesure` > `devis` > `reference` > `estime`), pour voir où le calcul est solide et où il suppose.
+
+- **Coût variable** : ce que coûte une heure en usure seule. En dessous, chaque heure volée fait perdre de l'argent.
+- **Coût d'exploitation** : coûts fixes ÷ heures facturées + coût variable, hors amortissement et financement.
+- **Capital compris** : + dépréciation de l'avion et rendement perdu sur l'argent immobilisé.
+- **Cash-flow positif** : + remboursement du prêt (intérêts et capital). Au-dessus, il n'y a pas d'argent à remettre.
+- **Heures non facturées** : vols d'essai et convoyages liés à l'entretien ; les coûts variables les répartissent
+  sur les heures facturées.
+
+Montants en dollars canadiens hors taxes ; les taxes à l'achat (TPS, TVQ) sont traitées selon la provenance de
+l'avion et leur récupérabilité.
+
+## Utilisation
+
+Python 3.11 ou plus récent, sans bibliothèque externe.
+
+```bash
+# 1. Copier la fiche d'exemple et la remplir avec les chiffres de votre avion
+cp fiches/exemple.toml fiches/mon-avion.toml
+
+# 2. Fabriquer la page interactive
+python3 page.py fiches/mon-avion.toml -o mon-avion.html
+
+# 3. (facultatif) Le même calcul en texte, dans le terminal
+python3 calcul.py fiches/mon-avion.toml
+```
+
+Dans la page, tout se règle aussi à la main ; « Valeurs de départ » revient à la fiche.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `fiches/exemple.toml` | Fiche d'exemple commentée : le modèle à copier |
+| `page.py` | Fabrique la page à partir d'une fiche et de `gabarit.html` |
+| `gabarit.html` | La page (HTML, CSS, JavaScript) ; le calcul y est refait pour que les curseurs répondent |
+| `calcul.py` | Le calcul de référence, en Python |
+| `public/index.html` | La page de la fiche d'exemple |
+| `tests/` | Recette : un oracle écrit indépendamment refait chaque calcul et le compare à `calcul.py` |
+
+## Tests
+
+```bash
+cd tests
+python3 oracle.py && python3 comparer.py && python3 verifier.py
+```
+
+`oracle.py` calcule les valeurs attendues de 18 cas (variantes de la fiche d'exemple : comptant, taux 0 %,
+améliorations, 50 h, sur capacité…), `comparer.py` lance `calcul.py` sur les mêmes fiches, `verifier.py`
+rapproche les deux. Attendu : 0 écart.

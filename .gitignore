@@ -1,0 +1,17 @@
+# Cache Python : se régénère à chaque exécution
+__pycache__/
+*.pyc
+
+# Fichiers système macOS
+.DS_Store
+
+# Sorties des tests : régénérées par oracle.py et comparer.py (voir README, « Tests »)
+tests/attendus.json
+tests/fiches/
+
+# Vos propres fiches et pages : elles contiennent les chiffres réels de votre avion
+fiches/*.toml
+!fiches/exemple.toml
+*.html
+!gabarit.html
+!public/index.html
