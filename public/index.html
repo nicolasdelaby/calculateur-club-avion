@@ -319,10 +319,11 @@ details>summary{cursor:pointer;color:var(--text-secondary);font-size:15px;paddin
 .erow input[inputmode=decimal]{text-align:right;min-width:0}
 .erow input[type=text]:not([inputmode]){font-weight:600;max-width:300px}
 .erow .u{color:var(--text-secondary);font-size:13px;white-space:nowrap;min-width:34px;flex:none}
-.erow .ev input{flex:1 1 0;min-width:56px}
+.erow .ev input{flex:none;width:120px;min-width:0}   /* 07/12 : même largeur partout, quelle que soit l'unité */
 input.bad{border-color:var(--bad-ink)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad-ink) 30%,transparent)}
 .erow .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--text-secondary);margin-top:2px}
 .carb{display:grid;grid-template-columns:minmax(240px,1.2fr) 1fr 1fr;gap:12px;align-items:stretch;margin-top:12px}
+.carb-in .nb{width:84px;font-weight:400;font-size:15px;min-height:36px;padding:4px 8px;box-sizing:border-box}
 .carb-in{display:flex;flex-direction:column;justify-content:center;gap:10px;padding-right:12px}
 .carb .ctl label{align-items:center}
 .carb .tile .val{font-size:26px}
@@ -458,8 +459,8 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .lrow input[inputmode=decimal],.lrow input[type=text]:not([inputmode]){width:100%;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);background:var(--surface-0);color:var(--text-primary);border-radius:6px;padding:4px 8px;min-height:36px;min-width:0}
 .lrow input[inputmode=decimal]{text-align:right}
 .lrow input[type=text]:not([inputmode]){font-weight:600}
-.lrow .ev{display:flex;align-items:center;gap:6px}
-.lrow.rev .el{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px}.lrow .hdr .sl{color:var(--text-muted)}.lrow.rev .lt{min-width:150px}.lrow.rev .hdr{flex:1 1 200px;min-width:0;white-space:normal}.lrow.rev .hdr input{width:80px}.lrow.rev .hdr .pct{white-space:nowrap}.lrow .mt .muted{font-weight:500}.lrow.rev .lt{display:flex;align-items:center}
+.lrow .ev{display:flex;align-items:center;gap:6px}.lrow .ev input{flex:none;width:120px}
+.lrow.rev .el{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px}.lrow .hdr .sl{color:var(--text-muted)}.lrow.rev .lt{min-width:150px}.lrow.rev .hdr{flex:1 1 200px;min-width:0;white-space:normal}.lrow.rev .hdr input{width:84px;font-size:15px}.lrow.rev .hdr .pct{white-space:nowrap}.lrow .mt .muted{font-weight:500}.lrow.rev .lt{display:flex;align-items:center}
 .lrow .hdr{display:flex;flex-wrap:wrap;white-space:nowrap;align-items:center;gap:6px 8px;font-size:13.5px;color:var(--text-secondary)}.lrow .hdr input{width:96px;flex:none}.lrow .hdr .pct{font-weight:600}
 #usure-deja .lrow:last-child{border-bottom:0}
 .lrow .u{color:var(--text-secondary);font-size:13px;white-space:nowrap}
@@ -518,7 +519,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .hrs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--grid)}
 .hrs .elab{font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
 .hrs-in{display:inline-flex;align-items:center;gap:6px}
-.hrs-in input{width:84px;text-align:right;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;border:1px solid var(--border);border-radius:6px;padding:4px 8px;min-height:36px;background:var(--surface-0);color:var(--text-primary)}
+.hrs-in input{width:84px;text-align:right;font:inherit;font-size:15px;font-variant-numeric:tabular-nums;border:1px solid var(--border);border-radius:6px;padding:4px 8px;min-height:36px;background:var(--surface-0);color:var(--text-primary)}
 .hrs-in .u{color:var(--text-secondary)}
 .hrs input[type=range]{flex:1 1 200px;max-width:380px}
 .hrs-f{flex-basis:100%;color:var(--text-muted);font-size:13px}.hrs-f:empty{display:none}
@@ -578,7 +579,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .erow .ev{grid-column:1}
   .erow .ev input{min-width:88px;padding-left:4px;padding-right:6px}
   .hd h1{font-size:21px}
-  #usure-deja .lhead{display:none}.lrow.rev .ev input{width:96px;flex:none}#usure-deja .lrow.rev .ev::before{content:"Coût d'une révision";font-size:13.5px;color:var(--text-secondary);white-space:nowrap}
+  #usure-deja .lhead{display:none}.lrow.rev .ev input{width:120px;flex:none}#usure-deja .lrow.rev .ev::before{content:"Coût d'une révision";font-size:13.5px;color:var(--text-secondary);white-space:nowrap}
   .bhd .bt{display:block;position:relative;padding-left:34px}.bhd .bt::before{position:absolute;left:0;top:calc(50% - 13px)}.bhd .bdet{display:block}
   #t-pret td{white-space:nowrap}
   .erow .re{grid-column:2;grid-row:2}
@@ -589,6 +590,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .acqb.fxg{margin:10px -11px;padding:0 10px 6px}
   .fx-tot{grid-template-columns:1fr!important}.ph-sc{grid-template-columns:repeat(3,1fr)}.ph-sc.strip{grid-template-columns:repeat(5,1fr)}.cvx{grid-template-columns:1fr}
   .erow.calc .ev b{width:auto;padding:0 0 0 2px}
+  .erow.calc .cl{grid-column:1/-1;gap:6px}.erow.calc .cl .cin{width:76px}   /* 07/12 : cases doubles alignées à gauche, comme les autres */
   .acqb{padding:0 10px 8px}
   .lrow{display:flex;flex-wrap:wrap;gap:6px 12px}
   .lrow .el{flex:1 1 100%}
