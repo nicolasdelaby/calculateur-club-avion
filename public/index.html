@@ -428,8 +428,9 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .vpar .er input{display:none}
 .vpar .ev b{font-variant-numeric:tabular-nums;margin-left:auto}
 .vpar .tothm .ev{grid-column:2/-1;justify-content:flex-end}.vpar .tothm .ev b{font-size:17px}   /* H52 : total à droite */
-.vunit{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:18px 0 0;font-size:13.5px;color:var(--text-secondary)}
+.vunit{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 10px;font-size:13.5px;color:var(--text-secondary)}
 .vunit .seg-btn{margin:0}.vunit .seg-btn button{padding:4px 10px;font-size:13.5px}
+@media (max-width:480px){.vunit{flex-wrap:wrap;justify-content:flex-start;gap:4px 10px}.vunit .seg-btn button{white-space:nowrap;padding:4px 8px;font-size:13px}}
 .vsec .vst{margin-left:auto;font-size:15px;font-weight:600;color:var(--text-secondary)}.vsec .vst b{color:var(--text-primary);font-size:17px}
 .acqb.vg .er input{display:none}
 .erow.calc .cl{grid-column:2/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -880,11 +881,11 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 <!-- ======================= 3. Coûts variables ======================= -->
 <div role="tabpanel" id="p-couts-variables" aria-labelledby="tab-couts-variables" tabindex="0" hidden>
   <section class="card" id="sec-variables">
+    <div class="vunit"><span>Coûts affichés</span><div class="seg-btn" id="vu-btn" role="group" aria-label="Coûts par heure de vol ou par heure moteur">
+      <button type="button" data-u="vol" aria-pressed="true">par heure de vol</button><button type="button" data-u="moteur" aria-pressed="false">par heure moteur</button></div></div>
     <div id="var-rows"></div>
     <div class="vsec" id="vsec-p"><span>Autres paramètres</span></div>
     <div id="cap-rows" class="vpar"></div>
-    <div class="vunit"><span>Coûts affichés</span><div class="seg-btn" id="vu-btn" role="group" aria-label="Coûts par heure de vol ou par heure moteur">
-      <button type="button" data-u="vol" aria-pressed="true">par heure de vol</button><button type="button" data-u="moteur" aria-pressed="false">par heure moteur</button></div></div>
     <div class="tiles fx-tot" id="var-total"></div>
   </section>
 </div>

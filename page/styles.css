@@ -418,8 +418,9 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .vpar .er input{display:none}
 .vpar .ev b{font-variant-numeric:tabular-nums;margin-left:auto}
 .vpar .tothm .ev{grid-column:2/-1;justify-content:flex-end}.vpar .tothm .ev b{font-size:17px}   /* H52 : total à droite */
-.vunit{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:18px 0 0;font-size:13.5px;color:var(--text-secondary)}
+.vunit{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 10px;font-size:13.5px;color:var(--text-secondary)}
 .vunit .seg-btn{margin:0}.vunit .seg-btn button{padding:4px 10px;font-size:13.5px}
+@media (max-width:480px){.vunit{flex-wrap:wrap;justify-content:flex-start;gap:4px 10px}.vunit .seg-btn button{white-space:nowrap;padding:4px 8px;font-size:13px}}
 .vsec .vst{margin-left:auto;font-size:15px;font-weight:600;color:var(--text-secondary)}.vsec .vst b{color:var(--text-primary);font-size:17px}
 .acqb.vg .er input{display:none}
 .erow.calc .cl{grid-column:2/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
