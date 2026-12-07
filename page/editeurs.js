@@ -285,20 +285,19 @@ function drawEditors(){
   const tot = (lab, bud, reel, n, unit, f) => `<span>Budget <b>${f(bud)} ${unit}</b></span>` + (n ? `<span>Réel <b>${f(reel)} ${unit}</b></span><span>Écart <b class="${reel > bud ? "neg" : reel < bud ? "pos" : ""}">${reel - bud >= 0 ? "+" : "−"}${f(Math.abs(reel - bud))} ${unit}</b></span>` : "");
   id("fx-total").innerHTML = `<div class="tile main"><div class="lab">Coûts fixes${I({titre: "Coûts fixes", quoi: GL.fixes.replace("C'est le ralenti.", "Comme le ralenti d'un moteur : ça consomme même quand l'avion ne vole pas."),
       calcul: "Somme des postes ci-dessus, par an. Répartis sur les heures facturées.",
-      exemple: `${nf0.format(c.fixes)} $ ÷ ${nf0.format(P.H)} h = ${nf1.format(c.fixes / P.H)} $ par heure.`,
+      exemple: `${nf0.format(c.fixes)} $ ÷ ${nf0.format(P.H)} h = ${nf1.format(c.fixes / P.H)} $ par heure ; plus l'avion vole, moins chaque heure en porte (à droite : de 100 à 500 h).`,
       source: "Montants hors taxes : l'exploitant inscrit aux taxes récupère la TPS et la TVQ."}, "Coûts fixes")}</div>
     <div class="val">${nf0.format(c.fixes)} $<small>/an</small></div></div>
-    <div class="tile"><div class="lab">Par heure de vol${I({titre: "Coûts fixes par heure de vol", quoi: "Les coûts fixes ne bougent pas avec les heures : plus l'avion vole, moins chaque heure en porte.",
-      calcul: "Coûts fixes ÷ heures de vol facturées dans l'année.",
-      exemple: `${nf0.format(c.fixes)} $ ÷ 100 h = ${nf0.format(c.fixes / 100)} $ par heure ; ÷ 300 h = ${nf0.format(c.fixes / 300)} $.`,
-      source: "Les heures prévues viennent de la fiche (membres × heures par membre)."}, "Par heure de vol")}</div>
+    <div class="tile"><div class="lab">Par heure de vol</div>
     <div class="ph-sc">${[100, 200, 300, 400, 500].map(h => `<div><span class="h">${h} h</span><span class="x">${nf0.format(c.fixes / h)} $<small>/h</small></span></div>`).join("")}</div></div>`;
   { const e = id("eq-ec"); if (e) e.textContent = nf0.format(ecMo()); }
   if (HM_INSP && id("eq-hm")) { id("eq-hm").textContent = nf1.format(c.hm);
-    id("hm-i").innerHTML = I({titre: "Heures non facturées", quoi: "Convoyages vers l'atelier et vols d'essai : ils usent l'avion sans rien rapporter. Ils augmentent avec les heures de vol, puisqu'il y a plus d'inspections.",
+    const hmTip = ({titre: "Heures non facturées", quoi: "Convoyages vers l'atelier et vols d'essai : ils usent l'avion sans rien rapporter. Ils augmentent avec les heures de vol, puisqu'il y a plus d'inspections.",
       calcul: `Vols d'essai des petites réparations (${nf1.format(c.hm - (P.hsup || 0) - hmInspSeul(P.H, c.hm))} h) + convoyages et essais des inspections 50 h, 100 h et annuelle (${nf1.format(hmInspSeul(P.H, c.hm))} h) + supplémentaires (${nf1.format(P.hsup || 0)} h). Leur coût est réparti sur les heures facturées.`,
       exemple: `${nf0.format(P.H)} h facturées + ${nf1.format(c.hm)} h non facturées = ${nf1.format(P.H + c.hm)} h de vol → chaque coût à l'heure × ${nf2.format((P.H + c.hm) / P.H)}, sauf les inspections.`,
-      source: "Pour comparer : relevé des vols non facturés dans le logiciel de réservation."}, "Heures non facturées"); }
+      source: "Pour comparer : relevé des vols non facturés dans le logiciel de réservation."});
+    const bt = document.querySelector("#row-" + kid("hsup") + " .el .i"); if (bt) { const t0 = bt.dataset.tip0 || (bt.dataset.tip0 = bt.dataset.tip); majTip(bt, {...hmTip, quoi: hmTip.quoi + "\nCette case, les supplémentaires : " + t0.split("\n").map(x => x.replace(/\.$/, "")).join(". ") + "."}); }
+    id("hm-i").innerHTML = ""; }
   { const e = id("eq-hmo"); if (e) e.textContent = nf0.format(moVid()); const a = id("eq-happ"); if (a) a.textContent = nf1.format(appQtH() * P.hprix); }
   const fu = P.vu === "moteur" && P.ratio > 0 ? 1 / P.ratio : 1, uLab = P.vu === "moteur" ? "heure moteur" : "heure de vol";   // H47
   document.querySelectorAll("#vu-btn button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.u === P.vu)));
@@ -418,11 +417,9 @@ function drawCapital(){
     id("sum-fin").innerHTML = `<b>${nf0.format(f.emprunt)} $</b>`;
     id("det-fin").textContent = ` (apport ${Math.round(pa * 100)} %, emprunt nécessaire)`;
   }
-  const miseHtml = ach ? `<span>Apport${I("Apport saisi dans le financement. C'est cet argent qui aurait pu rapporter ailleurs : base du coût d'opportunité.", "Apport")} <b>${nf0.format(c.mise)} $</b></span>`
-    : `<span>Argent immobilisé${I({titre: "Argent immobilisé", quoi: "L'argent qui dort dans l'avion aujourd'hui : ce qu'on récupérerait en le vendant, moins ce qu'on doit encore.",
-      calcul: "Valeur marchande + réserve à rattraper (révisions du moteur et de l'hélice) − solde du prêt (jamais moins de 0). Base du coût d'opportunité.",
-      exemple: `${nf0.format(P.valeur)} $${usure().aConstituer ? ` + ${nf0.format(usure().aConstituer)} $ de réserve à rattraper` : ""} − ${nf0.format(f.emprunt)} $ = ${nf0.format(c.mise)} $ ; à ${nf2.format(P.opp)} %, ${nf0.format(c.mise * P.opp / 100)} $ par an.`,
-      source: "L'apport d'origine est un coût irrécupérable : il ne compte plus pour décider."}, "Argent immobilisé")} <b>${nf0.format(c.mise)} $</b></span>${usure().aConstituer > 0.5 && P.smoh != null && P.hsoh != null ? `<span>dont <b>${nf0.format(usure().aConstituer)} $</b> de réserve à rattraper</span>` : ""}`;
+  // 07/12/2026 : plus de « i » sur l'apport / l'argent immobilisé ; leur explication est dans le « i » de la tuile
+  const miseHtml = ach ? `<span>Apport <b>${nf0.format(c.mise)} $</b></span>`
+    : `<span>Argent immobilisé <b>${nf0.format(c.mise)} $</b></span>${usure().aConstituer > 0.5 && P.smoh != null && P.hsoh != null ? `<span>dont <b>${nf0.format(usure().aConstituer)} $</b> de réserve à rattraper</span>` : ""}`;
   { const fm = id("fin-mise"); fm.innerHTML = ""; fm.hidden = true; id("capi-rows").after(fm); }   // H06 : la ligne passe dans la tuile Coût de l'investissement
   // M4, M5 : l'emprunt réel (améliorations comprises) et l'emprunt plus grand que la base, sous la case Emprunt
   { const row = id("row-emprunt"); if (row) { let sb = row.querySelector(".sub");
@@ -443,15 +440,17 @@ function drawCapital(){
   id("cap-res").classList.toggle("two", !!f.emprunt); id("cap-res").style.gridTemplateColumns = f.emprunt ? "" : "minmax(0,420px)";
   id("cap-res").innerHTML = `
     <div class="tile main"><div class="lab">Coût de l'investissement${I({titre: "Coût de l'investissement", quoi: "Ce que coûte le simple fait d'avoir l'avion, même au sol : sa dépréciation et l'argent qu'il immobilise.",
-    calcul: `Dépréciation + intérêts du prêt (moyenne) + coût d'opportunité sur ${achat() ? "l'apport" : "l'argent immobilisé"}.`,
-    exemple: `dépréciation ${nf0.format(dep)} $ + intérêts ${nf0.format(f.interets_moyens)} $ + coût d'opportunité ${nf0.format(opp)} $ = ${nf0.format(c.capital)} $ par an, soit ${nf1.format(c.capital / P.H)} $ par heure.`,
-    source: `${f.interets_moyens > 0 ? "Seuls les intérêts sortent de la caisse ; la dépréciation et le coût d'opportunité sont des coûts invisibles." : "Aucun ne sort de la caisse : la dépréciation et le coût d'opportunité sont des coûts invisibles."} Valeur de revente dans ${N} ans : ≈ ${nf0.format(r100(residuelle))} $. En comptabilité de gestion : amortissement + charges financières + rémunération des fonds propres.`}, "Coût de l'investissement")}</div>
+    calcul: `Dépréciation + intérêts du prêt (moyenne) + coût d'opportunité sur ${achat() ? "l'apport" : "l'argent immobilisé"}.` + (achat()
+      ? " L'apport est l'argent qui aurait pu rapporter ailleurs."
+      : " Argent immobilisé = valeur marchande + réserve à rattraper − solde du prêt (jamais moins de 0) : ce qu'on récupérerait en vendant, moins ce qu'on doit encore."),
+    exemple: `dépréciation ${nf0.format(dep)} $ + intérêts ${nf0.format(f.interets_moyens)} $ + coût d'opportunité ${nf0.format(opp)} $ = ${nf0.format(c.capital)} $ par an, soit ${nf1.format(c.capital / P.H)} $ par heure.` + (achat() ? "" : `\nArgent immobilisé : ${nf0.format(P.valeur)} $${usure().aConstituer ? ` + ${nf0.format(usure().aConstituer)} $` : ""} − ${nf0.format(f.emprunt)} $ = ${nf0.format(c.mise)} $.`),
+    source: `${achat() ? "" : "L'apport d'origine est un coût irrécupérable : il ne compte plus pour décider. "}${f.interets_moyens > 0 ? "Seuls les intérêts sortent de la caisse ; la dépréciation et le coût d'opportunité sont des coûts invisibles." : "Aucun ne sort de la caisse : la dépréciation et le coût d'opportunité sont des coûts invisibles."} Valeur de revente dans ${N} ans : ≈ ${nf0.format(r100(residuelle))} $. En comptabilité de gestion : amortissement + charges financières + rémunération des fonds propres.`}, "Coût de l'investissement")}</div>
       <div class="val">${nf0.format(r100(c.capital))} $<small>/an</small></div><div class="mise">sur ${miseHtml.replace("<span>Apport", "<span>un apport de").replace("<span>Argent immobilisé", "<span>un montant immobilisé de")}</div></div>
-    ${!f.emprunt ? "" : `<div class="tile"><div class="lab">Sortie de caisse${I(f.emprunt ? `Trésorerie, pas un coût en entier : ${nf0.format(f.mens)} $ par mois, ${nf0.format(f.emprunt)} $ à ${nf2.format(P.tauxp)} % sur ${nf0.format(P.duree)} ans.\nDont intérêts ${nf0.format(f.interets_moyens)} $ et remboursement de l'emprunt ${nf0.format(c.rembours)} $ par an en moyenne.` : "Aucun prêt.", "Sortie de caisse")}</div>
-      <div class="val">${nf0.format(r100(f.paiement_annuel))} $<small>/an</small></div><div class="mise"><span>remboursement <b>${nf0.format(r100(f.paiement_annuel - f.interets_moyens))} $</b></span><span>· intérêts <b>${nf0.format(r100(f.interets_moyens))} $</b></span>${I({titre: "Remboursement et intérêts", quoi: "L'argent à sortir de la caisse chaque année pour payer le prêt, que les vols soient rentables ou non. Une partie rembourse l'emprunt, le reste paie la banque (intérêts).",
-      calcul: `Moyenne sur ${nf0.format(P.duree)} ans : intérêts totaux ÷ durée ; remboursement = paiement − intérêts.`,
+    ${!f.emprunt ? "" : `<div class="tile"><div class="lab">Sortie de caisse${I({titre: "Sortie de caisse", quoi: "L'argent à sortir de la caisse chaque année pour payer le prêt, que les vols soient rentables ou non. Une partie rembourse l'emprunt, le reste paie la banque (intérêts).",
+      calcul: `${nf0.format(f.mens)} $ par mois : ${nf0.format(f.emprunt)} $ à ${nf2.format(P.tauxp)} % sur ${nf0.format(P.duree)} ans. Moyenne par an : intérêts totaux ÷ durée ; remboursement = paiement − intérêts.`,
       exemple: `${nf0.format(r100(f.paiement_annuel))} $ = remboursement ${nf0.format(r100(f.paiement_annuel - f.interets_moyens))} $ + intérêts ${nf0.format(r100(f.interets_moyens))} $. La 1re année, les intérêts pèsent plus (${nf0.format(r100((tableauPret()[0] || {int: 0}).int))} $), puis baissent.`,
-      source: "Seuls les intérêts sont un coût (coût de l'investissement) ; le remboursement est de la trésorerie."}, "Remboursement et intérêts")}</div></div>`}`;
+      source: "Trésorerie, pas un coût en entier : seuls les intérêts sont un coût (coût de l'investissement) ; le remboursement est de la trésorerie."}, "Sortie de caisse")}</div>
+      <div class="val">${nf0.format(r100(f.paiement_annuel))} $<small>/an</small></div><div class="mise"><span>remboursement <b>${nf0.format(r100(f.paiement_annuel - f.interets_moyens))} $</b></span><span>· intérêts <b>${nf0.format(r100(f.interets_moyens))} $</b></span></div></div>`}`;
   // le prêt dans le temps (replié)
   const tp = tableauPret(), svg = id("ch-pret"); svg.innerHTML = "";
   id("pret-det").hidden = !tp.length; id("sec-pret").hidden = !tp.length;

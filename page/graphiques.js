@@ -124,7 +124,7 @@ function drawPrix(){
       exemple: `${nf1.format(P.galH * GAL)} L/h × ${nf2.format(P.prixL)} $/L${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf1.format(k)} $ ; ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
       ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}</div><div class="val">${nf0.format(P.t + k)} $<small>/h</small></div><div class="mise"><span>au tarif retenu de ${nf0.format(P.t)} $</span></div>`; }
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
-  id("tarif-titre").innerHTML = `Tarif retenu ($/h, HT)${I(`Le tarif que vous choisissez de facturer aux membres, hors taxes, sans carburant. Le tarif suggéré, lui, est calculé : le plus bas qui protège la caisse. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par tarif minimum, dans la couleur de l'échelle.`, "Tarif retenu")}`;
+  id("tarif-titre").innerHTML = `Tarif retenu ($/h, HT)${I(`Le tarif que vous choisissez de facturer aux membres, hors taxes, sans carburant. Il doit au moins couvrir la trésorerie, et viser à couvrir l'investissement (échelle des tarifs minimum, en dessous). Le tarif suggéré, lui, est calculé : le plus bas qui protège la caisse. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par tarif minimum, dans la couleur de l'échelle.`, "Tarif retenu")}`;
   const tm = (P.t / c.coutH - 1) * 100;
   id("tm-titre").innerHTML = `Taux de marge souhaité (%)${I({titre: "Taux de marge souhaité", quoi: "Ce qu'on ajoute aux coûts fixes + variables (hors coût de l'investissement) pour fixer le tarif.",
     calcul: "Tarif retenu = coûts fixes + variables à l'heure × (1 + taux), aux heures prévues.",
@@ -138,7 +138,7 @@ function drawPrix(){
       lv.map(r => `<span class="tres-it"><i class="sw" style="background:var(${r.col})"></i>${r.res.lab} <b class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</b>/an</span>`).join(""); }
   const nv = niveaux(c, Hr), M180 = STANDARD ? [] : MT.filter(FILTRES["180"]), med = M180.length ? mediane(M180.map(m => m.tarif)) : NaN;
   // 07/12/2026 (critique, étape 1) : les tarifs minimums deviennent une échelle sous le curseur, avec un statut par niveau
-  id("mins").innerHTML = `<span class="tsc-lab">Tarif minimum à ${nf0.format(Hr)} h${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Le tarif choisi doit au moins couvrir la trésorerie, et viser à couvrir l'investissement.", "Tarif minimum")}</span>` +
+  id("mins").innerHTML = `<span class="tsc-lab">Tarif minimum à ${nf0.format(Hr)} h${wet ? ", carburant compris" : ""}</span>` +
     nv.filter(r => r.k !== "plancher").map(r => { const ok = Math.round(P.t - r.p) >= 0;
       return `<span class="tsc-it"><i class="sw" style="background:var(${r.col})"></i>${r.lab}${I(r.tipo, r.lab)} <b>${nf0.format(r.p + C)} $</b><span class="tsc-st ${ok ? "ok" : "ko"}">${ok ? "✓ couvert" : "✕ non couvert"}</span></span>`; }).join("") +
     (isFinite(med) ? `<span class="tsc-it"><i class="sw" style="background:var(--text-muted)"></i>Marché (médiane)${I(`Médiane de ${M180.length} tarifs d'avions comparables${DATE_MAR ? ` relevés le ${DATE_MAR}` : ""}, en $ CA hors taxes, sans carburant. Le plafond à ne pas dépasser.`, "Marché")} <b>${nf0.format(med + C)} $</b></span>` : "");
