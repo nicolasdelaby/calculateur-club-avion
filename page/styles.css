@@ -473,7 +473,8 @@ table.mbr tr.cur{background:color-mix(in srgb,var(--series-1) 12%,transparent)}t
 .ph-sc.strip button{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:4px 6px;border-radius:8px}
 @media (hover:hover) and (pointer:fine){.ph-sc.strip button:hover{background-color:color-mix(in srgb,var(--series-1) 9%,transparent)}}.ph-sc.strip button:focus-visible{outline:2px solid var(--series-1)}
 .lk{all:unset;cursor:pointer;font-size:13px;font-weight:500;color:var(--series-1);text-decoration:underline;margin-left:10px}
-.ph-sc.strip .x{font-size:17px}
+.ph-sc.strip .x{font-size:17px;white-space:nowrap}
+@media (max-width:380px){.ph-sc.strip .x{font-size:15px}.ph-sc.strip button{padding:4px 3px}}
 .ph-sc.strip .on{background:color-mix(in srgb,var(--series-1) 18%,transparent)}.ph-sc.strip .h{white-space:nowrap}.ph-sc.strip .pv .h::after{content:" ●";font-size:9px;vertical-align:1px;color:var(--series-1);white-space:nowrap}
 .ph-sc.strip .on .h{color:var(--series-1);font-weight:700}
 .prow .ctl label{align-items:center}
@@ -648,7 +649,7 @@ table.mbr td b{white-space:nowrap}table.mbr td .ic-st{font-size:12px;margin-righ
 .cap-leg .sw{width:14px;height:4px;border-radius:2px}
 @media print{.hd-act{display:none}}
 /* fenêtre « capacité maximum » */
-.capa-lk{display:flex;justify-content:flex-end;margin-top:8px}
+.capa-lk{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
 .capa-lk .lk{font-size:14px}
 .dlg{border:1px solid var(--border);border-radius:14px;padding:20px 22px;width:min(560px,calc(100vw - 24px));background:var(--surface-1);color:var(--text-primary);box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .dlg::backdrop{background:rgba(0,0,0,.45)}

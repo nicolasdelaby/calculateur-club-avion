@@ -93,7 +93,8 @@ function niveaux(c, h = P.H){
 // le modèle reste à sec (H58) ; le carburant ne sert qu'à afficher le tarif carburant compris, sous le curseur
 const carbH = () => 0;
 const carbSaisi = () => carbParH(P.galH, P.prixL);
-let PSUG = null;      // tarif suggéré, repris par le rapport imprimé
+let PSUG = null;
+let BANDE_TOUT = false, BANDE_H0 = null;   // bande des coûts : 10 cases (false) ou 50 → 1 000 h (true)      // tarif suggéré, repris par le rapport imprimé
 // capacité de l'avion selon les heures demandées par an (07/12/2026) :
 // sous-capacité : l'avion a de la place même les fins de semaine ; optimale : fins de semaine pleines, la semaine absorbe ;
 // sur-capacité : au-delà de la capacité maximum. Sans calcul des fins de semaine, « optimale » = 80 % de la capacité et plus.
@@ -163,7 +164,10 @@ function drawPrix(){
     rt.min = lo; rt.max = hi; rt.value = P.t;
     id("r-marks").innerHTML = pts.map(x => `<i style="left:${(x.p - lo) / (hi - lo) * 100}%;background:var(${x.col})" title="${esc(x.lab)} : ${nf0.format(x.p)} $"></i>`).join(""); }
   // H56 (06/12/2026) : en haut, coût variable puis coût d'exploitation 50 → 1 000 h ; un clic sur une case fixe les heures des prix minimum
-  const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50), SC = seuilsCap();
+  // 07/12/2026 : 10 cases autour des heures prévues ; « 50 → 1 000 h » ouvre les 20
+  //   la bande ne bouge que si les heures prévues en sortent (une case cliquée reste sous le curseur)
+  if (BANDE_H0 == null || hPrev < BANDE_H0 || hPrev > BANDE_H0 + 450) BANDE_H0 = Math.min(550, Math.max(50, hPrev - 200));
+  const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50).filter(h => BANDE_TOUT || (h >= BANDE_H0 && h < BANDE_H0 + 500)), SC = seuilsCap();
   const legCap = SC ? `<span class="cap-leg">${Object.entries(ETAT_CAP).map(([k, [l]]) => `<span><i class="sw cap-${k}" aria-hidden="true"></i>${l}</span>`).join("")}${I(
     `Selon les heures demandées par an, avec les réglages de « capacité maximum » plus bas.\nSous-capacité : l'avion a de la place, même les fins de semaine${AVEC_PT ? ` (sous ≈ ${nf0.format(SC.we)} h)` : ""}.\nCapacité optimale : ${AVEC_PT ? "les fins de semaine sont pleines et la semaine prend le relais ; quelques heures se perdent déjà (membres refusés qui ne reportent pas)" : "80 % de la capacité et plus"}.\nSur-capacité : plus que la capacité maximum (${nf0.format(SC.cap)} h) ; les heures en trop sont perdues.`, "Capacité")}</span>` : "";
   id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
@@ -171,6 +175,8 @@ function drawPrix(){
       source: "Cliquer sur une case pour fixer les heures prévues à ce nombre (● prévu)."}, "Coût d'exploitation")}${legCap}</div>
     <div class="ph-sc strip">${hs.map(h => { const e = etatCap(h, SC), t = [h === hPrev ? "Heures prévues" : "", e ? ETAT_CAP[e][0] : ""].filter(Boolean).join(" · ");
       return `<button type="button" data-hs="${h}" class="${h === HSel ? "on" : ""}${h === hPrev ? " pv" : ""}${e ? " cap-" + e : ""}" aria-pressed="${h === HSel}"${t ? ` title="${t}"` : ""}><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH)} $</span></button>`; }).join("")}</div>`;
+  id("bande-tout").textContent = BANDE_TOUT ? "Autour des heures prévues" : "De 50 à 1 000 h";
+  id("bande-tout").setAttribute("aria-expanded", BANDE_TOUT);
   id("t-niv").innerHTML = `<thead><tr><th></th><th>Atteint à partir de${I(`Heures par an à partir desquelles ce niveau est couvert, au tarif retenu (${nf0.format(P.t)} $).`, "Seuil")}</th><th>Tarif minimum ($/h)${I(`Le plus bas tarif qui couvre ce niveau, à ${nf0.format(Hr)} h par an${wet ? `, carburant compris (+ ${nf1.format(C)} $)` : ", sans carburant"}.`, "Tarif minimum")}</th><th></th></tr></thead><tbody>` +
     niveaux(c, Hr).map(r => { const d = P.t - r.p, st = Math.round(d) >= 0 ? status("ok", "Couvert") : status("bad", "Manque " + nf0.format(-d) + " $");
       const sTxt = r.k === "plancher" ? (isFinite(r.s) ? `<span class="sd">dès la 1re h</span><span class="sm">1re h</span>` : "jamais") : !isFinite(r.s) ? "jamais" : r.s < 1 ? `<span class="sd">dès la 1re h</span><span class="sm">1re h</span>` : nf0.format(r.s) + " h";

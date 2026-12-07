@@ -68,6 +68,7 @@ document.addEventListener("change", e => { const t = e.target; if (!t.classList 
 if (!CAPA) id("capa-lk").hidden = true;
 // fenêtre « capacité maximum » : l'info-bulle passe dans la fenêtre pendant qu'elle est ouverte (sinon elle resterait dessous)
 { const dl = id("dlg-capa"), ferme = () => dl.close();
+  id("bande-tout").onclick = () => { BANDE_TOUT = !BANDE_TOUT; draw(); };
   id("capa-open").onclick = () => { dl.appendChild(id("tip")); dl.showModal(); };
   id("capa-close").onclick = ferme; id("capa-ok").onclick = ferme;
   dl.addEventListener("click", e => { if (e.target === dl) ferme(); });          // clic à côté de la fenêtre
