@@ -147,23 +147,24 @@
 
 <!-- ======================= 4. Heures et prix ======================= -->
 <div role="tabpanel" id="p-heures-prix" aria-labelledby="tab-heures-prix" tabindex="0" hidden>
-  <section class="card" id="sec-cout-h"><div class="cvx"><div class="tile" id="cv-h"></div><div id="cout-h"></div></div><div class="capa-lk no-print" id="capa-lk"><button type="button" class="lk" id="capa-open">Définir la capacité maximum de l'avion…</button></div></section>
-  <section class="card" id="sec-min"><div class="lab-sec" id="min-titre"></div><div class="tiles mins" id="mins"></div></section>
+  <section class="card" id="sec-cout-h">
+    <div class="hrs"><label for="h-n" class="elab" id="h-lab"></label>
+      <span class="hrs-in"><input type="number" id="h-n" min="1" step="any" inputmode="decimal"><span class="u">h</span></span>
+      <input type="range" id="h-r" min="50" max="1000" step="10" aria-label="Heures prévues par an (curseur)">
+      <button type="button" class="ic back" id="h-back" hidden aria-label="Revenir aux heures de la fiche" title="Revenir aux heures de la fiche">↺</button>
+      <small class="hrs-f" id="h-fact"></small></div>
+    <div id="cout-h"></div><div class="capa-lk no-print" id="capa-lk"><button type="button" class="lk" id="capa-open">Définir la capacité maximum de l'avion…</button></div></section>
   <section class="card" id="sec-tarif">
+    <div class="thero" id="t-ctl">
+      <label for="t-n" class="thero-l" id="tarif-titre"></label>
+      <div class="thero-v"><input type="number" class="tbig" id="t-n" min="0" step="any" inputmode="decimal"><span class="u">$/h</span><div id="t-stat" aria-live="polite"></div></div>
+      <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div>
+      <div class="tscale" id="mins"></div><small class="teq" id="t-eq" hidden></small><div class="tres" id="t-res" aria-live="polite"></div></div>
     <div class="prow">
-      <div class="tile sug" id="prix-sug"></div>
-      <div class="ctl" id="t-ctl"><label for="t-n"><span id="tarif-titre"></span><input type="number" class="nb" id="t-n" min="0" step="any" inputmode="decimal"></label>
-        <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div><small class="teq" id="t-eq" hidden></small><div class="tres" id="t-res" aria-live="polite"></div></div>
       <div class="ctl" id="tm-ctl" hidden><label for="tm-n"><span id="tm-titre"></span><input type="number" class="nb" id="tm-n" step="any" inputmode="decimal"></label>
         <input type="range" id="tm-r" min="-30" max="80" step="0.5" aria-label="Taux de marge (curseur)"></div>
     </div>
   </section>
-  <section class="card" id="sec-carb"><div class="lab-sec" id="carb-lab"></div>
-    <div class="carb" id="carb">
-      <div class="carb-in"><div class="ctl"><label for="c-conso"><span>Consommation (gal US/h)</span><input type="number" class="nb" id="c-conso" min="0" step="any" inputmode="decimal"></label></div>
-      <div class="ctl"><label for="c-prixl"><span>Prix du carburant ($/L)</span><input type="number" class="nb" id="c-prixl" min="0" step="any" inputmode="decimal"></label></div></div>
-      <div class="tile" id="carb-h"></div><div class="tile" id="carb-res" aria-live="polite"></div></div></section>
-  <section class="card" id="sec-membres"><div class="lab-sec" id="mbr-titre"></div><div class="scroll"><table class="mbr" id="t-mbr"></table></div></section>
   <!-- H64 (06/12/2026) : seuils au prix proposé retirés de l'affichage (redondants avec les prix minimum et le tableau Levier) -->
   <section class="card" id="sec-niveaux" hidden style="display:none">
     <details class="pli" id="pli-niv"><summary>Seuils au tarif proposé</summary>
@@ -201,14 +202,24 @@
     <div class="scroll"><table id="t-retour"></table></div>
     <p class="rule" id="retour-regle"></p>
   </section>
+  <section class="card" id="sec-approf">
+    <details class="pli" id="approf"><summary>Approfondir<span class="sub">carburant · heures par membre · autour du tarif</span></summary>
+  <div class="apf" id="sec-carb"><div class="lab-sec" id="carb-lab"></div>
+    <div class="carb" id="carb">
+      <div class="carb-in"><div class="ctl"><label for="c-conso"><span>Consommation (gal US/h)</span><input type="number" class="nb" id="c-conso" min="0" step="any" inputmode="decimal"></label></div>
+      <div class="ctl"><label for="c-prixl"><span>Prix du carburant ($/L)</span><input type="number" class="nb" id="c-prixl" min="0" step="any" inputmode="decimal"></label></div></div>
+      <div class="tile" id="carb-h"></div><div class="tile" id="carb-res" aria-live="polite"></div></div></div>
+  <div class="apf" id="sec-membres"><div class="lab-sec" id="mbr-titre"></div><div class="scroll"><table class="mbr" id="t-mbr"></table></div></div>
+  <div class="apf" id="sec-grid">
+    <div class="lab-sec" id="grid-titre"></div>
+    <div class="scroll"><table class="grid" id="t-grid"></table></div>
+  </div>
+    </details>
+  </section>
   <section class="card" id="sec-strat">
     <details class="pli" id="strat-det"><summary id="strat-titre">Leviers commerciaux</summary>
     <div class="strats" id="strats"></div>
     <div class="total" id="strat-total"></div></details>
-  </section>
-  <section class="card" id="sec-grid">
-    <h2 id="grid-titre"></h2>
-    <div class="scroll"><table class="grid" id="t-grid"></table></div>
   </section>
 </div>
 

@@ -465,7 +465,6 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 #acq-total,#fin-mise{margin-bottom:6px}
 #capi-rows{margin-top:10px}
 .prow{display:grid;grid-template-columns:minmax(190px,1fr) 2fr;gap:14px 24px;align-items:center}
-.tile.sug{border-top:4px solid var(--series-3)}
 table.mbr{width:100%;margin-top:10px;border-collapse:collapse}table.mbr th,table.mbr td{vertical-align:middle;padding:3px 10px;font-size:14px;text-align:right;border-bottom:1px solid var(--grid)}
 table.mbr th:first-child{text-align:left}table.mbr thead th{font-size:13px;font-weight:600;color:var(--text-muted)}
 table.mbr td b{font-size:15px}.lab-sec .sub{font-size:13px;font-weight:500;color:var(--text-muted)}
@@ -509,6 +508,30 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .erow.off .ev,.erow.off .er,.erow.off .re,.erow.off .elab{opacity:.45}
 #strat-det[open] .strats{margin-top:12px}
 
+/* ---------- onglet Tarifs (07/12/2026, critique étapes 1-2) : heures prévues, tarif en vedette, échelle des minimums ---------- */
+.hrs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--grid)}
+.hrs .elab{font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.hrs-in{display:inline-flex;align-items:center;gap:6px}
+.hrs-in input{width:84px;text-align:right;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;border:1px solid var(--border);border-radius:6px;padding:4px 8px;min-height:36px;background:var(--surface-0);color:var(--text-primary)}
+.hrs-in .u{color:var(--text-secondary)}
+.hrs input[type=range]{flex:1 1 200px;max-width:380px}
+.hrs-f{flex-basis:100%;color:var(--text-muted);font-size:13px}.hrs-f:empty{display:none}
+.thero-l{font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.thero-v{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 10px}
+#t-n.tbig{width:4.2em;font-weight:700;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;text-align:right;border:1px solid var(--border);border-radius:8px;padding:4px 10px;background:var(--surface-0);color:var(--text-primary)}
+.thero-v>.u{font-size:17px;color:var(--text-secondary);margin-left:-4px}
+#t-stat{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-left:8px}
+#t-stat .status{font-size:13.5px;padding:3px 10px}
+#r-t{width:100%}
+.tscale{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:10px;font-size:14px;color:var(--text-secondary)}
+.tsc-lab{flex-basis:100%;display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--text-primary)}
+.tsc-it{display:inline-flex;align-items:center;gap:6px}
+.tsc-it b{color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tsc-st{font-size:12.5px;font-weight:650;white-space:nowrap}.tsc-st.ok{color:var(--good-ink)}.tsc-st.ko{color:var(--bad-ink)}
+#approf>summary .sub{font-weight:400;color:var(--text-muted);font-size:14px}
+.apf+.apf{margin-top:22px;padding-top:18px;border-top:1px solid var(--grid)}
+.apf .lab-sec{margin-bottom:10px}
+
 /* ---------- téléphone ---------- */
 @media (max-width:760px){
   .viz-root{padding:16px 12px 40px}
@@ -548,6 +571,11 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .lrow .ps{flex:1 1 100%}
   .lrow .mlab{display:inline}.lrow .eb{margin-left:auto}
   .prow{grid-template-columns:minmax(0,1fr)}
+  #t-stat{margin-left:0;flex-basis:100%}
+  .tsc-it{flex-basis:100%;display:grid;grid-template-columns:14px minmax(0,1fr) auto auto auto;column-gap:6px}
+  #t-res{grid-template-columns:minmax(0,1fr)}
+  #approf>summary .sub{display:none}
+  .hrs input[type=range]{flex-basis:100%;max-width:none}
   .prow .tres{grid-template-columns:minmax(0,1fr)}
   table.niv td:first-child{white-space:normal}
   .band.card .band-body .ctl{flex:none}
@@ -822,23 +850,24 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 
 <!-- ======================= 4. Heures et prix ======================= -->
 <div role="tabpanel" id="p-heures-prix" aria-labelledby="tab-heures-prix" tabindex="0" hidden>
-  <section class="card" id="sec-cout-h"><div class="cvx"><div class="tile" id="cv-h"></div><div id="cout-h"></div></div><div class="capa-lk no-print" id="capa-lk"><button type="button" class="lk" id="capa-open">Définir la capacité maximum de l'avion…</button></div></section>
-  <section class="card" id="sec-min"><div class="lab-sec" id="min-titre"></div><div class="tiles mins" id="mins"></div></section>
+  <section class="card" id="sec-cout-h">
+    <div class="hrs"><label for="h-n" class="elab" id="h-lab"></label>
+      <span class="hrs-in"><input type="number" id="h-n" min="1" step="any" inputmode="decimal"><span class="u">h</span></span>
+      <input type="range" id="h-r" min="50" max="1000" step="10" aria-label="Heures prévues par an (curseur)">
+      <button type="button" class="ic back" id="h-back" hidden aria-label="Revenir aux heures de la fiche" title="Revenir aux heures de la fiche">↺</button>
+      <small class="hrs-f" id="h-fact"></small></div>
+    <div id="cout-h"></div><div class="capa-lk no-print" id="capa-lk"><button type="button" class="lk" id="capa-open">Définir la capacité maximum de l'avion…</button></div></section>
   <section class="card" id="sec-tarif">
+    <div class="thero" id="t-ctl">
+      <label for="t-n" class="thero-l" id="tarif-titre"></label>
+      <div class="thero-v"><input type="number" class="tbig" id="t-n" min="0" step="any" inputmode="decimal"><span class="u">$/h</span><div id="t-stat" aria-live="polite"></div></div>
+      <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div>
+      <div class="tscale" id="mins"></div><small class="teq" id="t-eq" hidden></small><div class="tres" id="t-res" aria-live="polite"></div></div>
     <div class="prow">
-      <div class="tile sug" id="prix-sug"></div>
-      <div class="ctl" id="t-ctl"><label for="t-n"><span id="tarif-titre"></span><input type="number" class="nb" id="t-n" min="0" step="any" inputmode="decimal"></label>
-        <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div><small class="teq" id="t-eq" hidden></small><div class="tres" id="t-res" aria-live="polite"></div></div>
       <div class="ctl" id="tm-ctl" hidden><label for="tm-n"><span id="tm-titre"></span><input type="number" class="nb" id="tm-n" step="any" inputmode="decimal"></label>
         <input type="range" id="tm-r" min="-30" max="80" step="0.5" aria-label="Taux de marge (curseur)"></div>
     </div>
   </section>
-  <section class="card" id="sec-carb"><div class="lab-sec" id="carb-lab"></div>
-    <div class="carb" id="carb">
-      <div class="carb-in"><div class="ctl"><label for="c-conso"><span>Consommation (gal US/h)</span><input type="number" class="nb" id="c-conso" min="0" step="any" inputmode="decimal"></label></div>
-      <div class="ctl"><label for="c-prixl"><span>Prix du carburant ($/L)</span><input type="number" class="nb" id="c-prixl" min="0" step="any" inputmode="decimal"></label></div></div>
-      <div class="tile" id="carb-h"></div><div class="tile" id="carb-res" aria-live="polite"></div></div></section>
-  <section class="card" id="sec-membres"><div class="lab-sec" id="mbr-titre"></div><div class="scroll"><table class="mbr" id="t-mbr"></table></div></section>
   <!-- H64 (06/12/2026) : seuils au prix proposé retirés de l'affichage (redondants avec les prix minimum et le tableau Levier) -->
   <section class="card" id="sec-niveaux" hidden style="display:none">
     <details class="pli" id="pli-niv"><summary>Seuils au tarif proposé</summary>
@@ -876,14 +905,24 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
     <div class="scroll"><table id="t-retour"></table></div>
     <p class="rule" id="retour-regle"></p>
   </section>
+  <section class="card" id="sec-approf">
+    <details class="pli" id="approf"><summary>Approfondir<span class="sub">carburant · heures par membre · autour du tarif</span></summary>
+  <div class="apf" id="sec-carb"><div class="lab-sec" id="carb-lab"></div>
+    <div class="carb" id="carb">
+      <div class="carb-in"><div class="ctl"><label for="c-conso"><span>Consommation (gal US/h)</span><input type="number" class="nb" id="c-conso" min="0" step="any" inputmode="decimal"></label></div>
+      <div class="ctl"><label for="c-prixl"><span>Prix du carburant ($/L)</span><input type="number" class="nb" id="c-prixl" min="0" step="any" inputmode="decimal"></label></div></div>
+      <div class="tile" id="carb-h"></div><div class="tile" id="carb-res" aria-live="polite"></div></div></div>
+  <div class="apf" id="sec-membres"><div class="lab-sec" id="mbr-titre"></div><div class="scroll"><table class="mbr" id="t-mbr"></table></div></div>
+  <div class="apf" id="sec-grid">
+    <div class="lab-sec" id="grid-titre"></div>
+    <div class="scroll"><table class="grid" id="t-grid"></table></div>
+  </div>
+    </details>
+  </section>
   <section class="card" id="sec-strat">
     <details class="pli" id="strat-det"><summary id="strat-titre">Leviers commerciaux</summary>
     <div class="strats" id="strats"></div>
     <div class="total" id="strat-total"></div></details>
-  </section>
-  <section class="card" id="sec-grid">
-    <h2 id="grid-titre"></h2>
-    <div class="scroll"><table class="grid" id="t-grid"></table></div>
   </section>
 </div>
 
@@ -1495,7 +1534,7 @@ function syncCtl(){ [["m-n","m-r","mb"],["hp-n","hp-r","hp"]].forEach(([n, r, ke
     id(n).value = +P[key].toFixed(2); if (+id(r).max < P[key]) id(r).max = P[key]; id(r).value = P[key]; });
   if (CAPA) [["c-m","cm"],["c-x","cx"],["c-j","cj"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
   if (AVEC_PT) [["c-b","bl"],["c-f","pfs"],["c-r","rep"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
-  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); id("c-conso").value = P.galH; id("c-prixl").value = P.prixL; document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
+  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); id("c-conso").value = P.galH; id("h-n").value = Math.round(P.mb * P.hp); id("c-prixl").value = P.prixL; document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
 // taux de marge (% des coûts fixes + variables, hors investissement ; H54) et tarif : deux poignées pour un même prix
 const coutRevient = () => calc(P.H, P.t).coutH;     // H54 (06/12/2026) : marge sur coûts fixes + variables, hors investissement
 function syncTm(from){ const tm = (P.t / coutRevient() - 1) * 100;
@@ -1530,13 +1569,17 @@ id("t-n").oninput = () => { const x = lire(id("t-n"), {strict: true}); if (x == 
 const setTm = (x, from) => { P.t = coutRevient() * (1 + x / 100); id("t-n").value = Math.round(P.t); borne(rt, P.t); rt.value = P.t; marque(id("t-n"), false); draw(from); };
 id("tm-n").oninput = () => { const x = lire(id("tm-n"), {min: -100, strict: true}); if (x == null) return; setTm(x, "n"); };
 id("tm-r").oninput = () => setTm(+id("tm-r").value, "r");
-id("sec-cout-h").addEventListener("click", e => { const b = e.target.closest("[data-hs]"); if (!b) return; const h = +b.dataset.hs; HS = HS === h ? null : h; drawPrix(); });
+// 07/12/2026 : heures prévues réglées directement (case, curseur, ou case de la bande) ; le nombre de membres ne change pas
+const setH = h => { if (!(P.mb > 0)) P.mb = 1; P.hp = h / P.mb; draw(); };
+id("h-n").oninput = () => { const x = lire(id("h-n"), {strict: true}); if (x == null) return; setH(x); };
+id("h-r").oninput = () => { id("h-n").value = +id("h-r").value; setH(+id("h-r").value); };
+id("h-back").onclick = () => { P.mb = DEFAUT.mb; P.hp = DEFAUT.hp; syncCtl(); draw(); };
+id("sec-cout-h").addEventListener("click", e => { const b = e.target.closest("[data-hs]"); if (!b) return; id("h-n").value = +b.dataset.hs; setH(+b.dataset.hs); });
 document.querySelectorAll("details.pli").forEach(d => d.addEventListener("toggle", () => { if (d.open) draw(); }));
-id("prix-sug").addEventListener("click", e => { if (e.target.id !== "sug-ok" || PSUG == null) return; P.t = PSUG; id("t-n").value = PSUG; marque(id("t-n"), false); draw(); });
-id("sec-min").addEventListener("click", e => { if (e.target.id === "hs-reset") { HS = null; drawPrix(); } });
+id("t-stat").addEventListener("click", e => { if (e.target.id !== "sug-ok" || PSUG == null) return; P.t = PSUG; id("t-n").value = PSUG; marque(id("t-n"), false); draw(); });
 // À venir (pas encore implémenté) : sauvegarde dans le navigateur. Brancher ici : lire localStorage au chargement
 // (avant syncCtl/buildEditors, en fusionnant sur DEFAUT dans P et R), écrire P et R à la fin de draw() ; « Valeurs de départ » efface la clé.
-id("reset").onclick = () => { HS = null; P = structuredClone(DEFAUT); R = structuredClone(R0); syncCtl(); buildStrats(); buildEditors(); draw(); };
+id("reset").onclick = () => { P = structuredClone(DEFAUT); R = structuredClone(R0); syncCtl(); buildStrats(); buildEditors(); draw(); };
 
 // ---------- onglets (clavier : flèches, Début, Fin ; adresse #slug pour un lien direct) ----------
 // v5 : Capital → Coûts fixes → Coûts variables → Heures et prix ; les adresses v3 et v4 mènent à la bonne section.
@@ -1574,6 +1617,7 @@ function goSlug(slug, scroll){
   selectTab(t, false, !a);
   if (a) { const s = id(a[1]); if (!s || s.hidden) { if (scroll) t.parentNode.scrollIntoView({block:"start"}); return true; }
     const d = s.querySelector("details"); if ((a[1] === "sec-methode" || a[1] === "sec-strat") && d) d.open = true;
+    const pd = s.closest("details"); if (pd) pd.open = true;
     s.scrollIntoView({block:"start"}); }
   else if (scroll) t.parentNode.scrollIntoView({block:"start"});
   return true;
@@ -1717,7 +1761,7 @@ function niveaux(c, h = P.H){
 // le modèle reste à sec (H58) ; le carburant ne sert qu'à afficher le tarif carburant compris, sous le curseur
 const carbH = () => 0;
 const carbSaisi = () => carbParH(P.galH, P.prixL);
-let HS = null, PSUG = null;      // H56 : heures choisies dans la bande du haut (null = heures prévues)
+let PSUG = null;      // tarif suggéré, repris par le rapport imprimé
 // capacité de l'avion selon les heures demandées par an (07/12/2026) :
 // sous-capacité : l'avion a de la place même les fins de semaine ; optimale : fins de semaine pleines, la semaine absorbe ;
 // sur-capacité : au-delà de la capacité maximum. Sans calcul des fins de semaine, « optimale » = 80 % de la capacité et plus.
@@ -1727,7 +1771,15 @@ function seuilsCap(){ const cap = capacite(); if (cap == null) return null; let 
   return {cap, we: we ?? cap}; }
 const etatCap = (h, S) => !S ? null : h > S.cap + 1e-9 ? "sur" : h >= S.we ? "opt" : "sous";
 function drawPrix(){
-  const hPrev = Math.min(1000, Math.max(50, Math.round(P.H / 50) * 50)), HSel = HS ?? hPrev, Hr = HS ?? P.H;
+  // 07/12/2026 (critique, étape 2) : le réglage des heures prévues, en tête de l'onglet ; il change les heures par membre, pas le nombre de membres
+  { const hn = id("h-n");
+    id("h-lab").innerHTML = `Heures prévues (/an)${I({titre: "Heures prévues", quoi: "Heures de vol que les membres demanderont dans l'année.",
+      calcul: `Membres × heures par membre : ${nf0.format(P.mb)} × ${nf1.format(P.hp)} h = ${nf0.format(P.Hd)} h.`,
+      source: "Fiche : heures prévues. Une case de la bande ci-dessous fait la même chose."}, "Heures prévues")}`;
+    if (document.activeElement !== hn && !hn.classList.contains("bad")) hn.value = Math.round(P.Hd);
+    borne(id("h-r"), P.Hd); id("h-r").value = P.Hd; id("h-back").hidden = Math.abs(P.Hd - DEFAUT.Hd) < 0.5;
+    const perte = P.Hd - P.H; id("h-fact").textContent = perte >= 0.5 ? `${nf0.format(P.H)} h facturées (${nf0.format(perte)} h perdues aux pointes)` : ""; }
+  const hPrev = Math.min(1000, Math.max(50, Math.round(P.H / 50) * 50)), HSel = hPrev, Hr = P.H;   // 07/12/2026 : une case de la bande fixe les heures prévues (plus de « et si » à part)
   const c = calc(Hr, P.t);
   // carburant inclus : + carburant par heure HT au prix coûtant ; seuils, statuts et taux de marge inchangés
   const C = carbH(), wet = C > 0;
@@ -1739,7 +1791,7 @@ function drawPrix(){
       exemple: `${nf1.format(P.galH * GAL)} L/h × ${nf2.format(P.prixL)} $/L${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf1.format(k)} $ ; ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
       ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}</div><div class="val">${nf0.format(P.t + k)} $<small>/h</small></div><div class="mise"><span>au tarif proposé de ${nf0.format(P.t)} $</span></div>`; }
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
-  id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par niveau (couleurs des tuiles du dessus) et le marché en gris.`, "Tarif proposé")}`;
+  id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par tarif minimum, dans la couleur de l'échelle.`, "Tarif proposé")}`;
   const tm = (P.t / c.coutH - 1) * 100;
   id("tm-titre").innerHTML = `Taux de marge souhaité (%)${I({titre: "Taux de marge souhaité", quoi: "Ce qu'on ajoute aux coûts fixes + variables (hors coût de l'investissement) pour fixer le tarif.",
     calcul: "Tarif proposé = coûts fixes + variables à l'heure × (1 + taux), aux heures prévues.",
@@ -1752,18 +1804,18 @@ function drawPrix(){
     id("t-res").innerHTML = `<span class="tres-lab">Au tarif proposé${I(`À ${nf0.format(P.t)} $ de l'heure et ${nf0.format(Hr)} h par an.\nMarge d'exploitation : revenus − coûts variables − coûts fixes.\nAprès investissement : marge d'exploitation − coût de l'investissement. Bénéfice économique : il compte aussi la dépréciation réelle et le rendement perdu sur l'apport. Ce n'est pas le résultat des états financiers (amortissement comptable, pas de coût d'opportunité).\nCaisse : marge d'exploitation − paiements du prêt (intérêts et remboursement).`, "Au tarif proposé")}</span>` +
       lv.map(r => `<span class="tres-it"><i class="sw" style="background:var(${r.col})"></i>${r.res.lab} <b class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</b>/an</span>`).join(""); }
   const nv = niveaux(c, Hr), M180 = STANDARD ? [] : MT.filter(FILTRES["180"]), med = M180.length ? mediane(M180.map(m => m.tarif)) : NaN;
-  id("min-titre").innerHTML = `Tarif minimum à ${nf0.format(Hr)} h par an${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Le tarif choisi doit au moins couvrir la trésorerie, et viser à couvrir l'investissement. Le marché donne le plafond.", "Tarif minimum")}${HS != null ? ` <button type="button" class="lk" id="hs-reset">revenir aux heures prévues (${nf0.format(P.H)} h)</button>` : ""}`;
-  id("mins").innerHTML = nv.filter(r => r.k !== "plancher").map(r => { const d = P.t - r.p, ok = Math.round(d) >= 0;
-      return `<div class="tile mn" style="--c:var(${r.col})"><div class="lab">${r.lab}${I(r.tipo, r.lab)}</div><div class="val">${nf0.format(r.p + C)} $<small>/h</small></div>
-      </div>`; }).join("") +
-    (isFinite(med) ? `<div class="tile mn" style="--c:var(--text-muted)"><div class="lab">Marché (médiane)${I(`Médiane de ${M180.length} tarifs d'avions comparables${DATE_MAR ? ` relevés le ${DATE_MAR}` : ""}, en $ CA hors taxes, sans carburant. Détail dans l'onglet Marché.`, "Marché")}</div><div class="val">${nf0.format(med + C)} $<small>/h</small></div><div class="mise"><span>le plafond à ne pas dépasser</span></div></div>` : "");
+  // 07/12/2026 (critique, étape 1) : les tarifs minimums deviennent une échelle sous le curseur, avec un statut par niveau
+  id("mins").innerHTML = `<span class="tsc-lab">Tarif minimum à ${nf0.format(Hr)} h${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Le tarif choisi doit au moins couvrir la trésorerie, et viser à couvrir l'investissement.", "Tarif minimum")}</span>` +
+    nv.filter(r => r.k !== "plancher").map(r => { const ok = Math.round(P.t - r.p) >= 0;
+      return `<span class="tsc-it"><i class="sw" style="background:var(${r.col})"></i>${r.lab}${I(r.tipo, r.lab)} <b>${nf0.format(r.p + C)} $</b><span class="tsc-st ${ok ? "ok" : "ko"}">${ok ? "✓ couvert" : "✕ non couvert"}</span></span>`; }).join("") +
+    (isFinite(med) ? `<span class="tsc-it"><i class="sw" style="background:var(--text-muted)"></i>Marché (médiane)${I(`Médiane de ${M180.length} tarifs d'avions comparables${DATE_MAR ? ` relevés le ${DATE_MAR}` : ""}, en $ CA hors taxes, sans carburant. Le plafond à ne pas dépasser.`, "Marché")} <b>${nf0.format(med + C)} $</b></span>` : "");
   // H59 (06/12/2026) : prix suggéré = cash-flow positif aux heures retenues, arrondi aux 5 $ au-dessus (capital compris s'il n'y a pas de prêt)
   { const ref = nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap"), sug = Math.ceil(ref.p / 5) * 5; PSUG = sug;
-    id("prix-sug").innerHTML = `<div class="lab">Tarif suggéré${I({titre: "Tarif suggéré", quoi: ref.k === "treso" ? "Le plus bas tarif qui ne fait pas baisser la caisse : elle paie l'usure, les frais de l'année et le prêt (intérêts et remboursement)." : "Pas de prêt : le plus bas tarif qui couvre aussi l'investissement.",
+    const d = P.t - ref.p, ok = Math.round(d) >= 0, tr = ref.k === "treso";
+    id("t-stat").innerHTML = (ok ? status("ok", tr ? "Trésorerie couverte" : "Investissement couvert") : status("bad", `Manque ${nf0.format(Math.round(ref.p) - Math.round(P.t))} $ pour ${tr ? "la trésorerie" : "l'investissement"}`)) +
+      (Math.round(P.t) === sug ? "" : `<button type="button" class="lk" id="sug-ok">tarif suggéré : ${nf0.format(sug)} $</button>`) + I({titre: "Tarif suggéré", quoi: ref.k === "treso" ? "Le plus bas tarif qui ne fait pas baisser la caisse : elle paie l'usure, les frais de l'année et le prêt (intérêts et remboursement)." : "Pas de prêt : le plus bas tarif qui couvre aussi l'investissement.",
         calcul: `${ref.lab} à ${nf0.format(Hr)} h, arrondi aux 5 $ au-dessus.`, exemple: `${nf1.format(ref.p)} $ → ${nf0.format(sug)} $.`,
-        source: "Cliquer une case d'heures en haut pour le recalculer à un autre nombre d'heures."}, "Tarif suggéré")}</div>
-      <div class="val">${nf0.format(sug)} $<small>/h</small></div>
-      ${Math.round(P.t) === sug ? `<div class="mise"><span>appliqué</span></div>` : `<button type="button" class="lk" id="sug-ok">appliquer ce tarif</button>`}`; }
+        source: "Il suit les heures prévues."}, "Tarif suggéré"); }
   // H60 (06/12/2026) : heures par membre et par an pour atteindre chaque niveau au prix proposé, selon le nombre de membres
   { const lv = nv.filter(r => r.k !== "plancher"), base = Array.from({length: 7}, (_, i) => 20 + i * 5), mbs = [...new Set(base.concat(Math.round(P.mb)))].sort((a, b) => a - b);
     const cel = (s, n) => { if (!isFinite(s)) return `<td class="no">jamais</td>`; const h = Math.max(0, s) / n, ok = h <= P.hp + 1e-9;
@@ -1774,7 +1826,7 @@ function drawPrix(){
     id("t-mbr").innerHTML = `<thead><tr><th>Membres</th>${lv.map(r => `<th><i class="sw" style="background:var(${r.col});margin-right:6px"></i>${r.lab}</th>`).join("")}</tr></thead><tbody>` +
       mbs.map(n => `<tr class="${n === Math.round(P.mb) ? "cur" : ""}"><th>${n}${n === Math.round(P.mb) ? ` <small>aujourd'hui</small>` : ""}</th>${lv.map(r => cel(r.s, n)).join("")}</tr>`).join("") + "</tbody>"; }
   // curseur du prix : bornes autour des repères, et un trait de couleur par niveau (et le marché)
-  { const pts = nv.map(r => ({p: r.p, col: r.col, lab: r.lab})).concat(isFinite(med) ? [{p: med, col: "--text-muted", lab: "Marché (médiane)"}] : []);
+  { const pts = nv.filter(r => r.k !== "plancher").map(r => ({p: r.p, col: r.col, lab: r.lab})).concat(isFinite(med) ? [{p: med, col: "--text-muted", lab: "Marché (médiane)"}] : []);
     const lo = Math.max(0, Math.floor(Math.min(...pts.map(x => x.p), P.t) * 0.85 / 10) * 10), hi = Math.ceil(Math.max(...pts.map(x => x.p), P.t) * 1.15 / 10) * 10;
     rt.min = lo; rt.max = hi; rt.value = P.t;
     id("r-marks").innerHTML = pts.map(x => `<i style="left:${(x.p - lo) / (hi - lo) * 100}%;background:var(${x.col})" title="${esc(x.lab)} : ${nf0.format(x.p)} $"></i>`).join(""); }
@@ -1782,10 +1834,9 @@ function drawPrix(){
   const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50), SC = seuilsCap();
   const legCap = SC ? `<span class="cap-leg">${Object.values(ETAT_CAP).map(([l, col]) => `<span><i class="sw" style="background:var(${col})"></i>${l}</span>`).join("")}${I(
     `Selon les heures demandées par an, avec les réglages de « capacité maximum » plus bas.\nSous-capacité : l'avion a de la place, même les fins de semaine${AVEC_PT ? ` (sous ≈ ${nf0.format(SC.we)} h)` : ""}.\nCapacité optimale : ${AVEC_PT ? "les fins de semaine sont pleines et la semaine prend le relais ; quelques heures se perdent déjà (membres refusés qui ne reportent pas)" : "80 % de la capacité et plus"}.\nSur-capacité : plus que la capacité maximum (${nf0.format(SC.cap)} h) ; les heures en trop sont perdues.`, "Capacité")}</span>` : "";
-  id("cv-h").innerHTML = `<div class="lab">Coût variable${I(niveaux(c, Hr)[0].tipo, "Coût variable")}</div><div class="val">${nf1.format(c.varAP)} $<small>/h</small></div><div class="mise"><span>usure seule</span></div>`;
   id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
       calcul: "Coûts fixes ÷ heures facturées + coût variable.", exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $.`,
-      source: "Cliquer sur une case pour voir les tarifs minimums, la marge et le résultat après investissement à ce nombre d'heures ; recliquer pour revenir aux heures prévues (● prévu)."}, "Coût d'exploitation")}${legCap}</div>
+      source: "Cliquer sur une case pour fixer les heures prévues à ce nombre (● prévu)."}, "Coût d'exploitation")}${legCap}</div>
     <div class="ph-sc strip">${hs.map(h => { const e = etatCap(h, SC), t = [h === hPrev ? "Heures prévues" : "", e ? ETAT_CAP[e][0] : ""].filter(Boolean).join(" · ");
       return `<button type="button" data-hs="${h}" class="${h === HSel ? "on" : ""}${h === hPrev ? " pv" : ""}${e ? " cap-" + e : ""}" aria-pressed="${h === HSel}"${t ? ` title="${t}"` : ""}><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH)} $</span></button>`; }).join("")}</div>`;
   id("t-niv").innerHTML = `<thead><tr><th></th><th>Atteint à partir de${I(`Heures par an à partir desquelles ce niveau est couvert, au tarif proposé (${nf0.format(P.t)} $).`, "Seuil")}</th><th>Tarif minimum ($/h)${I(`Le plus bas tarif qui couvre ce niveau, à ${nf0.format(Hr)} h par an${wet ? `, carburant compris (+ ${nf1.format(C)} $)` : ", sans carburant"}.`, "Tarif minimum")}</th><th></th></tr></thead><tbody>` +

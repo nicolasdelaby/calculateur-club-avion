@@ -33,7 +33,7 @@ function syncCtl(){ [["m-n","m-r","mb"],["hp-n","hp-r","hp"]].forEach(([n, r, ke
     id(n).value = +P[key].toFixed(2); if (+id(r).max < P[key]) id(r).max = P[key]; id(r).value = P[key]; });
   if (CAPA) [["c-m","cm"],["c-x","cx"],["c-j","cj"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
   if (AVEC_PT) [["c-b","bl"],["c-f","pfs"],["c-r","rep"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
-  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); id("c-conso").value = P.galH; id("c-prixl").value = P.prixL; document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
+  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); id("c-conso").value = P.galH; id("h-n").value = Math.round(P.mb * P.hp); id("c-prixl").value = P.prixL; document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
 // taux de marge (% des coûts fixes + variables, hors investissement ; H54) et tarif : deux poignées pour un même prix
 const coutRevient = () => calc(P.H, P.t).coutH;     // H54 (06/12/2026) : marge sur coûts fixes + variables, hors investissement
 function syncTm(from){ const tm = (P.t / coutRevient() - 1) * 100;
@@ -68,13 +68,17 @@ id("t-n").oninput = () => { const x = lire(id("t-n"), {strict: true}); if (x == 
 const setTm = (x, from) => { P.t = coutRevient() * (1 + x / 100); id("t-n").value = Math.round(P.t); borne(rt, P.t); rt.value = P.t; marque(id("t-n"), false); draw(from); };
 id("tm-n").oninput = () => { const x = lire(id("tm-n"), {min: -100, strict: true}); if (x == null) return; setTm(x, "n"); };
 id("tm-r").oninput = () => setTm(+id("tm-r").value, "r");
-id("sec-cout-h").addEventListener("click", e => { const b = e.target.closest("[data-hs]"); if (!b) return; const h = +b.dataset.hs; HS = HS === h ? null : h; drawPrix(); });
+// 07/12/2026 : heures prévues réglées directement (case, curseur, ou case de la bande) ; le nombre de membres ne change pas
+const setH = h => { if (!(P.mb > 0)) P.mb = 1; P.hp = h / P.mb; draw(); };
+id("h-n").oninput = () => { const x = lire(id("h-n"), {strict: true}); if (x == null) return; setH(x); };
+id("h-r").oninput = () => { id("h-n").value = +id("h-r").value; setH(+id("h-r").value); };
+id("h-back").onclick = () => { P.mb = DEFAUT.mb; P.hp = DEFAUT.hp; syncCtl(); draw(); };
+id("sec-cout-h").addEventListener("click", e => { const b = e.target.closest("[data-hs]"); if (!b) return; id("h-n").value = +b.dataset.hs; setH(+b.dataset.hs); });
 document.querySelectorAll("details.pli").forEach(d => d.addEventListener("toggle", () => { if (d.open) draw(); }));
-id("prix-sug").addEventListener("click", e => { if (e.target.id !== "sug-ok" || PSUG == null) return; P.t = PSUG; id("t-n").value = PSUG; marque(id("t-n"), false); draw(); });
-id("sec-min").addEventListener("click", e => { if (e.target.id === "hs-reset") { HS = null; drawPrix(); } });
+id("t-stat").addEventListener("click", e => { if (e.target.id !== "sug-ok" || PSUG == null) return; P.t = PSUG; id("t-n").value = PSUG; marque(id("t-n"), false); draw(); });
 // À venir (pas encore implémenté) : sauvegarde dans le navigateur. Brancher ici : lire localStorage au chargement
 // (avant syncCtl/buildEditors, en fusionnant sur DEFAUT dans P et R), écrire P et R à la fin de draw() ; « Valeurs de départ » efface la clé.
-id("reset").onclick = () => { HS = null; P = structuredClone(DEFAUT); R = structuredClone(R0); syncCtl(); buildStrats(); buildEditors(); draw(); };
+id("reset").onclick = () => { P = structuredClone(DEFAUT); R = structuredClone(R0); syncCtl(); buildStrats(); buildEditors(); draw(); };
 
 // ---------- onglets (clavier : flèches, Début, Fin ; adresse #slug pour un lien direct) ----------
 // v5 : Capital → Coûts fixes → Coûts variables → Heures et prix ; les adresses v3 et v4 mènent à la bonne section.
@@ -112,6 +116,7 @@ function goSlug(slug, scroll){
   selectTab(t, false, !a);
   if (a) { const s = id(a[1]); if (!s || s.hidden) { if (scroll) t.parentNode.scrollIntoView({block:"start"}); return true; }
     const d = s.querySelector("details"); if ((a[1] === "sec-methode" || a[1] === "sec-strat") && d) d.open = true;
+    const pd = s.closest("details"); if (pd) pd.open = true;
     s.scrollIntoView({block:"start"}); }
   else if (scroll) t.parentNode.scrollIntoView({block:"start"});
   return true;
