@@ -67,6 +67,8 @@ function rapport(){
       <table class="grid r-grid">${id("t-grid").innerHTML}</table>
       <p class="r-note">Lignes : tarif de l'heure modifié de −10 % à +10 %. Colonnes : membres en moins ou en plus (±5 %, ±10 %), convertis en heures facturées. Bleu : gain ; rouge : perte ; case encadrée : situation actuelle.</p></section>
     <p class="r-foot">Montants en dollars canadiens hors taxes, à sec (carburant payé par le membre). Coût d'exploitation : coûts fixes ÷ heures facturées + coût variable.
-      Couvrir l'investissement : + dépréciation et rendement perdu sur l'apport. Assurer la trésorerie : + paiement du prêt. ${esc(id("foot").textContent)}.</p>
+      Couvrir l'investissement : + dépréciation et rendement perdu sur l'apport. Assurer la trésorerie : + paiement du prêt. ${esc((() => { const x = id("foot").cloneNode(true);       // sur papier : adresses en clair
+        x.querySelectorAll("br").forEach(b => b.replaceWith(" · ")); x.querySelectorAll("a").forEach(a => a.replaceWith(`${a.textContent} (${a.href.replace(/^https:\/\/|\/$/g, "")})`));
+        return x.textContent; })())}.</p>
     <p class="r-avert"><b>Avertissement.</b> ${esc(AVERT)}</p>`;
 }

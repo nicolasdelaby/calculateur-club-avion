@@ -341,7 +341,8 @@ pre{background:var(--surface-0);border:1px solid var(--border);border-radius:8px
 
 .method p,.method li{font-size:15px;color:var(--text-secondary);max-width:72ch}
 .method b{color:var(--text-primary)}
-.foot{font-size:13px;color:var(--text-muted);margin-top:6px}
+.foot{font-size:13px;color:var(--text-muted);margin-top:6px;max-width:none}
+.foot a{color:inherit}
 .avert{font-size:13px;line-height:1.45;color:var(--text-secondary);margin-top:22px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1);max-width:none}
 .indic{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--warn-ink);background:var(--warn-bg);border-radius:6px;padding:1px 8px}
 .seg-btn{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:0 0 6px}
@@ -1408,7 +1409,8 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
 const AVERT = "Les résultats de ce calculateur sont fournis à titre indicatif seulement. Ils reposent sur des hypothèses et des valeurs à vérifier, et peuvent contenir des erreurs de calcul, de formulation ou de méthode. Ils ne constituent pas un conseil financier, fiscal, comptable ou juridique, ni une recommandation d'achat, de financement ou de tarification. Avant toute décision, vérifiez les chiffres et consultez un professionnel qualifié. L'auteur ne peut être tenu responsable de l'usage qui en est fait ni des décisions prises sur cette base.";
 id("avert").innerHTML = `<b>Avertissement.</b> ${esc(AVERT)}`;
 id("soustitre").insertAdjacentHTML("beforeend", `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`);
-id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.60`;
+id("foot").innerHTML = `${immat ? "Fiche " + esc(immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v5.60<br>` +
+  `Un outil proposé par <a href="https://wingchum.ca" rel="noopener">Wingchum</a> · <a href="https://github.com/nicolasdelaby/calculateur-club-avion" rel="noopener">code source sur GitHub</a> (licence CC BY-NC 4.0)`;
 
 // ---------- curseurs ----------
 const rt = id("r-t");
@@ -2680,7 +2682,9 @@ function rapport(){
       <table class="grid r-grid">${id("t-grid").innerHTML}</table>
       <p class="r-note">Lignes : tarif de l'heure modifié de −10 % à +10 %. Colonnes : membres en moins ou en plus (±5 %, ±10 %), convertis en heures facturées. Bleu : gain ; rouge : perte ; case encadrée : situation actuelle.</p></section>
     <p class="r-foot">Montants en dollars canadiens hors taxes, à sec (carburant payé par le membre). Coût d'exploitation : coûts fixes ÷ heures facturées + coût variable.
-      Couvrir l'investissement : + dépréciation et rendement perdu sur l'apport. Assurer la trésorerie : + paiement du prêt. ${esc(id("foot").textContent)}.</p>
+      Couvrir l'investissement : + dépréciation et rendement perdu sur l'apport. Assurer la trésorerie : + paiement du prêt. ${esc((() => { const x = id("foot").cloneNode(true);       // sur papier : adresses en clair
+        x.querySelectorAll("br").forEach(b => b.replaceWith(" · ")); x.querySelectorAll("a").forEach(a => a.replaceWith(`${a.textContent} (${a.href.replace(/^https:\/\/|\/$/g, "")})`));
+        return x.textContent; })())}.</p>
     <p class="r-avert"><b>Avertissement.</b> ${esc(AVERT)}</p>`;
 }
 // page/demarrage.js : tableau de bord des heures, redessin de la page et démarrage.
