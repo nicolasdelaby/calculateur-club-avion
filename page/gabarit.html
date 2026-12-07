@@ -16,7 +16,7 @@
 
 
 <header class="hd">
-  <h1><span id="soustitre"></span></h1>
+  <div class="hd-t"><h1>Combien coûte une heure de vol ?</h1><p class="hd-ctx"><span id="soustitre"></span></p></div>
   <div class="hd-act no-print"><button id="theme" type="button"></button><button id="imprimer" type="button">⎙ Imprimer le rapport</button></div>
 </header>
 
@@ -30,7 +30,7 @@
   <button role="tab" id="tab-suivi" data-slug="suivi" aria-controls="p-suivi" aria-selected="false" tabindex="-1">Suivi</button>
   <button role="tab" id="tab-annexes" data-slug="annexes" aria-controls="p-annexes" aria-selected="false" tabindex="-1">Annexes</button>
 </div>
-<div class="recap"><span class="sp"></span><button id="reset" type="button">↺ Valeurs de départ</button></div>
+<div class="recap"><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="reset" type="button">↺ Valeurs de départ</button></div>
 
 <!-- ======================= 1. Capital ======================= -->
 <div role="tabpanel" id="p-capital" aria-labelledby="tab-capital" tabindex="0">

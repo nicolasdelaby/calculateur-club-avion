@@ -191,9 +191,11 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible,summary:focus-
 .tiles.four{grid-template-columns:repeat(4,1fr);margin:14px 0 14px}
 .tiles.four .tile{background:var(--surface-1);border:1px solid var(--border)}
 .tiles.four .val{font-size:30px}
-.hd{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}.hd h1{flex:1;font-size:15px;font-weight:600;color:var(--text-secondary);margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;letter-spacing:0}
-.hd h1 b{color:var(--text-primary);font-weight:750}
-.hd h1 a{color:inherit}
+.hd{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px 12px}.hd-t{flex:1 1 360px;min-width:0}.hd h1{font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--text-primary);margin:0 0 6px}.hd .hd-ctx{font-size:15px;font-weight:600;color:var(--text-secondary);margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;letter-spacing:0}
+.hd .hd-ctx b{color:var(--text-primary);font-weight:750}
+.hd .hd-ctx a{color:inherit}
+.go-tarif{font-weight:650;color:var(--series-1);text-decoration:none;padding:4px 0;min-height:30px;display:inline-flex;align-items:center}.go-tarif[hidden]{display:none}
+@media (hover:hover) and (pointer:fine){.go-tarif:hover{text-decoration:underline}}
 .tile{background:var(--surface-0);border-radius:12px;padding:14px 16px}
 .tile .lab{font-size:15px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
 .tile .val{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:6px 0 0;font-variant-numeric:tabular-nums}
@@ -545,6 +547,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .erow .el{grid-column:1/-1}
   .erow .ev{grid-column:1}
   .erow .ev input{min-width:88px;padding-left:4px;padding-right:6px}
+  .hd h1{font-size:21px}
   #usure-deja .lhead{display:none}#usure-deja .lrow.rev .ev input{width:96px;flex:none}#usure-deja .lrow.rev .ev::before{content:"Coût d'une révision";font-size:13.5px;color:var(--text-secondary);white-space:nowrap}
   .bhd .bt{display:block;position:relative;padding-left:34px}.bhd .bt::before{position:absolute;left:0;top:calc(50% - 13px)}.bhd .bdet{display:block}
   #t-pret td{white-space:nowrap}

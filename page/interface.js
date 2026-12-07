@@ -104,6 +104,7 @@ STEPS.forEach((t, i) => { t.insertAdjacentHTML("afterbegin", `<span class="num" 
 function selectTab(tab, focus = true, majAdresse = true){
   TABS.forEach(t => { const on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
     id(t.getAttribute("aria-controls")).hidden = !on; });
+  id("go-tarif").hidden = tab.dataset.slug === "heures-prix";      // porte d'entrée (07/12/2026)
   if (focus) tab.focus();
   const bar = tab.parentNode, r = tab.getBoundingClientRect(), rb = bar.getBoundingClientRect();
   if (r.left < rb.left || r.right > rb.right) bar.scrollLeft += r.left - rb.left - 24;
