@@ -89,7 +89,7 @@ lisser = true
 # ------------------------------------------------------------------ coûts fixes ($/an, hypothèses)
 [fixes]
 assurance = { libelle = "Assurance responsabilité civile et dommages à l'aéronef (prime annuelle, taxe de 9 % incluse)", valeur = 28500, fourchette = [2000, 12000], qualite = "estime", note = "hypothèse : dépend de la valeur assurée, des pilotes et de l'usage ; au Québec, la prime porte une taxe de 9 % non récupérable (pas de TPS/TVQ) : saisir la prime taxe comprise (à vérifier)" }
-hangar = { libelle = "Hangar chauffé (CYHU, Saint-Hubert)", valeur = 14400, fourchette = [0, 10000], qualite = "estime", note = "hypothèse : 0 si l'avion reste dehors" }
+hangar = { libelle = "Hangar chauffé avec porte électrique et prise de préchauffage", valeur = 14400, fourchette = [0, 10000], qualite = "estime", note = "hypothèse : 0 si l'avion reste dehors" }
 inspection_annuelle = { libelle = "Inspection annuelle", valeur = 3500, fourchette = [2000, 6000], qualite = "estime", note = "hypothèse : pièces courantes comprises" }
 modernisation = { libelle = "Petites modernisations (enveloppe annuelle)", valeur = 2000, fourchette = [0, 5000], qualite = "estime", note = "enveloppe chaque année pour de petits ajouts et mises à niveau (équipement de cabine, prises USB, petit matériel avionique…), en plus des travaux prévus à l'achat ; compté dans les deux modes (H36, 06/12/2026)" }
 
