@@ -14,8 +14,8 @@ function rapport(){
   // chiffres clés
   const kpi = [["Coût variable", k$(c.varAP, 1) + "/h", "usure seule"],
     ["Coût d'exploitation", k$(c.coutH) + "/h", `à ${nf0.format(H)} h par an`],
-    ["Tarif suggéré", k$(sug) + "/h", "caisse à l'équilibre, arrondi"],
-    ["Tarif proposé", k$(P.t) + "/h", carb > 0 ? `${k$(P.t + carb)} carburant compris` : "à sec"]];
+    ["Tarif suggéré par le calculateur", k$(sug) + "/h", "couvre la trésorerie, arrondi"],
+    ["Tarif retenu pour les calculs ci-dessous", k$(P.t) + "/h", carb > 0 ? `${k$(P.t + carb)} carburant compris` : "à sec"]];
 
   // achat et financement
   const f = c.fin, achat_ = P.mode === "achat";
@@ -39,20 +39,20 @@ function rapport(){
   if (S) { const e = etatCap(P.Hd, S);
     hL.push(ligne("Capacité maximum", `${nf0.format(S.cap)} h par an`));
     if (AVEC_PT) hL.push(ligne("Fins de semaine pleines dès", `≈ ${nf0.format(S.we)} h`));
-    hL.push(ligne("État aux heures prévues", `<i class="sw" style="background:var(${ETAT_CAP[e][1]})"></i>${ETAT_CAP[e][0]}`));
+    hL.push(ligne("État aux heures prévues", `<i class="sw cap-${e}"></i>${ETAT_CAP[e][0]}`));
     if (CAPA) hL.push(`<tr class="sub"><td colspan="2">${nfp.format(P.cm)} % de mauvaise météo · ${nfp.format(P.cx)} j au sol · ${nfp.format(P.cj)} h par jour${AVEC_PT ? ` · ${nfp.format(P.bl)} h réservées par heure facturée` : ""}</td></tr>`); }
 
   // coût d'exploitation selon les heures facturées
   const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50), hPrev = Math.min(1000, Math.max(50, Math.round(H / 50) * 50));
   const cel = h => { const e = etatCap(h, S); return `<td class="${e ? "cap-" + e : ""}${h === hPrev ? " pv" : ""}"><span>${h} h</span><b>${nf0.format(calc(h, P.t).coutH)}</b></td>`; };
   const bande = `<table class="r-bande"><tr>${hs.slice(0, 10).map(cel).join("")}</tr><tr>${hs.slice(10).map(cel).join("")}</tr></table>` +
-    (S ? `<div class="r-leg">${Object.values(ETAT_CAP).map(([l, col]) => `<span><i class="sw" style="background:var(${col})"></i>${l}</span>`).join("")}<span>● heures prévues · en $ par heure</span></div>` : "");
+    (S ? `<div class="r-leg">${Object.entries(ETAT_CAP).map(([k, [l]]) => `<span><i class="sw cap-${k}"></i>${l}</span>`).join("")}<span>● heures prévues · en $ par heure</span></div>` : "");
 
   // tarifs
-  const tarifs = `<table class="r-tarifs"><thead><tr><th></th><th>Tarif minimum</th><th>Au tarif proposé (${k$(P.t)})</th></tr></thead><tbody>` +
+  const tarifs = `<table class="r-tarifs"><thead><tr><th></th><th>Tarif minimum</th><th>Au tarif retenu (${k$(P.t)})</th></tr></thead><tbody>` +
     nv.map(r => `<tr><td><i class="sw" style="background:var(${r.col})"></i>${r.lab}</td><td>${k$(r.p)}/h</td><td class="${r.res.v >= 0 ? "pos" : "neg"}">${r.res.lab} ${sg(r100(r.res.v))} par an</td></tr>`).join("") + "</tbody></table>";
 
-  id("rapport").innerHTML = `
+  const html = `
     <header class="r-hd"><h1>Coût de l'heure de vol et tarif horaire <small>à titre indicatif</small></h1><p>${(() => { const x = id("soustitre").cloneNode(true); x.querySelectorAll(".i,.indic").forEach(e => e.remove()); return esc(x.textContent.trim()); })()} · ${date}</p></header>
     <div class="r-kpi">${kpi.map(([l, x, s]) => `<div><span>${l}</span><b>${x}</b><small>${s}</small></div>`).join("")}</div>
     <div class="r-cols">
@@ -63,12 +63,16 @@ function rapport(){
     </div>
     <section class="r-bloc r-p2"><h2>Coût d'exploitation selon les heures facturées</h2>${bande}</section>
     <section class="r-bloc"><h2>Tarifs à ${nf0.format(H)} h par an</h2>${tarifs}</section>
-    <section class="r-bloc"><h2>Résultat après investissement autour du tarif proposé (par an)</h2>
+    <section class="r-bloc"><h2>Résultat après investissement autour du tarif retenu (par an)</h2>
       <table class="grid r-grid">${id("t-grid").innerHTML}</table>
       <p class="r-note">Lignes : tarif de l'heure modifié de −10 % à +10 %. Colonnes : membres en moins ou en plus (±5 %, ±10 %), convertis en heures facturées. Bleu : gain ; rouge : perte ; case encadrée : situation actuelle.</p></section>
     <p class="r-foot">Montants en dollars canadiens hors taxes, à sec (carburant payé par le membre). Coût d'exploitation : coûts fixes ÷ heures facturées + coût variable.
       Couvrir l'investissement : + dépréciation et rendement perdu sur l'apport. Assurer la trésorerie : + paiement du prêt. ${esc((() => { const x = id("foot").cloneNode(true);       // sur papier : adresses en clair
+        x.querySelectorAll("a[data-tab]").forEach(a => { const n = a.nextSibling; a.remove(); if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^ · /, ""); });   // lien interne : rien sur papier
         x.querySelectorAll("br").forEach(b => b.replaceWith(" · ")); x.querySelectorAll("a").forEach(a => a.replaceWith(`${a.textContent} (${a.href.replace(/^https:\/\/|\/$/g, "")})`));
         return x.textContent; })())}.</p>
     <p class="r-avert"><b>Avertissement.</b> ${esc(AVERT)}</p>`;
+  id("rapport").innerHTML = html; return html;
 }
+// onglet 5 « Récap » (07/12/2026) : le même rapport, à l'écran, redessiné quand l'onglet est ouvert
+function drawRecap(){ const p = id("p-recap"); if (!p || p.hidden) return; id("recap-body").innerHTML = rapport(); }

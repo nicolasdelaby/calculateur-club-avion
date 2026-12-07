@@ -483,8 +483,7 @@ function drawUsure(c, ach){
   const ligne = (k, c, ck, tk, nom, sigle, cout, ih, mt, reste, ou, cad) => {
     val(id(k + "-n"), P[k]); val(id(c + "-c"), P[ck]); val(id(k + "-t"), ih); id(c + "-u").textContent = cad ? "$" : "$ US";
     const pct = P[k] == null || !ih ? null : Math.min(1, P[k] / ih);
-    if (!id(k + "-lab").innerHTML) { id(k + "-lab").innerHTML = `h depuis la révision (${k === "smoh" ? T("SMOH") : T("TSO")})`; id(k + "-tlab").innerHTML = `${T("TBO")} : révision toutes les`; }
-    id(k + "-sur").textContent = pct == null ? "" : P[k] > ih ? `· dépassé de ${nf0.format(P[k] - ih)} h` : `· ${Math.round(pct * 100)} % usé`;
+    id(k + "-sur").textContent = pct == null ? "" : P[k] > ih ? `dépassé de ${nf0.format(P[k] - ih)} h` : `${Math.round(pct * 100)} % usé`;
     id(k + "-mt").innerHTML = P[k] == null ? (ach ? `<span class="muted">à saisir</span>` : "") : nf0.format(mt) + " $";
     TXK.forEach(t => { id(k + "-" + t).checked = !!P.ustx[c][t]; id(k + "-" + t).closest("label").style.visibility = ach ? "" : "hidden"; });
     const mod = (P[k] ?? null) !== (DEFAUT[k] ?? null) || P[ck] !== DEFAUT[ck] || (P[tk] ?? HEL_H) !== (DEFAUT[tk] ?? HEL_H) || TXK.some(t => P.ustx[c][t] !== DEFAUT.ustx[c][t]);

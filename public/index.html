@@ -78,7 +78,7 @@ p{margin:0 0 10px;max-width:68ch}
 .recap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:-8px 0 16px;font-size:14px;color:var(--text-secondary)}
 .recap b{color:var(--text-primary);font-variant-numeric:tabular-nums}
 .recap .sp{flex:1}
-.recap #reset,.hd-act button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:30px}
+.recap #imprimer,.hd-act button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:30px}
 .hrow .ctl .mj{display:inline;margin:0 0 0 6px;font-weight:500}
 .tabs .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);color:var(--text-secondary);font-size:12px;font-weight:700;margin-right:7px;vertical-align:1px}
 .tabs [aria-selected=true] .num{background:var(--series-1);color:#fff}
@@ -458,7 +458,7 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .lrow input[type=number]{text-align:right}
 .lrow input[type=text]{font-weight:600}
 .lrow .ev{display:flex;align-items:center;gap:6px}
-.lrow.rev .el{flex-direction:column;align-items:flex-start;gap:4px}.lrow.rev .lt{display:flex;align-items:center}
+.lrow.rev .el{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px}.lrow .hdr .sl{color:var(--text-muted)}.lrow.rev .lt{min-width:150px}.lrow.rev .hdr{flex:1 1 200px;min-width:0;white-space:normal}.lrow.rev .hdr input{width:80px}.lrow.rev .hdr .pct{white-space:nowrap}.lrow .mt .muted{font-weight:500}.lrow.rev .lt{display:flex;align-items:center}
 .lrow .hdr{display:flex;flex-wrap:wrap;white-space:nowrap;align-items:center;gap:6px 8px;font-size:13.5px;color:var(--text-secondary)}.lrow .hdr input{width:96px;flex:none}.lrow .hdr .pct{font-weight:600}
 #usure-deja .lrow:last-child{border-bottom:0}
 .lrow .u{color:var(--text-secondary);font-size:13px;white-space:nowrap}
@@ -570,7 +570,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .erow .ev{grid-column:1}
   .erow .ev input{min-width:88px;padding-left:4px;padding-right:6px}
   .hd h1{font-size:21px}
-  #usure-deja .lhead{display:none}#usure-deja .lrow.rev .ev input{width:96px;flex:none}#usure-deja .lrow.rev .ev::before{content:"Coût d'une révision";font-size:13.5px;color:var(--text-secondary);white-space:nowrap}
+  #usure-deja .lhead{display:none}.lrow.rev .ev input{width:96px;flex:none}#usure-deja .lrow.rev .ev::before{content:"Coût d'une révision";font-size:13.5px;color:var(--text-secondary);white-space:nowrap}
   .bhd .bt{display:block;position:relative;padding-left:34px}.bhd .bt::before{position:absolute;left:0;top:calc(50% - 13px)}.bhd .bdet{display:block}
   #t-pret td{white-space:nowrap}
   .erow .re{grid-column:2;grid-row:2}
@@ -584,7 +584,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .acqb{padding:0 10px 8px}
   .lrow{display:flex;flex-wrap:wrap;gap:6px 12px}
   .lrow .el{flex:1 1 100%}
-  .lrow .ev{flex:1 1 130px}.lrow>div:empty{display:none}
+  .lrow .ev{flex:1 1 130px}.lrow>div:empty{display:none}.lrow.rev .ev{flex:0 0 auto}.lrow.rev .mt{margin-left:auto}.lrow .mt .muted{display:none}
   .lrow .ps{flex:1 1 100%}
   .lrow .mlab{display:inline}.lrow .eb{margin-left:auto}
   .prow{grid-template-columns:minmax(0,1fr)}
@@ -642,10 +642,10 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .capa-res b{color:var(--text-primary);font-variant-numeric:tabular-nums}
 /* bande des coûts : code couleur de la capacité (sous / optimale / sur) */
 /* états de capacité : couleur + motif (07/12/2026, WCAG) — sous : tirets ; optimale : trait plein ; sur : double trait */
-.ph-sc.strip button.cap-sous,.cap-leg .sw.cap-sous{background-image:repeating-linear-gradient(90deg,var(--st-warn) 0 5px,transparent 5px 8px);background-size:100% 3px;background-position:0 100%;background-repeat:no-repeat}
-.ph-sc.strip button.cap-opt,.cap-leg .sw.cap-opt{background-image:linear-gradient(var(--st-good),var(--st-good));background-size:100% 3px;background-position:0 100%;background-repeat:no-repeat}
-.ph-sc.strip button.cap-sur,.cap-leg .sw.cap-sur{background-image:linear-gradient(var(--st-crit),var(--st-crit)),linear-gradient(var(--st-crit),var(--st-crit));background-size:100% 2px,100% 2px;background-position:0 100%,0 calc(100% - 4px);background-repeat:no-repeat}
-.cap-leg .sw.cap-sous,.cap-leg .sw.cap-opt,.cap-leg .sw.cap-sur{width:16px;height:6px;border-radius:0;background-color:transparent}
+.ph-sc.strip button.cap-sous,.cap-leg .sw.cap-sous,.r-bande td.cap-sous,.rapport .sw.cap-sous{background-image:repeating-linear-gradient(90deg,var(--st-warn) 0 5px,transparent 5px 8px);background-size:100% 3px;background-position:0 100%;background-repeat:no-repeat}
+.ph-sc.strip button.cap-opt,.cap-leg .sw.cap-opt,.r-bande td.cap-opt,.rapport .sw.cap-opt{background-image:linear-gradient(var(--st-good),var(--st-good));background-size:100% 3px;background-position:0 100%;background-repeat:no-repeat}
+.ph-sc.strip button.cap-sur,.cap-leg .sw.cap-sur,.r-bande td.cap-sur,.rapport .sw.cap-sur{background-image:linear-gradient(var(--st-crit),var(--st-crit)),linear-gradient(var(--st-crit),var(--st-crit));background-size:100% 2px,100% 2px;background-position:0 100%,0 calc(100% - 4px);background-repeat:no-repeat}
+.cap-leg .sw.cap-sous,.cap-leg .sw.cap-opt,.cap-leg .sw.cap-sur,.rapport .sw.cap-sous,.rapport .sw.cap-opt,.rapport .sw.cap-sur{width:16px;height:6px;border-radius:0;background-color:transparent}
 table.mbr td b{white-space:nowrap}table.mbr td .ic-st{font-size:12px;margin-right:4px}
 .cap-leg{display:inline-flex;flex-wrap:wrap;gap:4px 12px;margin-left:auto;font-size:13px;font-weight:500;color:var(--text-secondary)}
 .cap-leg span{display:inline-flex;align-items:center;gap:5px}
@@ -676,40 +676,49 @@ table.mbr td b{white-space:nowrap}table.mbr td .ic-st{font-size:12px;margin-righ
   .viz-root{min-height:0}
   #wrap>:not(#rapport){display:none!important}
   .rapport{display:block;font-size:10.5px;line-height:1.35;color:#191919}
-  .rapport .sw{display:inline-block;width:10px;height:6px;border-radius:2px;margin-right:5px;vertical-align:1px}
-  .r-hd h1{font-size:18px;margin:0;letter-spacing:-.01em}
-  .r-hd p{margin:2px 0 8px;color:#4a4a46;max-width:none}
-  .r-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
-  .r-kpi div{border:1px solid #d6d6d2;border-radius:8px;padding:6px 10px;display:flex;flex-direction:column}
-  .r-kpi span{font-size:10px;color:#4a4a46}.r-kpi b{font-size:17px;font-variant-numeric:tabular-nums}.r-kpi small{font-size:9.5px;color:#66665f}
-  .r-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
-  .r-bloc{break-inside:avoid;margin-bottom:8px}
-  .r-bloc h2{font-size:12.5px;margin:0 0 4px;padding-bottom:3px;border-bottom:1.5px solid #191919;display:block}
-  .r-bloc table{width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.35}
-  .r-bloc td,.r-bloc th{padding:1.5px 0;border-bottom:1px solid #ececea;vertical-align:top;text-align:left}
-  .r-bloc td+td,.r-bloc th+th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
-  .r-bloc th{font-size:10px;color:#4a4a46;font-weight:600}
-  .r-bloc tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid #999}
-  .r-bloc tr.sub td{font-size:9.5px;color:#66665f;border:0;text-align:left;white-space:normal}
-  .r-bande td,.r-bande td+td{text-align:center;padding:3px 2px;border-bottom:3px solid transparent}
-  .r-bande span{display:block;font-size:9px;color:#66665f}.r-bande b{font-size:11.5px;font-variant-numeric:tabular-nums}
-  .r-bande .cap-sous{border-bottom-color:var(--st-warn)}.r-bande .cap-opt{border-bottom-color:var(--st-good)}.r-bande .cap-sur{border-bottom-color:var(--st-crit)}
-  .r-bande .pv{background:#eaf2fc}.r-bande .pv span::after{content:" ●";color:var(--series-1)}
-  .r-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:9.5px;color:#4a4a46}
-  .r-tarifs td.pos{color:var(--good-ink)}.r-tarifs td.neg{color:var(--bad-ink)}
-  .r-grid{table-layout:fixed}
-  .r-bloc .r-grid td,.r-bloc .r-grid th{text-align:center;padding:3px 2px;font-size:10px;border-bottom:1px solid #fff;white-space:nowrap}
-  .r-bloc .r-grid th.l{text-align:left;width:16%}
-  .r-grid th small,.r-grid td small{font-size:8.5px}
-  .r-bloc .r-grid tbody th small{display:inline;margin-left:5px}
-  .r-bloc .r-grid tbody td,.r-bloc .r-grid tbody th{padding:2px}
-  .r-bloc .r-grid thead th{padding:2px;line-height:1.2}
-  .r-grid caption{display:none}
-  .r-note{font-size:9px;color:#66665f;margin:3px 0 0;max-width:none}
-  .r-hd h1 small{font-size:11px;font-weight:600;color:#6e4a00;background:#fff4dc;border-radius:4px;padding:1px 6px;vertical-align:3px;margin-left:6px}
-  .r-avert{font-size:8.5px;line-height:1.35;color:#4a4a46;margin:6px 0 0;padding:5px 8px;border:1px solid #d6d6d2;border-radius:6px;max-width:none}
-  .r-foot{font-size:9px;color:#66665f;margin-top:8px;max-width:none}
 }
+
+/* rapport (impression et onglet Récap) : mêmes règles ; toujours en thème clair, comme une feuille */
+.rapport .sw{display:inline-block;width:10px;height:6px;border-radius:2px;margin-right:5px;vertical-align:1px}
+.r-hd h1{font-size:18px;margin:0;letter-spacing:-.01em}
+.r-hd p{margin:2px 0 8px;color:#4a4a46;max-width:none}
+.r-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.r-kpi div{border:1px solid #d6d6d2;border-radius:8px;padding:6px 10px;display:flex;flex-direction:column}
+.r-kpi span{font-size:10px;color:#4a4a46}.r-kpi b{font-size:17px;font-variant-numeric:tabular-nums}.r-kpi small{font-size:9.5px;color:#66665f}
+.r-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.r-bloc{break-inside:avoid;margin-bottom:8px}
+.r-bloc h2{font-size:12.5px;margin:0 0 4px;padding-bottom:3px;border-bottom:1.5px solid #191919;display:block}
+.r-bloc table{width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.35}
+.r-bloc td,.r-bloc th{padding:1.5px 0;border-bottom:1px solid #ececea;vertical-align:top;text-align:left}
+.r-bloc td+td,.r-bloc th+th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
+.r-bloc th{font-size:10px;color:#4a4a46;font-weight:600}
+.r-bloc tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid #999}
+.r-bloc tr.sub td{font-size:9.5px;color:#66665f;border:0;text-align:left;white-space:normal}
+.r-bande td,.r-bande td+td{text-align:center;padding:3px 2px 6px}
+.r-bande span{display:block;font-size:9px;color:#66665f}.r-bande b{font-size:11.5px;font-variant-numeric:tabular-nums}
+.r-bande .pv{background-color:#eaf2fc}.r-bande .pv span::after{content:" ●";color:var(--series-1)}
+.r-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:9.5px;color:#4a4a46}
+.r-tarifs td.pos{color:var(--good-ink)}.r-tarifs td.neg{color:var(--bad-ink)}
+.r-grid{table-layout:fixed}
+.r-bloc .r-grid td,.r-bloc .r-grid th{text-align:center;padding:3px 2px;font-size:10px;border-bottom:1px solid #fff;white-space:nowrap}
+.r-bloc .r-grid th.l{text-align:left;width:16%}
+.r-grid th small,.r-grid td small{font-size:8.5px}
+.r-bloc .r-grid tbody th small{display:inline;margin-left:5px}
+.r-bloc .r-grid tbody td,.r-bloc .r-grid tbody th{padding:2px}
+.r-bloc .r-grid thead th{padding:2px;line-height:1.2}
+.r-grid caption{display:none}
+.r-note{font-size:9px;color:#66665f;margin:3px 0 0;max-width:none}
+.r-hd h1 small{font-size:11px;font-weight:600;color:#6e4a00;background:#fff4dc;border-radius:4px;padding:1px 6px;vertical-align:3px;margin-left:6px}
+.r-avert{font-size:8.5px;line-height:1.35;color:#4a4a46;margin:6px 0 0;padding:5px 8px;border:1px solid #d6d6d2;border-radius:6px;max-width:none}
+.r-foot{font-size:9px;color:#66665f;margin-top:8px;max-width:none}
+.rapport.ecran{display:block;font-size:10.5px;line-height:1.35;color:#191919;background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px 26px;zoom:1.3;
+  --surface-0:#f6f6f4;--surface-1:#ffffff;--surface-2:#efefec;--border:#e2e2de;--text-primary:#191919;--text-secondary:#4a4a46;--text-muted:#66665f;
+  --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--neutral:#a3a39e;--good-ink:#006c10;--bad-ink:#b3261e;--st-good:#0aac23;--st-warn:#fbb315;--st-crit:#dc3c3d}
+.rapport.ecran p{max-width:none}
+.recap-act{display:flex;justify-content:flex-end;margin-top:14px}
+.recap-act button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:6px 14px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:36px}
+@media (max-width:600px){.rapport.ecran{zoom:1;padding:14px 12px;font-size:12px}.rapport.ecran .r-cols{grid-template-columns:1fr}.rapport.ecran .r-kpi{grid-template-columns:1fr 1fr}
+  .rapport.ecran .r-p2,.rapport.ecran .r-bloc:has(.r-grid){overflow-x:auto}.rapport.ecran .r-grid{min-width:560px}.rapport.ecran .r-tarifs td+td{white-space:normal}}
 
 /* ---------- finition tactile (règles d'Emil Kowalski : emil-design-eng, mobile-native) ---------- */
 :root{--ease-out:cubic-bezier(0.23,1,0.32,1)}
@@ -740,7 +749,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 
 <header class="hd">
   <div class="hd-t"><h1>Combien coûte une heure de vol ?</h1><p class="hd-ctx"><span id="soustitre"></span></p></div>
-  <div class="hd-act no-print"><button id="theme" type="button"></button><button id="imprimer" type="button">⎙ Imprimer le rapport</button></div>
+  <div class="hd-act no-print"><button id="theme" type="button"></button><button id="reset" type="button">↺ Valeurs de départ</button></div>
 </header>
 
 
@@ -749,10 +758,11 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   <button role="tab" id="tab-couts-fixes" data-slug="couts-fixes" data-step aria-controls="p-couts-fixes" aria-selected="false" tabindex="-1">Coûts fixes</button>
   <button role="tab" id="tab-couts-variables" data-slug="couts-variables" data-step aria-controls="p-couts-variables" aria-selected="false" tabindex="-1">Coûts variables</button>
   <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
+  <button role="tab" id="tab-recap" data-slug="recap" data-step aria-controls="p-recap" aria-selected="false" tabindex="-1">Récap</button>
   <button role="tab" id="tab-marche" data-slug="marche" aria-controls="p-marche" aria-selected="false" tabindex="-1">Marché</button>
   <button role="tab" id="tab-suivi" data-slug="suivi" aria-controls="p-suivi" aria-selected="false" tabindex="-1">Suivi</button>
 </div>
-<div class="recap"><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="reset" type="button">↺ Valeurs de départ</button></div>
+<div class="recap"><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
 
 <!-- ======================= 1. Capital ======================= -->
 <div role="tabpanel" id="p-capital" aria-labelledby="tab-capital" tabindex="0">
@@ -772,17 +782,15 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
           <label class="cb tx"><input type="checkbox" id="ptx-tvq" aria-label="TVQ sur le prix de l'avion"><span class="mlab">TVQ</span></label>
           <div class="eb"><button type="button" class="ic back" id="prov-back" hidden aria-label="Revenir au prix et aux taxes de départ" title="Revenir au prix et aux taxes de départ">↺</button></div></div>
         <div id="acq-rows" hidden></div>
-        <div class="lhead sub" id="amel-head" aria-hidden="true"><div>Travaux prévus</div><div>Montant</div><div>Année</div><div>Compté</div><div>TPS</div><div>TVQ</div><div></div></div>
+        <div class="lhead sub" id="amel-head" aria-hidden="true"><div>Travaux prévus · h faites / TBO</div><div>Montant</div><div>Année</div><div>Compté</div><div>TPS</div><div>TVQ</div><div></div></div>
         <div id="usure-rows">
           <div class="lrow rev" id="row-us-smoh"><div class="el"><span class="lt"><span class="elab">Révision moteur</span><span id="smoh-i"></span></span>
-            <div class="hdr"><input type="number" id="smoh-n" step="any" min="0" inputmode="decimal" placeholder="SMOH" aria-label="Moteur : heures depuis la révision"><span id="smoh-lab"></span></div>
-            <div class="hdr"><span id="smoh-tlab"></span><input type="number" id="smoh-t" step="any" min="1" inputmode="decimal" aria-label="Moteur : heures entre deux révisions (TBO)"><span>h</span><span class="pct" id="smoh-sur"></span></div></div>
+            <div class="hdr"><input type="number" id="smoh-n" step="any" min="0" inputmode="decimal" placeholder="SMOH" aria-label="Moteur : heures depuis la révision"><span class="sl">/</span><input type="number" id="smoh-t" step="any" min="1" inputmode="decimal" aria-label="Moteur : heures entre deux révisions (TBO)"><span id="smoh-tlab">h</span><span class="pct" id="smoh-sur"></span></div></div>
             <div class="ev"><input type="number" id="mot-c" step="any" min="0" inputmode="decimal" aria-label="Révision moteur : coût de la révision"><span class="u" id="mot-u">$</span></div>
             <div></div><div class="mt" id="smoh-mt"></div><label class="cb tx"><input type="checkbox" id="smoh-tps" data-u="mot" data-f="tps" aria-label="Révision moteur, part usée : TPS"><span class="mlab">TPS</span></label><label class="cb tx"><input type="checkbox" id="smoh-tvq" data-u="mot" data-f="tvq" aria-label="Révision moteur, part usée : TVQ"><span class="mlab">TVQ</span></label>
             <div class="eb"><button type="button" class="ic back" id="smoh-back" hidden aria-label="Revenir aux valeurs de la fiche" title="Revenir aux valeurs de la fiche">↺</button></div></div>
           <div class="lrow rev" id="row-us-hsoh"><div class="el"><span class="lt"><span class="elab">Révision d'hélice</span><span id="hsoh-i"></span></span>
-            <div class="hdr"><input type="number" id="hsoh-n" step="any" min="0" inputmode="decimal" placeholder="TSO" aria-label="Hélice : heures depuis la révision"><span id="hsoh-lab"></span></div>
-            <div class="hdr"><span id="hsoh-tlab"></span><input type="number" id="hsoh-t" step="any" min="1" inputmode="decimal" aria-label="Hélice : heures entre deux révisions (TBO)"><span>h</span><span class="pct" id="hsoh-sur"></span></div></div>
+            <div class="hdr"><input type="number" id="hsoh-n" step="any" min="0" inputmode="decimal" placeholder="TSO" aria-label="Hélice : heures depuis la révision"><span class="sl">/</span><input type="number" id="hsoh-t" step="any" min="1" inputmode="decimal" aria-label="Hélice : heures entre deux révisions (TBO)"><span id="hsoh-tlab">h</span><span class="pct" id="hsoh-sur"></span></div></div>
             <div class="ev"><input type="number" id="hel-c" step="any" min="0" inputmode="decimal" aria-label="Révision d'hélice : coût de la révision"><span class="u" id="hel-u">$</span></div>
             <div></div><div class="mt" id="hsoh-mt"></div><label class="cb tx"><input type="checkbox" id="hsoh-tps" data-u="hel" data-f="tps" aria-label="Révision d'hélice, part usée : TPS"><span class="mlab">TPS</span></label><label class="cb tx"><input type="checkbox" id="hsoh-tvq" data-u="hel" data-f="tvq" aria-label="Révision d'hélice, part usée : TVQ"><span class="mlab">TVQ</span></label>
             <div class="eb"><button type="button" class="ic back" id="hsoh-back" hidden aria-label="Revenir aux valeurs de la fiche" title="Revenir aux valeurs de la fiche">↺</button></div></div>
@@ -834,7 +842,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
         <div class="acqb" data-b="pret"><div class="bhd"><button type="button" class="bt" data-b="pret" aria-expanded="true">Prêt en cours<span class="bdet" id="det-pret"></span></button><span class="bsum" id="sum-pret"></span></div>
           <div class="bbody" id="capi-pret"></div></div>
         <div class="acqb" data-b="rev" id="usure-deja"><div class="bhd"><button type="button" class="bt" data-b="rev" aria-expanded="true">Révisions et réserve</button><span class="bsum" id="sum-rev"></span></div>
-          <div class="bbody" id="usure-deja-b"><div class="lhead sub" aria-hidden="true"><div></div><div>Coût d'une révision</div><div></div><div>Part usée</div><div></div><div></div><div></div></div></div></div>
+          <div class="bbody" id="usure-deja-b"><div class="lhead sub" aria-hidden="true"><div>h faites / TBO</div><div>Coût d'une révision</div><div></div><div>Part usée</div><div></div><div></div><div></div></div></div></div>
         <div class="acqb" data-b="hyp"><div class="bhd"><button type="button" class="bt" data-b="hyp" aria-expanded="true">Hypothèses<span class="bdet" id="det-hyp"></span></button></div>
           <div class="bbody" id="capi-hyp"></div></div>
       </div>
@@ -896,7 +904,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   </section>
   <!-- H64 (06/12/2026) : seuils au prix proposé retirés de l'affichage (redondants avec les prix minimum et le tableau Levier) -->
   <section class="card" id="sec-niveaux" hidden style="display:none">
-    <details class="pli" id="pli-niv"><summary>Seuils au tarif proposé</summary>
+    <details class="pli" id="pli-niv"><summary>Seuils au tarif retenu</summary>
     <div class="scroll"><table class="niv" id="t-niv"></table></div>
     </details>
   </section>
@@ -992,6 +1000,11 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 </div>
 
 <!-- ======================= Annexes (méthode) ======================= -->
+<!-- ======================= 5. Récap : le rapport, à l'écran ======================= -->
+<div role="tabpanel" id="p-recap" aria-labelledby="tab-recap" tabindex="0" hidden>
+  <div class="rapport ecran" id="recap-body"></div>
+</div>
+
 <p class="avert" id="avert"></p>
 <p class="foot" id="foot"></p>
 <section class="method" id="sec-methode">
@@ -1811,22 +1824,22 @@ function drawPrix(){
   { const k = carbSaisi(), src = [carb.consommation_l_h, carb.prix_l].map(x => x && typeof x === "object" ? x.source || x.note : "").filter(Boolean);
     id("carb-lab").innerHTML = `Carburant <span class="sub">à titre indicatif</span>${I("Le carburant est payé par le membre : il n'entre dans aucun calcul de la page, qui reste à sec. Ces champs servent seulement à comparer avec les tarifs « carburant compris » (wet).", "À titre indicatif")}`;
     id("carb-h").innerHTML = `<div class="lab">Carburant par heure</div><div class="val">${nf1.format(k)} $<small>/h</small></div>`;
-    id("carb-res").innerHTML = `<div class="lab">Tarif carburant compris${I({titre: "Tarif carburant compris", quoi: "Le tarif proposé, plus le carburant de l'heure au prix coûtant.",
+    id("carb-res").innerHTML = `<div class="lab">Tarif carburant compris${I({titre: "Tarif carburant compris", quoi: "Le tarif retenu, plus le carburant de l'heure au prix coûtant.",
       calcul: `Carburant = gallons par heure × ${nfp.format(GAL)} L × prix du litre${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) + " (prix taxes comprises, ramené hors taxes)" : ""}. ${nfp.format(P.galH)} gal/h = ${nf1.format(P.galH * GAL)} L/h.`,
       exemple: `${nf1.format(P.galH * GAL)} L/h × ${nf2.format(P.prixL)} $/L${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf1.format(k)} $ ; ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
-      ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}</div><div class="val">${nf0.format(P.t + k)} $<small>/h</small></div><div class="mise"><span>au tarif proposé de ${nf0.format(P.t)} $</span></div>`; }
+      ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}</div><div class="val">${nf0.format(P.t + k)} $<small>/h</small></div><div class="mise"><span>au tarif retenu de ${nf0.format(P.t)} $</span></div>`; }
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
-  id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par tarif minimum, dans la couleur de l'échelle.`, "Tarif proposé")}`;
+  id("tarif-titre").innerHTML = `Tarif retenu pour les calculs ci-dessous ($/h, HT)${I(`Le tarif que vous choisissez de facturer aux membres, hors taxes, sans carburant. Le tarif suggéré, lui, est calculé : le plus bas qui protège la caisse. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par tarif minimum, dans la couleur de l'échelle.`, "Tarif retenu")}`;
   const tm = (P.t / c.coutH - 1) * 100;
   id("tm-titre").innerHTML = `Taux de marge souhaité (%)${I({titre: "Taux de marge souhaité", quoi: "Ce qu'on ajoute aux coûts fixes + variables (hors coût de l'investissement) pour fixer le tarif.",
-    calcul: "Tarif proposé = coûts fixes + variables à l'heure × (1 + taux), aux heures prévues.",
+    calcul: "Tarif retenu = coûts fixes + variables à l'heure × (1 + taux), aux heures prévues.",
     exemple: `${nf1.format(c.coutH)} $ × (1 + ${nfp.format(tm)} %) = ${nf0.format(P.t)} $, à ${nf0.format(P.H)} h par an.`,
     source: "La marge doit aussi couvrir le coût de l'investissement : voir les tarifs minimums."}, "Taux de marge souhaité")}`;
   // H55 (06/12/2026) : le prix se choisit entre les planchers (indicateurs) et le marché ; la marge en est le résultat
-  // 06/12/2026 : marge, résultat après investissement et caisse au tarif proposé, sous le curseur
-  // résultats au tarif proposé, sous le curseur : un par tarif minimum, dans sa couleur
+  // 06/12/2026 : marge, résultat après investissement et caisse au tarif retenu, sous le curseur
+  // résultats au tarif retenu, sous le curseur : un par tarif minimum, dans sa couleur
   { const lv = niveaux(c, Hr).filter(r => r.res);
-    id("t-res").innerHTML = `<span class="tres-lab">Au tarif proposé${I(`À ${nf0.format(P.t)} $ de l'heure et ${nf0.format(Hr)} h par an.\nMarge d'exploitation : revenus − coûts variables − coûts fixes.\nAprès investissement : marge d'exploitation − coût de l'investissement. Bénéfice économique : il compte aussi la dépréciation réelle et le rendement perdu sur l'apport. Ce n'est pas le résultat des états financiers (amortissement comptable, pas de coût d'opportunité).\nCaisse : marge d'exploitation − paiements du prêt (intérêts et remboursement).`, "Au tarif proposé")}</span>` +
+    id("t-res").innerHTML = `<span class="tres-lab">Au tarif retenu${I(`À ${nf0.format(P.t)} $ de l'heure et ${nf0.format(Hr)} h par an.\nMarge d'exploitation : revenus − coûts variables − coûts fixes.\nAprès investissement : marge d'exploitation − coût de l'investissement. Bénéfice économique : il compte aussi la dépréciation réelle et le rendement perdu sur l'apport. Ce n'est pas le résultat des états financiers (amortissement comptable, pas de coût d'opportunité).\nCaisse : marge d'exploitation − paiements du prêt (intérêts et remboursement).`, "Au tarif retenu")}</span>` +
       lv.map(r => `<span class="tres-it"><i class="sw" style="background:var(${r.col})"></i>${r.res.lab} <b class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</b>/an</span>`).join(""); }
   const nv = niveaux(c, Hr), M180 = STANDARD ? [] : MT.filter(FILTRES["180"]), med = M180.length ? mediane(M180.map(m => m.tarif)) : NaN;
   // 07/12/2026 (critique, étape 1) : les tarifs minimums deviennent une échelle sous le curseur, avec un statut par niveau
@@ -1838,15 +1851,15 @@ function drawPrix(){
   { const ref = nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap"), sug = Math.ceil(ref.p / 5) * 5; PSUG = sug;
     const d = P.t - ref.p, ok = Math.round(d) >= 0, tr = ref.k === "treso";
     id("t-stat").innerHTML = (ok ? status("ok", tr ? "Trésorerie couverte" : "Investissement couvert") : status("bad", `Manque ${nf0.format(Math.round(ref.p) - Math.round(P.t))} $ pour ${tr ? "la trésorerie" : "l'investissement"}`)) +
-      (Math.round(P.t) === sug ? "" : `<button type="button" class="lk" id="sug-ok">tarif suggéré : ${nf0.format(sug)} $</button>`) + I({titre: "Tarif suggéré", quoi: ref.k === "treso" ? "Le plus bas tarif qui ne fait pas baisser la caisse : elle paie l'usure, les frais de l'année et le prêt (intérêts et remboursement)." : "Pas de prêt : le plus bas tarif qui couvre aussi l'investissement.",
+      (Math.round(P.t) === sug ? "" : `<button type="button" class="lk" id="sug-ok">tarif suggéré par le calculateur : ${nf0.format(sug)} $</button>`) + I({titre: "Tarif suggéré", quoi: ref.k === "treso" ? "Le plus bas tarif qui ne fait pas baisser la caisse : elle paie l'usure, les frais de l'année et le prêt (intérêts et remboursement)." : "Pas de prêt : le plus bas tarif qui couvre aussi l'investissement.",
         calcul: `${ref.lab} à ${nf0.format(Hr)} h, arrondi aux 5 $ au-dessus.`, exemple: `${nf1.format(ref.p)} $ → ${nf0.format(sug)} $.`,
         source: "Il suit les heures prévues."}, "Tarif suggéré"); }
   // H60 (06/12/2026) : heures par membre et par an pour atteindre chaque niveau au prix proposé, selon le nombre de membres
   { const lv = nv.filter(r => r.k !== "plancher"), base = Array.from({length: 7}, (_, i) => 20 + i * 5), mbs = [...new Set(base.concat(Math.round(P.mb)))].sort((a, b) => a - b);
     const cel = (s, n) => { if (!isFinite(s)) return `<td class="no">jamais</td>`; const h = Math.max(0, s) / n, ok = h <= P.hp + 1e-9;
       return `<td class="${ok ? "ok" : "ko"}" title="${nf1.format(h / 12)} h par mois · ${ok ? "au rythme actuel" : "plus qu'aujourd'hui"}"><b><span class="ic-st" aria-hidden="true">${ok ? "✓" : "↑"}</span>${nf1.format(h)} h</b></td>`; };   // pas la couleur seule
-    id("mbr-titre").innerHTML = `Levier : heures par membre et par an, au tarif proposé <small class="sub">(${nf0.format(P.t)} $)</small>${I({titre: "Levier : heures par membre et par an", quoi: "Combien chaque membre doit voler dans l'année pour que l'avion atteigne chaque niveau, au tarif proposé. Survoler une case : l'équivalent par mois.",
-        calcul: "Heures par an pour atteindre le niveau au tarif proposé ÷ nombre de membres.", exemple: lv.length && isFinite(lv[lv.length - 1].s) ? `${lv[lv.length - 1].lab} : ${nf0.format(lv[lv.length - 1].s)} h ÷ 20 membres = ${nf1.format(lv[lv.length - 1].s / 20)} h chacun.` : "",
+    id("mbr-titre").innerHTML = `Levier : heures par membre et par an, au tarif retenu <small class="sub">(${nf0.format(P.t)} $)</small>${I({titre: "Levier : heures par membre et par an", quoi: "Combien chaque membre doit voler dans l'année pour que l'avion atteigne chaque niveau, au tarif retenu. Survoler une case : l'équivalent par mois.",
+        calcul: "Heures par an pour atteindre le niveau au tarif retenu ÷ nombre de membres.", exemple: lv.length && isFinite(lv[lv.length - 1].s) ? `${lv[lv.length - 1].lab} : ${nf0.format(lv[lv.length - 1].s)} h ÷ 20 membres = ${nf1.format(lv[lv.length - 1].s / 20)} h chacun.` : "",
         source: `✓ en vert : au plus ${nf1.format(P.hp)} h par membre, le rythme actuel de la fiche. ↑ en rouge : il faudrait voler plus qu'aujourd'hui.`}, "Heures par membre")}`;
     id("t-mbr").innerHTML = `<thead><tr><th>Membres</th>${lv.map(r => `<th><i class="sw" style="background:var(${r.col});margin-right:6px"></i>${r.lab}</th>`).join("")}</tr></thead><tbody>` +
       mbs.map(n => `<tr class="${n === Math.round(P.mb) ? "cur" : ""}"><th>${n}${n === Math.round(P.mb) ? ` <small>aujourd'hui</small>` : ""}</th>${lv.map(r => cel(r.s, n)).join("")}</tr>`).join("") + "</tbody>"; }
@@ -1864,7 +1877,7 @@ function drawPrix(){
       source: "Cliquer sur une case pour fixer les heures prévues à ce nombre (● prévu)."}, "Coût d'exploitation")}${legCap}</div>
     <div class="ph-sc strip">${hs.map(h => { const e = etatCap(h, SC), t = [h === hPrev ? "Heures prévues" : "", e ? ETAT_CAP[e][0] : ""].filter(Boolean).join(" · ");
       return `<button type="button" data-hs="${h}" class="${h === HSel ? "on" : ""}${h === hPrev ? " pv" : ""}${e ? " cap-" + e : ""}" aria-pressed="${h === HSel}"${t ? ` title="${t}"` : ""}><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH)} $</span></button>`; }).join("")}</div>`;
-  id("t-niv").innerHTML = `<thead><tr><th></th><th>Atteint à partir de${I(`Heures par an à partir desquelles ce niveau est couvert, au tarif proposé (${nf0.format(P.t)} $).`, "Seuil")}</th><th>Tarif minimum ($/h)${I(`Le plus bas tarif qui couvre ce niveau, à ${nf0.format(Hr)} h par an${wet ? `, carburant compris (+ ${nf1.format(C)} $)` : ", sans carburant"}.`, "Tarif minimum")}</th><th></th></tr></thead><tbody>` +
+  id("t-niv").innerHTML = `<thead><tr><th></th><th>Atteint à partir de${I(`Heures par an à partir desquelles ce niveau est couvert, au tarif retenu (${nf0.format(P.t)} $).`, "Seuil")}</th><th>Tarif minimum ($/h)${I(`Le plus bas tarif qui couvre ce niveau, à ${nf0.format(Hr)} h par an${wet ? `, carburant compris (+ ${nf1.format(C)} $)` : ", sans carburant"}.`, "Tarif minimum")}</th><th></th></tr></thead><tbody>` +
     niveaux(c, Hr).map(r => { const d = P.t - r.p, st = Math.round(d) >= 0 ? status("ok", "Couvert") : status("bad", "Manque " + nf0.format(-d) + " $");
       const sTxt = r.k === "plancher" ? (isFinite(r.s) ? `<span class="sd">dès la 1re h</span><span class="sm">1re h</span>` : "jamais") : !isFinite(r.s) ? "jamais" : r.s < 1 ? `<span class="sd">dès la 1re h</span><span class="sm">1re h</span>` : nf0.format(r.s) + " h";
       return `<tr class="${r.ctrl ? "ctrl" : ""}"><td><span><i class="sw" style="background:var(${r.col});margin-right:8px"></i>${r.lab}${I(wet ? {...r.tipo, exemple: r.tipo.exemple + `\nCarburant compris : + ${nf1.format(C)} $ = ${nf1.format(r.p + C)} $.`} : r.tipo, r.lab)}</span></td><td><span class="big">${sTxt}</span><span class="stm">${st}</span></td><td>${nf0.format(r.p + C)} $</td><td class="stc">${st}</td></tr>`; }).join("") + "</tbody>";
@@ -1989,7 +2002,7 @@ function drawGrid(){
   const hv = dh => volees(P.Hd * (1 + dh / 100)).v;
   const cells = PAS.slice().reverse().map(dp => PAS.map(dh => calc(hv(dh), P.t * (1 + dp / 100)).resultat));   // v5.2 : investissement compris, comme « après investissement » sous le curseur
   const max = Math.max(...cells.flat().map(Math.abs));
-  id("grid-titre").innerHTML = `Résultat après investissement autour du tarif proposé (par an)${I(`Marge d'exploitation − coût de l'investissement, par an, selon le tarif (lignes) et les heures (colonnes) : ±5 % de membres, convertis en heures facturées (pertes aux pointes déduites). Case encadrée : réglage actuel (${nf0.format(P.H)} h à ${nf0.format(P.t)} $).\n±5 % d'heures ≈ ±${nf0.format(d5)} h ≈ ±${nfp.format(Math.round(d5 / P.hp * 2) / 2)} membre.\nInspections des 100 h ${LISSER ? "lissées (coût réparti à l'heure)" : "comptées par paliers"}.`)}`;
+  id("grid-titre").innerHTML = `Résultat après investissement autour du tarif retenu (par an)${I(`Marge d'exploitation − coût de l'investissement, par an, selon le tarif (lignes) et les heures (colonnes) : ±5 % de membres, convertis en heures facturées (pertes aux pointes déduites). Case encadrée : réglage actuel (${nf0.format(P.H)} h à ${nf0.format(P.t)} $).\n±5 % d'heures ≈ ±${nf0.format(d5)} h ≈ ±${nfp.format(Math.round(d5 / P.hp * 2) / 2)} membre.\nInspections des 100 h ${LISSER ? "lissées (coût réparti à l'heure)" : "comptées par paliers"}.`)}`;
   const head = `<thead><tr><th class="l">${narrow ? "Tarif ↓ Heures →" : "Tarif ↓ / Heures →"}</th>` + PAS.map(dh => { const h = hv(dh), dpil = P.Hd * dh / 100 / P.hp;
     return `<th>${dh ? sgn(dh) + " %" : "="}<small>${nf0.format(h)} h</small><small>${!dh ? "actuel" : Math.abs(dpil) < 1 ? "" : sgn(dpil, nfp) + (Math.abs(dpil) < 2 ? " membre" : " membres")}</small></th>`; }).join("") + "</tr></thead>";
   const k = narrow ? `<caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--text-muted);padding-top:4px">En milliers de dollars par an (+8,6 = +8 600 $).</caption>` : "";
@@ -2777,8 +2790,7 @@ function drawUsure(c, ach){
   const ligne = (k, c, ck, tk, nom, sigle, cout, ih, mt, reste, ou, cad) => {
     val(id(k + "-n"), P[k]); val(id(c + "-c"), P[ck]); val(id(k + "-t"), ih); id(c + "-u").textContent = cad ? "$" : "$ US";
     const pct = P[k] == null || !ih ? null : Math.min(1, P[k] / ih);
-    if (!id(k + "-lab").innerHTML) { id(k + "-lab").innerHTML = `h depuis la révision (${k === "smoh" ? T("SMOH") : T("TSO")})`; id(k + "-tlab").innerHTML = `${T("TBO")} : révision toutes les`; }
-    id(k + "-sur").textContent = pct == null ? "" : P[k] > ih ? `· dépassé de ${nf0.format(P[k] - ih)} h` : `· ${Math.round(pct * 100)} % usé`;
+    id(k + "-sur").textContent = pct == null ? "" : P[k] > ih ? `dépassé de ${nf0.format(P[k] - ih)} h` : `${Math.round(pct * 100)} % usé`;
     id(k + "-mt").innerHTML = P[k] == null ? (ach ? `<span class="muted">à saisir</span>` : "") : nf0.format(mt) + " $";
     TXK.forEach(t => { id(k + "-" + t).checked = !!P.ustx[c][t]; id(k + "-" + t).closest("label").style.visibility = ach ? "" : "hidden"; });
     const mod = (P[k] ?? null) !== (DEFAUT[k] ?? null) || P[ck] !== DEFAUT[ck] || (P[tk] ?? HEL_H) !== (DEFAUT[tk] ?? HEL_H) || TXK.some(t => P.ustx[c][t] !== DEFAUT.ustx[c][t]);
@@ -2837,8 +2849,8 @@ function rapport(){
   // chiffres clés
   const kpi = [["Coût variable", k$(c.varAP, 1) + "/h", "usure seule"],
     ["Coût d'exploitation", k$(c.coutH) + "/h", `à ${nf0.format(H)} h par an`],
-    ["Tarif suggéré", k$(sug) + "/h", "caisse à l'équilibre, arrondi"],
-    ["Tarif proposé", k$(P.t) + "/h", carb > 0 ? `${k$(P.t + carb)} carburant compris` : "à sec"]];
+    ["Tarif suggéré par le calculateur", k$(sug) + "/h", "couvre la trésorerie, arrondi"],
+    ["Tarif retenu pour les calculs ci-dessous", k$(P.t) + "/h", carb > 0 ? `${k$(P.t + carb)} carburant compris` : "à sec"]];
 
   // achat et financement
   const f = c.fin, achat_ = P.mode === "achat";
@@ -2862,20 +2874,20 @@ function rapport(){
   if (S) { const e = etatCap(P.Hd, S);
     hL.push(ligne("Capacité maximum", `${nf0.format(S.cap)} h par an`));
     if (AVEC_PT) hL.push(ligne("Fins de semaine pleines dès", `≈ ${nf0.format(S.we)} h`));
-    hL.push(ligne("État aux heures prévues", `<i class="sw" style="background:var(${ETAT_CAP[e][1]})"></i>${ETAT_CAP[e][0]}`));
+    hL.push(ligne("État aux heures prévues", `<i class="sw cap-${e}"></i>${ETAT_CAP[e][0]}`));
     if (CAPA) hL.push(`<tr class="sub"><td colspan="2">${nfp.format(P.cm)} % de mauvaise météo · ${nfp.format(P.cx)} j au sol · ${nfp.format(P.cj)} h par jour${AVEC_PT ? ` · ${nfp.format(P.bl)} h réservées par heure facturée` : ""}</td></tr>`); }
 
   // coût d'exploitation selon les heures facturées
   const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50), hPrev = Math.min(1000, Math.max(50, Math.round(H / 50) * 50));
   const cel = h => { const e = etatCap(h, S); return `<td class="${e ? "cap-" + e : ""}${h === hPrev ? " pv" : ""}"><span>${h} h</span><b>${nf0.format(calc(h, P.t).coutH)}</b></td>`; };
   const bande = `<table class="r-bande"><tr>${hs.slice(0, 10).map(cel).join("")}</tr><tr>${hs.slice(10).map(cel).join("")}</tr></table>` +
-    (S ? `<div class="r-leg">${Object.values(ETAT_CAP).map(([l, col]) => `<span><i class="sw" style="background:var(${col})"></i>${l}</span>`).join("")}<span>● heures prévues · en $ par heure</span></div>` : "");
+    (S ? `<div class="r-leg">${Object.entries(ETAT_CAP).map(([k, [l]]) => `<span><i class="sw cap-${k}"></i>${l}</span>`).join("")}<span>● heures prévues · en $ par heure</span></div>` : "");
 
   // tarifs
-  const tarifs = `<table class="r-tarifs"><thead><tr><th></th><th>Tarif minimum</th><th>Au tarif proposé (${k$(P.t)})</th></tr></thead><tbody>` +
+  const tarifs = `<table class="r-tarifs"><thead><tr><th></th><th>Tarif minimum</th><th>Au tarif retenu (${k$(P.t)})</th></tr></thead><tbody>` +
     nv.map(r => `<tr><td><i class="sw" style="background:var(${r.col})"></i>${r.lab}</td><td>${k$(r.p)}/h</td><td class="${r.res.v >= 0 ? "pos" : "neg"}">${r.res.lab} ${sg(r100(r.res.v))} par an</td></tr>`).join("") + "</tbody></table>";
 
-  id("rapport").innerHTML = `
+  const html = `
     <header class="r-hd"><h1>Coût de l'heure de vol et tarif horaire <small>à titre indicatif</small></h1><p>${(() => { const x = id("soustitre").cloneNode(true); x.querySelectorAll(".i,.indic").forEach(e => e.remove()); return esc(x.textContent.trim()); })()} · ${date}</p></header>
     <div class="r-kpi">${kpi.map(([l, x, s]) => `<div><span>${l}</span><b>${x}</b><small>${s}</small></div>`).join("")}</div>
     <div class="r-cols">
@@ -2886,15 +2898,19 @@ function rapport(){
     </div>
     <section class="r-bloc r-p2"><h2>Coût d'exploitation selon les heures facturées</h2>${bande}</section>
     <section class="r-bloc"><h2>Tarifs à ${nf0.format(H)} h par an</h2>${tarifs}</section>
-    <section class="r-bloc"><h2>Résultat après investissement autour du tarif proposé (par an)</h2>
+    <section class="r-bloc"><h2>Résultat après investissement autour du tarif retenu (par an)</h2>
       <table class="grid r-grid">${id("t-grid").innerHTML}</table>
       <p class="r-note">Lignes : tarif de l'heure modifié de −10 % à +10 %. Colonnes : membres en moins ou en plus (±5 %, ±10 %), convertis en heures facturées. Bleu : gain ; rouge : perte ; case encadrée : situation actuelle.</p></section>
     <p class="r-foot">Montants en dollars canadiens hors taxes, à sec (carburant payé par le membre). Coût d'exploitation : coûts fixes ÷ heures facturées + coût variable.
       Couvrir l'investissement : + dépréciation et rendement perdu sur l'apport. Assurer la trésorerie : + paiement du prêt. ${esc((() => { const x = id("foot").cloneNode(true);       // sur papier : adresses en clair
+        x.querySelectorAll("a[data-tab]").forEach(a => { const n = a.nextSibling; a.remove(); if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^ · /, ""); });   // lien interne : rien sur papier
         x.querySelectorAll("br").forEach(b => b.replaceWith(" · ")); x.querySelectorAll("a").forEach(a => a.replaceWith(`${a.textContent} (${a.href.replace(/^https:\/\/|\/$/g, "")})`));
         return x.textContent; })())}.</p>
     <p class="r-avert"><b>Avertissement.</b> ${esc(AVERT)}</p>`;
+  id("rapport").innerHTML = html; return html;
 }
+// onglet 5 « Récap » (07/12/2026) : le même rapport, à l'écran, redessiné quand l'onglet est ouvert
+function drawRecap(){ const p = id("p-recap"); if (!p || p.hidden) return; id("recap-body").innerHTML = rapport(); }
 // page/demarrage.js : tableau de bord des heures, redessin de la page et démarrage.
 // =====================================================================
 function drawCtl(){
@@ -2934,8 +2950,8 @@ function drawCtl(){
   id("reset").title = "Revenir aux valeurs de la fiche"; id("reset").setAttribute("aria-label", "Revenir aux valeurs de la fiche");
 }
 const heures = heuresRetenues;
-function drawCharts(){ heures(); drawPointes(); drawJauge(calc(P.H, P.t)); drawCout(); drawGrid(); drawCapital(); drawStrats(); drawHist(); drawMarche(); }
-function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); }
+function drawCharts(){ heures(); drawPointes(); drawJauge(calc(P.H, P.t)); drawCout(); drawGrid(); drawCapital(); drawStrats(); drawHist(); drawMarche(); drawRecap(); }
+function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); }
 syncCtl(); buildStrats(); buildEditors(); draw();
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw());   // couleurs des graphiques
 // thème : automatique (système) → clair → sombre ; le choix est gardé dans le navigateur
