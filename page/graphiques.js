@@ -80,7 +80,7 @@ function niveaux(c, h = P.H){
     {k:"plancher", lab:"Coût variable", col:"--neutral", p:c.varAP, s: c.mcv > 0 ? 0 : Infinity, tipo: TIPS.plancher,
       tip:`${GL.plancher}\nCoûts variables : ${nf1.format(c.varAP)} $ par heure.`},
     {k:"expl", lab:"Couvrir l'exploitation", col:"--series-1", p:c.coutH, s:c.seuil, tipo: TIPS.expl,
-      res: {lab: "marge d'exploitation", v: c.marge, pct: P.t / c.coutH - 1},
+      res: {lab: "marge", v: c.marge, pct: P.t / c.coutH - 1},
       tip:`${GL.seuilExpl}\n${nf1.format(c.varAP)} $ + ${nf0.format(c.fixes)} $ de coûts fixes ÷ ${nf0.format(h)} h = ${nf1.format(c.coutH)} $.\nMarge d'exploitation au tarif : ${sg(r100(c.marge))} par an.`},
     {k:"cap", lab:"Couvrir l'investissement", col:"--series-2", p:c.coutHcap, s:c.seuilCap, tipo: TIPS.cap,
       res: {lab: "bénéfice", v: c.resultat, pct: P.t / c.coutHcap - 1},
