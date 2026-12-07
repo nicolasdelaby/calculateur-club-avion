@@ -341,7 +341,9 @@ pre{background:var(--surface-0);border:1px solid var(--border);border-radius:8px
 
 .method p,.method li{font-size:15px;color:var(--text-secondary);max-width:72ch}
 .method b{color:var(--text-primary)}
-.foot{font-size:13px;color:var(--text-muted);margin-top:18px}
+.foot{font-size:13px;color:var(--text-muted);margin-top:6px}
+.avert{font-size:13px;line-height:1.45;color:var(--text-secondary);margin-top:22px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1);max-width:none}
+.indic{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--warn-ink);background:var(--warn-bg);border-radius:6px;padding:1px 8px}
 .seg-btn{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:0 0 6px}
 .seg-btn button{border:0;border-radius:0;border-right:1px solid var(--border)}
 .seg-btn button:last-child{border-right:0}
@@ -554,12 +556,18 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 /* ---------- impression ---------- */
 @media print{
   .viz-root{background:#fff;padding:0}
-  .card{break-inside:avoid;border-color:#ccc}
+  .card{border-color:#ccc}
+  .tile,.erow,tr,.chart,.acqb,.bhd,.ctl,.lab-sec,h2,h3{break-inside:avoid}
+  .lab-sec,h2,h3,summary{break-after:avoid}
+  .tiles,.cvx,.prow,.carb-in,#acq-total{break-inside:avoid}
   .band{position:static;box-shadow:none}
-  .band-tog,.arr,input[type=range],.carb,#sec-strat:not(:has(details[open])),#sec-methode:not(:has(details[open])),#sec-retour[hidden],.recap button,.next,.no-print,.tabs,.erow .er,.erow button,.eact,.i,details:not([open]){display:none}
+  .band-tog,.arr,input[type=range],#sec-strat:not(:has(details[open])),#sec-methode:not(:has(details[open])),#sec-retour[hidden],.recap button,.next,.no-print,.tabs,.erow .er,.erow button,.eact,.i,details:not([open]){display:none}
   [role=tabpanel][hidden]{display:block!important}
   [role=tabpanel]{break-before:page}
-  [role=tabpanel]:first-of-type{break-before:auto}
+  #p-capital{break-before:auto}
+  [role=tabpanel].off{display:none!important}
+  [role=tabpanel]::before{content:attr(data-titre);display:block;font-size:20px;font-weight:750;margin:0 0 12px}
+  .card:not(:has(> :not(details:not([open]),.no-print))){display:none}
   .strat,.ind{break-inside:avoid}
   #tip{display:none}
   .erow input{border:0;background:none}
@@ -597,6 +605,52 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .dlg-ft button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:5px 14px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:34px}
 .dlg{overflow:visible}
 @media (max-height:640px),(max-width:600px){.dlg{overflow:auto;max-height:calc(100vh - 24px)}}
+@media print{.capa-lk,#sug-ok,#hs-reset{display:none!important}}
+/* rapport imprimé (page/rapport.js) : une ou deux pages, à la place des onglets ; toujours en thème clair */
+.rapport{display:none}
+@media print{
+  @page{size:letter;margin:9mm 12mm}
+  :root .viz-root,:root[data-theme] .viz-root{color-scheme:light;
+    --surface-0:#f6f6f4;--surface-1:#ffffff;--surface-2:#efefec;--border:#e2e2de;--text-primary:#191919;--text-secondary:#4a4a46;--text-muted:#66665f;
+    --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--neutral:#a3a39e;--good-ink:#006c10;--bad-ink:#b3261e;
+    --st-good:#0aac23;--st-warn:#fbb315;--st-crit:#dc3c3d}
+  .viz-root{min-height:0}
+  #wrap>:not(#rapport){display:none!important}
+  .rapport{display:block;font-size:10.5px;line-height:1.35;color:#191919}
+  .rapport .sw{display:inline-block;width:10px;height:6px;border-radius:2px;margin-right:5px;vertical-align:1px}
+  .r-hd h1{font-size:18px;margin:0;letter-spacing:-.01em}
+  .r-hd p{margin:2px 0 8px;color:#4a4a46;max-width:none}
+  .r-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+  .r-kpi div{border:1px solid #d6d6d2;border-radius:8px;padding:6px 10px;display:flex;flex-direction:column}
+  .r-kpi span{font-size:10px;color:#4a4a46}.r-kpi b{font-size:17px;font-variant-numeric:tabular-nums}.r-kpi small{font-size:9.5px;color:#66665f}
+  .r-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+  .r-bloc{break-inside:avoid;margin-bottom:8px}
+  .r-bloc h2{font-size:12.5px;margin:0 0 4px;padding-bottom:3px;border-bottom:1.5px solid #191919;display:block}
+  .r-bloc table{width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.35}
+  .r-bloc td,.r-bloc th{padding:1.5px 0;border-bottom:1px solid #ececea;vertical-align:top;text-align:left}
+  .r-bloc td+td,.r-bloc th+th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
+  .r-bloc th{font-size:10px;color:#4a4a46;font-weight:600}
+  .r-bloc tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid #999}
+  .r-bloc tr.sub td{font-size:9.5px;color:#66665f;border:0;text-align:left;white-space:normal}
+  .r-bande td,.r-bande td+td{text-align:center;padding:3px 2px;border-bottom:3px solid transparent}
+  .r-bande span{display:block;font-size:9px;color:#66665f}.r-bande b{font-size:11.5px;font-variant-numeric:tabular-nums}
+  .r-bande .cap-sous{border-bottom-color:var(--st-warn)}.r-bande .cap-opt{border-bottom-color:var(--st-good)}.r-bande .cap-sur{border-bottom-color:var(--st-crit)}
+  .r-bande .pv{background:#eaf2fc}.r-bande .pv span::after{content:" ●";color:var(--series-1)}
+  .r-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:9.5px;color:#4a4a46}
+  .r-tarifs td.pos{color:var(--good-ink)}.r-tarifs td.neg{color:var(--bad-ink)}
+  .r-grid{table-layout:fixed}
+  .r-bloc .r-grid td,.r-bloc .r-grid th{text-align:center;padding:3px 2px;font-size:10px;border-bottom:1px solid #fff;white-space:nowrap}
+  .r-bloc .r-grid th.l{text-align:left;width:16%}
+  .r-grid th small,.r-grid td small{font-size:8.5px}
+  .r-bloc .r-grid tbody th small{display:inline;margin-left:5px}
+  .r-bloc .r-grid tbody td,.r-bloc .r-grid tbody th{padding:2px}
+  .r-bloc .r-grid thead th{padding:2px;line-height:1.2}
+  .r-grid caption{display:none}
+  .r-note{font-size:9px;color:#66665f;margin:3px 0 0;max-width:none}
+  .r-hd h1 small{font-size:11px;font-weight:600;color:#6e4a00;background:#fff4dc;border-radius:4px;padding:1px 6px;vertical-align:3px;margin-left:6px}
+  .r-avert{font-size:8.5px;line-height:1.35;color:#4a4a46;margin:6px 0 0;padding:5px 8px;border:1px solid #d6d6d2;border-radius:6px;max-width:none}
+  .r-foot{font-size:9px;color:#66665f;margin-top:8px;max-width:none}
+}
 </style>
 </head>
 <body>
@@ -826,7 +880,9 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   </section>
 </div>
 
+<p class="avert" id="avert"></p>
 <p class="foot" id="foot"></p>
+<div class="rapport" id="rapport"></div>
 </div>
 <dialog class="dlg" id="dlg-capa" aria-labelledby="dlg-capa-t">
   <div class="dlg-hd"><h2 id="dlg-capa-t">Capacité maximum de l'avion</h2><button type="button" class="dlg-x" id="capa-close" aria-label="Fermer">✕</button></div>
@@ -1348,6 +1404,10 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
   const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
     `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
   id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
+// avertissement (07/12/2026) : en haut (mention courte), en bas de chaque onglet et dans le rapport imprimé
+const AVERT = "Les résultats de ce calculateur sont fournis à titre indicatif seulement. Ils reposent sur des hypothèses et des valeurs à vérifier, et peuvent contenir des erreurs de calcul, de formulation ou de méthode. Ils ne constituent pas un conseil financier, fiscal, comptable ou juridique, ni une recommandation d'achat, de financement ou de tarification. Avant toute décision, vérifiez les chiffres et consultez un professionnel qualifié. L'auteur ne peut être tenu responsable de l'usage qui en est fait ni des décisions prises sur cette base.";
+id("avert").innerHTML = `<b>Avertissement.</b> ${esc(AVERT)}`;
+id("soustitre").insertAdjacentHTML("beforeend", `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`);
 id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.60`;
 
 // ---------- curseurs ----------
@@ -1408,10 +1468,12 @@ const ALIAS = {couts:["couts-fixes","sec-fixes"], essentiel:["heures-prix","sec-
 // (onglets Marché et Suivi, leviers commerciaux, médiane du marché). false les remet.
 const STANDARD = true;
 const SANS = {marche: !MT.length || PUB || STANDARD, suivi: PUB || STANDARD};
-document.querySelectorAll("[role=tab]").forEach(t => { if (SANS[t.dataset.slug]) t.hidden = true; });
+// impression : un onglet masqué ne s'imprime pas ; chaque onglet imprimé porte son titre (data-titre)
+document.querySelectorAll("[role=tab]").forEach(t => { if (SANS[t.dataset.slug]) { t.hidden = true; id(t.getAttribute("aria-controls")).classList.add("off"); } });
 const TABS = [...document.querySelectorAll("[role=tab]")].filter(t => !t.hidden);
 // étapes numérotées dans l'ordre du budget, « Suivant → » en bas de chacune
 const STEPS = TABS.filter(t => t.hasAttribute("data-step"));
+TABS.forEach(t => id(t.getAttribute("aria-controls")).dataset.titre = (STEPS.includes(t) ? `${STEPS.indexOf(t) + 1}. ` : "") + t.textContent.trim());
 STEPS.forEach((t, i) => { t.insertAdjacentHTML("afterbegin", `<span class="num" aria-hidden="true">${i + 1}</span>`);
   const nx = STEPS[i + 1]; if (!nx) return;
   const d = document.createElement("div"); d.className = "next no-print";
@@ -2549,6 +2611,78 @@ id("methode").innerHTML = `<ul>
   ${MT.length ? `<li><b>Marché :</b> relevé de ${MT.length} tarifs${DATE_MAR ? " du " + esc(DATE_MAR) : ""}, 1 $ US = ${DEFAUT.taux.toLocaleString("fr-CA")} $ CA, carburant retiré des tarifs « tout compris ». Échantillon, pas un inventaire.</li>` : ""}
   <li><b>Sources :</b> fiche ${immat ? esc(immat) : "de l'avion"} (TOML)${SRC ? `, ${esc(SRC)} (heures, tarifs, pilotes ; aucune donnée nominative)` : ""}, calcul <code>calcul/moteur.js</code>, vérifié par une recette indépendante.</li></ul>`;
 
+// page/rapport.js : le rapport imprimé (07/12/2026). Une ou deux pages, à partir des valeurs en cours dans la page ;
+// à l'impression il remplace les onglets (voir @media print dans styles.css). Rempli juste avant l'impression.
+// =====================================================================
+const LIB_R = {inspections_50h: "Inspections des 50 h", inspections_100h: "Inspections des 100 h", huile: "Huile (vidanges et appoints)"};
+function rapport(){
+  const H = P.H, c = calc(H, P.t), nv = niveaux(c, H).filter(r => r.k !== "plancher"), S = seuilsCap();
+  const k$ = (n, d = 0) => `${(d ? nf1 : nf0).format(n)} $`;
+  const ligne = (lab, val, cls = "") => `<tr class="${cls}"><td>${lab}</td><td>${val}</td></tr>`;
+  const table = (titre, lignes) => `<section class="r-bloc"><h2>${titre}</h2><table>${lignes.join("")}</table></section>`;
+  const date = new Date().toLocaleDateString("fr-CA", {day: "numeric", month: "long", year: "numeric"});
+  const sug = PSUG ?? Math.ceil((nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap")).p / 5) * 5;
+  const carb = carbSaisi();
+
+  // chiffres clés
+  const kpi = [["Coût variable", k$(c.varAP, 1) + "/h", "usure seule"],
+    ["Coût d'exploitation", k$(c.coutH) + "/h", `à ${nf0.format(H)} h par an`],
+    ["Tarif suggéré", k$(sug) + "/h", "caisse à l'équilibre, arrondi"],
+    ["Tarif proposé", k$(P.t) + "/h", carb > 0 ? `${k$(P.t + carb)} carburant compris` : "à sec"]];
+
+  // achat et financement
+  const f = c.fin, achat_ = P.mode === "achat";
+  const capL = [ligne(achat_ ? "Coût d'acquisition" : "Valeur de l'avion", k$(c.base)),
+    f.emprunt ? ligne("Emprunt", k$(f.emprunt)) : "", ligne("Apport", k$(c.mise)),
+    f.emprunt ? ligne("Paiement du prêt (par an)", k$(f.paiement_annuel)) : "",
+    ligne(`Coût de l'investissement (par an)`, k$(c.capital), "tot"),
+    `<tr class="sub"><td colspan="2">dépréciation ${nfp.format(P.dep)} % + rendement perdu sur l'apport ${nfp.format(P.opp)} %${f.emprunt ? " + intérêts" : ""}</td></tr>`];
+
+  // coûts fixes et variables
+  const libF = k => k.startsWith("autre:") ? (P.autres[+k.slice(6)].lib || "Autre") : lib(k);
+  const fixL = Object.entries(c.LF).filter(([, x]) => x).map(([k, x]) => ligne(esc(libF(k)), k$(x)));
+  fixL.push(ligne("Total par an", k$(c.fixes), "tot"));
+  const varL = Object.entries(c.L).filter(([, x]) => x > 0.005).map(([k, x]) => ligne(esc(LIB_R[k] || lib(k)), k$(x, 1)));
+  varL.push(ligne("Total par heure", k$(c.varAP, 1), "tot"));
+
+  // heures et capacité
+  const hL = [ligne("Heures demandées", `${nf0.format(P.mb)} membres × ${nfp.format(P.hp)} h = ${nf0.format(P.Hd)} h`),
+    P.HP.p >= 0.5 ? ligne("Heures perdues (avion déjà réservé)", `−${nf0.format(P.HP.p)} h`) : "",
+    ligne("Heures facturées", `${nf0.format(H)} h par an`, "tot")];
+  if (S) { const e = etatCap(P.Hd, S);
+    hL.push(ligne("Capacité maximum", `${nf0.format(S.cap)} h par an`));
+    if (AVEC_PT) hL.push(ligne("Fins de semaine pleines dès", `≈ ${nf0.format(S.we)} h`));
+    hL.push(ligne("État aux heures prévues", `<i class="sw" style="background:var(${ETAT_CAP[e][1]})"></i>${ETAT_CAP[e][0]}`));
+    if (CAPA) hL.push(`<tr class="sub"><td colspan="2">${nfp.format(P.cm)} % de mauvaise météo · ${nfp.format(P.cx)} j au sol · ${nfp.format(P.cj)} h par jour${AVEC_PT ? ` · ${nfp.format(P.bl)} h réservées par heure facturée` : ""}</td></tr>`); }
+
+  // coût d'exploitation selon les heures facturées
+  const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50), hPrev = Math.min(1000, Math.max(50, Math.round(H / 50) * 50));
+  const cel = h => { const e = etatCap(h, S); return `<td class="${e ? "cap-" + e : ""}${h === hPrev ? " pv" : ""}"><span>${h} h</span><b>${nf0.format(calc(h, P.t).coutH)}</b></td>`; };
+  const bande = `<table class="r-bande"><tr>${hs.slice(0, 10).map(cel).join("")}</tr><tr>${hs.slice(10).map(cel).join("")}</tr></table>` +
+    (S ? `<div class="r-leg">${Object.values(ETAT_CAP).map(([l, col]) => `<span><i class="sw" style="background:var(${col})"></i>${l}</span>`).join("")}<span>● heures prévues · en $ par heure</span></div>` : "");
+
+  // tarifs
+  const tarifs = `<table class="r-tarifs"><thead><tr><th></th><th>Tarif minimum</th><th>Au tarif proposé (${k$(P.t)})</th></tr></thead><tbody>` +
+    nv.map(r => `<tr><td><i class="sw" style="background:var(${r.col})"></i>${r.lab}</td><td>${k$(r.p)}/h</td><td class="${r.res.v >= 0 ? "pos" : "neg"}">${r.res.lab} ${sg(r100(r.res.v))} par an</td></tr>`).join("") + "</tbody></table>";
+
+  id("rapport").innerHTML = `
+    <header class="r-hd"><h1>Coût de l'heure de vol et tarif horaire <small>à titre indicatif</small></h1><p>${(() => { const x = id("soustitre").cloneNode(true); x.querySelectorAll(".i,.indic").forEach(e => e.remove()); return esc(x.textContent.trim()); })()} · ${date}</p></header>
+    <div class="r-kpi">${kpi.map(([l, x, s]) => `<div><span>${l}</span><b>${x}</b><small>${s}</small></div>`).join("")}</div>
+    <div class="r-cols">
+      ${table("Achat et financement", capL)}
+      ${table("Heures et capacité", hL)}
+      ${table("Coûts fixes", fixL)}
+      ${table("Coûts variables", varL)}
+    </div>
+    <section class="r-bloc r-p2"><h2>Coût d'exploitation selon les heures facturées</h2>${bande}</section>
+    <section class="r-bloc"><h2>Tarifs à ${nf0.format(H)} h par an</h2>${tarifs}</section>
+    <section class="r-bloc"><h2>Résultat après investissement autour du tarif proposé (par an)</h2>
+      <table class="grid r-grid">${id("t-grid").innerHTML}</table>
+      <p class="r-note">Lignes : tarif de l'heure modifié de −10 % à +10 %. Colonnes : membres en moins ou en plus (±5 %, ±10 %), convertis en heures facturées. Bleu : gain ; rouge : perte ; case encadrée : situation actuelle.</p></section>
+    <p class="r-foot">Montants en dollars canadiens hors taxes, à sec (carburant payé par le membre). Coût d'exploitation : coûts fixes ÷ heures facturées + coût variable.
+      Couvrir l'investissement : + dépréciation et rendement perdu sur l'apport. Assurer la trésorerie : + paiement du prêt. ${esc(id("foot").textContent)}.</p>
+    <p class="r-avert"><b>Avertissement.</b> ${esc(AVERT)}</p>`;
+}
 // page/demarrage.js : tableau de bord des heures, redessin de la page et démarrage.
 // =====================================================================
 function drawCtl(){
@@ -2605,8 +2739,8 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw(
 id("imprimer").addEventListener("click", () => print());
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
 // impression : tous les onglets s'affichent ; graphiques redessinés à la largeur du papier
-addEventListener("beforeprint", drawCharts);
-addEventListener("afterprint", drawCharts);
+// impression : le rapport d'une ou deux pages (page/rapport.js) remplace les onglets
+addEventListener("beforeprint", rapport);
 { const s = location.hash.slice(1); if (s) goSlug(s, false); }
 </script>
 </body>

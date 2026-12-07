@@ -54,6 +54,6 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw(
 id("imprimer").addEventListener("click", () => print());
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
 // impression : tous les onglets s'affichent ; graphiques redessinés à la largeur du papier
-addEventListener("beforeprint", drawCharts);
-addEventListener("afterprint", drawCharts);
+// impression : le rapport d'une ou deux pages (page/rapport.js) remplace les onglets
+addEventListener("beforeprint", rapport);
 { const s = location.hash.slice(1); if (s) goSlug(s, false); }

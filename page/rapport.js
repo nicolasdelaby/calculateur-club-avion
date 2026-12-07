@@ -1,0 +1,72 @@
+// page/rapport.js : le rapport imprimé (07/12/2026). Une ou deux pages, à partir des valeurs en cours dans la page ;
+// à l'impression il remplace les onglets (voir @media print dans styles.css). Rempli juste avant l'impression.
+// =====================================================================
+const LIB_R = {inspections_50h: "Inspections des 50 h", inspections_100h: "Inspections des 100 h", huile: "Huile (vidanges et appoints)"};
+function rapport(){
+  const H = P.H, c = calc(H, P.t), nv = niveaux(c, H).filter(r => r.k !== "plancher"), S = seuilsCap();
+  const k$ = (n, d = 0) => `${(d ? nf1 : nf0).format(n)} $`;
+  const ligne = (lab, val, cls = "") => `<tr class="${cls}"><td>${lab}</td><td>${val}</td></tr>`;
+  const table = (titre, lignes) => `<section class="r-bloc"><h2>${titre}</h2><table>${lignes.join("")}</table></section>`;
+  const date = new Date().toLocaleDateString("fr-CA", {day: "numeric", month: "long", year: "numeric"});
+  const sug = PSUG ?? Math.ceil((nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap")).p / 5) * 5;
+  const carb = carbSaisi();
+
+  // chiffres clés
+  const kpi = [["Coût variable", k$(c.varAP, 1) + "/h", "usure seule"],
+    ["Coût d'exploitation", k$(c.coutH) + "/h", `à ${nf0.format(H)} h par an`],
+    ["Tarif suggéré", k$(sug) + "/h", "caisse à l'équilibre, arrondi"],
+    ["Tarif proposé", k$(P.t) + "/h", carb > 0 ? `${k$(P.t + carb)} carburant compris` : "à sec"]];
+
+  // achat et financement
+  const f = c.fin, achat_ = P.mode === "achat";
+  const capL = [ligne(achat_ ? "Coût d'acquisition" : "Valeur de l'avion", k$(c.base)),
+    f.emprunt ? ligne("Emprunt", k$(f.emprunt)) : "", ligne("Apport", k$(c.mise)),
+    f.emprunt ? ligne("Paiement du prêt (par an)", k$(f.paiement_annuel)) : "",
+    ligne(`Coût de l'investissement (par an)`, k$(c.capital), "tot"),
+    `<tr class="sub"><td colspan="2">dépréciation ${nfp.format(P.dep)} % + rendement perdu sur l'apport ${nfp.format(P.opp)} %${f.emprunt ? " + intérêts" : ""}</td></tr>`];
+
+  // coûts fixes et variables
+  const libF = k => k.startsWith("autre:") ? (P.autres[+k.slice(6)].lib || "Autre") : lib(k);
+  const fixL = Object.entries(c.LF).filter(([, x]) => x).map(([k, x]) => ligne(esc(libF(k)), k$(x)));
+  fixL.push(ligne("Total par an", k$(c.fixes), "tot"));
+  const varL = Object.entries(c.L).filter(([, x]) => x > 0.005).map(([k, x]) => ligne(esc(LIB_R[k] || lib(k)), k$(x, 1)));
+  varL.push(ligne("Total par heure", k$(c.varAP, 1), "tot"));
+
+  // heures et capacité
+  const hL = [ligne("Heures demandées", `${nf0.format(P.mb)} membres × ${nfp.format(P.hp)} h = ${nf0.format(P.Hd)} h`),
+    P.HP.p >= 0.5 ? ligne("Heures perdues (avion déjà réservé)", `−${nf0.format(P.HP.p)} h`) : "",
+    ligne("Heures facturées", `${nf0.format(H)} h par an`, "tot")];
+  if (S) { const e = etatCap(P.Hd, S);
+    hL.push(ligne("Capacité maximum", `${nf0.format(S.cap)} h par an`));
+    if (AVEC_PT) hL.push(ligne("Fins de semaine pleines dès", `≈ ${nf0.format(S.we)} h`));
+    hL.push(ligne("État aux heures prévues", `<i class="sw" style="background:var(${ETAT_CAP[e][1]})"></i>${ETAT_CAP[e][0]}`));
+    if (CAPA) hL.push(`<tr class="sub"><td colspan="2">${nfp.format(P.cm)} % de mauvaise météo · ${nfp.format(P.cx)} j au sol · ${nfp.format(P.cj)} h par jour${AVEC_PT ? ` · ${nfp.format(P.bl)} h réservées par heure facturée` : ""}</td></tr>`); }
+
+  // coût d'exploitation selon les heures facturées
+  const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50), hPrev = Math.min(1000, Math.max(50, Math.round(H / 50) * 50));
+  const cel = h => { const e = etatCap(h, S); return `<td class="${e ? "cap-" + e : ""}${h === hPrev ? " pv" : ""}"><span>${h} h</span><b>${nf0.format(calc(h, P.t).coutH)}</b></td>`; };
+  const bande = `<table class="r-bande"><tr>${hs.slice(0, 10).map(cel).join("")}</tr><tr>${hs.slice(10).map(cel).join("")}</tr></table>` +
+    (S ? `<div class="r-leg">${Object.values(ETAT_CAP).map(([l, col]) => `<span><i class="sw" style="background:var(${col})"></i>${l}</span>`).join("")}<span>● heures prévues · en $ par heure</span></div>` : "");
+
+  // tarifs
+  const tarifs = `<table class="r-tarifs"><thead><tr><th></th><th>Tarif minimum</th><th>Au tarif proposé (${k$(P.t)})</th></tr></thead><tbody>` +
+    nv.map(r => `<tr><td><i class="sw" style="background:var(${r.col})"></i>${r.lab}</td><td>${k$(r.p)}/h</td><td class="${r.res.v >= 0 ? "pos" : "neg"}">${r.res.lab} ${sg(r100(r.res.v))} par an</td></tr>`).join("") + "</tbody></table>";
+
+  id("rapport").innerHTML = `
+    <header class="r-hd"><h1>Coût de l'heure de vol et tarif horaire <small>à titre indicatif</small></h1><p>${(() => { const x = id("soustitre").cloneNode(true); x.querySelectorAll(".i,.indic").forEach(e => e.remove()); return esc(x.textContent.trim()); })()} · ${date}</p></header>
+    <div class="r-kpi">${kpi.map(([l, x, s]) => `<div><span>${l}</span><b>${x}</b><small>${s}</small></div>`).join("")}</div>
+    <div class="r-cols">
+      ${table("Achat et financement", capL)}
+      ${table("Heures et capacité", hL)}
+      ${table("Coûts fixes", fixL)}
+      ${table("Coûts variables", varL)}
+    </div>
+    <section class="r-bloc r-p2"><h2>Coût d'exploitation selon les heures facturées</h2>${bande}</section>
+    <section class="r-bloc"><h2>Tarifs à ${nf0.format(H)} h par an</h2>${tarifs}</section>
+    <section class="r-bloc"><h2>Résultat après investissement autour du tarif proposé (par an)</h2>
+      <table class="grid r-grid">${id("t-grid").innerHTML}</table>
+      <p class="r-note">Lignes : tarif de l'heure modifié de −10 % à +10 %. Colonnes : membres en moins ou en plus (±5 %, ±10 %), convertis en heures facturées. Bleu : gain ; rouge : perte ; case encadrée : situation actuelle.</p></section>
+    <p class="r-foot">Montants en dollars canadiens hors taxes, à sec (carburant payé par le membre). Coût d'exploitation : coûts fixes ÷ heures facturées + coût variable.
+      Couvrir l'investissement : + dépréciation et rendement perdu sur l'apport. Assurer la trésorerie : + paiement du prêt. ${esc(id("foot").textContent)}.</p>
+    <p class="r-avert"><b>Avertissement.</b> ${esc(AVERT)}</p>`;
+}

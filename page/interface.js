@@ -20,6 +20,10 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
   const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
     `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
   id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
+// avertissement (07/12/2026) : en haut (mention courte), en bas de chaque onglet et dans le rapport imprimé
+const AVERT = "Les résultats de ce calculateur sont fournis à titre indicatif seulement. Ils reposent sur des hypothèses et des valeurs à vérifier, et peuvent contenir des erreurs de calcul, de formulation ou de méthode. Ils ne constituent pas un conseil financier, fiscal, comptable ou juridique, ni une recommandation d'achat, de financement ou de tarification. Avant toute décision, vérifiez les chiffres et consultez un professionnel qualifié. L'auteur ne peut être tenu responsable de l'usage qui en est fait ni des décisions prises sur cette base.";
+id("avert").innerHTML = `<b>Avertissement.</b> ${esc(AVERT)}`;
+id("soustitre").insertAdjacentHTML("beforeend", `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`);
 id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.60`;
 
 // ---------- curseurs ----------
@@ -80,10 +84,12 @@ const ALIAS = {couts:["couts-fixes","sec-fixes"], essentiel:["heures-prix","sec-
 // (onglets Marché et Suivi, leviers commerciaux, médiane du marché). false les remet.
 const STANDARD = true;
 const SANS = {marche: !MT.length || PUB || STANDARD, suivi: PUB || STANDARD};
-document.querySelectorAll("[role=tab]").forEach(t => { if (SANS[t.dataset.slug]) t.hidden = true; });
+// impression : un onglet masqué ne s'imprime pas ; chaque onglet imprimé porte son titre (data-titre)
+document.querySelectorAll("[role=tab]").forEach(t => { if (SANS[t.dataset.slug]) { t.hidden = true; id(t.getAttribute("aria-controls")).classList.add("off"); } });
 const TABS = [...document.querySelectorAll("[role=tab]")].filter(t => !t.hidden);
 // étapes numérotées dans l'ordre du budget, « Suivant → » en bas de chacune
 const STEPS = TABS.filter(t => t.hasAttribute("data-step"));
+TABS.forEach(t => id(t.getAttribute("aria-controls")).dataset.titre = (STEPS.includes(t) ? `${STEPS.indexOf(t) + 1}. ` : "") + t.textContent.trim());
 STEPS.forEach((t, i) => { t.insertAdjacentHTML("afterbegin", `<span class="num" aria-hidden="true">${i + 1}</span>`);
   const nx = STEPS[i + 1]; if (!nx) return;
   const d = document.createElement("div"); d.className = "next no-print";

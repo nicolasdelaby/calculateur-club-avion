@@ -333,7 +333,9 @@ pre{background:var(--surface-0);border:1px solid var(--border);border-radius:8px
 
 .method p,.method li{font-size:15px;color:var(--text-secondary);max-width:72ch}
 .method b{color:var(--text-primary)}
-.foot{font-size:13px;color:var(--text-muted);margin-top:18px}
+.foot{font-size:13px;color:var(--text-muted);margin-top:6px}
+.avert{font-size:13px;line-height:1.45;color:var(--text-secondary);margin-top:22px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1);max-width:none}
+.indic{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--warn-ink);background:var(--warn-bg);border-radius:6px;padding:1px 8px}
 .seg-btn{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:0 0 6px}
 .seg-btn button{border:0;border-radius:0;border-right:1px solid var(--border)}
 .seg-btn button:last-child{border-right:0}
@@ -546,12 +548,18 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 /* ---------- impression ---------- */
 @media print{
   .viz-root{background:#fff;padding:0}
-  .card{break-inside:avoid;border-color:#ccc}
+  .card{border-color:#ccc}
+  .tile,.erow,tr,.chart,.acqb,.bhd,.ctl,.lab-sec,h2,h3{break-inside:avoid}
+  .lab-sec,h2,h3,summary{break-after:avoid}
+  .tiles,.cvx,.prow,.carb-in,#acq-total{break-inside:avoid}
   .band{position:static;box-shadow:none}
-  .band-tog,.arr,input[type=range],.carb,#sec-strat:not(:has(details[open])),#sec-methode:not(:has(details[open])),#sec-retour[hidden],.recap button,.next,.no-print,.tabs,.erow .er,.erow button,.eact,.i,details:not([open]){display:none}
+  .band-tog,.arr,input[type=range],#sec-strat:not(:has(details[open])),#sec-methode:not(:has(details[open])),#sec-retour[hidden],.recap button,.next,.no-print,.tabs,.erow .er,.erow button,.eact,.i,details:not([open]){display:none}
   [role=tabpanel][hidden]{display:block!important}
   [role=tabpanel]{break-before:page}
-  [role=tabpanel]:first-of-type{break-before:auto}
+  #p-capital{break-before:auto}
+  [role=tabpanel].off{display:none!important}
+  [role=tabpanel]::before{content:attr(data-titre);display:block;font-size:20px;font-weight:750;margin:0 0 12px}
+  .card:not(:has(> :not(details:not([open]),.no-print))){display:none}
   .strat,.ind{break-inside:avoid}
   #tip{display:none}
   .erow input{border:0;background:none}
@@ -589,3 +597,49 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .dlg-ft button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:5px 14px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:34px}
 .dlg{overflow:visible}
 @media (max-height:640px),(max-width:600px){.dlg{overflow:auto;max-height:calc(100vh - 24px)}}
+@media print{.capa-lk,#sug-ok,#hs-reset{display:none!important}}
+/* rapport imprimé (page/rapport.js) : une ou deux pages, à la place des onglets ; toujours en thème clair */
+.rapport{display:none}
+@media print{
+  @page{size:letter;margin:9mm 12mm}
+  :root .viz-root,:root[data-theme] .viz-root{color-scheme:light;
+    --surface-0:#f6f6f4;--surface-1:#ffffff;--surface-2:#efefec;--border:#e2e2de;--text-primary:#191919;--text-secondary:#4a4a46;--text-muted:#66665f;
+    --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--neutral:#a3a39e;--good-ink:#006c10;--bad-ink:#b3261e;
+    --st-good:#0aac23;--st-warn:#fbb315;--st-crit:#dc3c3d}
+  .viz-root{min-height:0}
+  #wrap>:not(#rapport){display:none!important}
+  .rapport{display:block;font-size:10.5px;line-height:1.35;color:#191919}
+  .rapport .sw{display:inline-block;width:10px;height:6px;border-radius:2px;margin-right:5px;vertical-align:1px}
+  .r-hd h1{font-size:18px;margin:0;letter-spacing:-.01em}
+  .r-hd p{margin:2px 0 8px;color:#4a4a46;max-width:none}
+  .r-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+  .r-kpi div{border:1px solid #d6d6d2;border-radius:8px;padding:6px 10px;display:flex;flex-direction:column}
+  .r-kpi span{font-size:10px;color:#4a4a46}.r-kpi b{font-size:17px;font-variant-numeric:tabular-nums}.r-kpi small{font-size:9.5px;color:#66665f}
+  .r-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+  .r-bloc{break-inside:avoid;margin-bottom:8px}
+  .r-bloc h2{font-size:12.5px;margin:0 0 4px;padding-bottom:3px;border-bottom:1.5px solid #191919;display:block}
+  .r-bloc table{width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.35}
+  .r-bloc td,.r-bloc th{padding:1.5px 0;border-bottom:1px solid #ececea;vertical-align:top;text-align:left}
+  .r-bloc td+td,.r-bloc th+th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
+  .r-bloc th{font-size:10px;color:#4a4a46;font-weight:600}
+  .r-bloc tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid #999}
+  .r-bloc tr.sub td{font-size:9.5px;color:#66665f;border:0;text-align:left;white-space:normal}
+  .r-bande td,.r-bande td+td{text-align:center;padding:3px 2px;border-bottom:3px solid transparent}
+  .r-bande span{display:block;font-size:9px;color:#66665f}.r-bande b{font-size:11.5px;font-variant-numeric:tabular-nums}
+  .r-bande .cap-sous{border-bottom-color:var(--st-warn)}.r-bande .cap-opt{border-bottom-color:var(--st-good)}.r-bande .cap-sur{border-bottom-color:var(--st-crit)}
+  .r-bande .pv{background:#eaf2fc}.r-bande .pv span::after{content:" ●";color:var(--series-1)}
+  .r-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:9.5px;color:#4a4a46}
+  .r-tarifs td.pos{color:var(--good-ink)}.r-tarifs td.neg{color:var(--bad-ink)}
+  .r-grid{table-layout:fixed}
+  .r-bloc .r-grid td,.r-bloc .r-grid th{text-align:center;padding:3px 2px;font-size:10px;border-bottom:1px solid #fff;white-space:nowrap}
+  .r-bloc .r-grid th.l{text-align:left;width:16%}
+  .r-grid th small,.r-grid td small{font-size:8.5px}
+  .r-bloc .r-grid tbody th small{display:inline;margin-left:5px}
+  .r-bloc .r-grid tbody td,.r-bloc .r-grid tbody th{padding:2px}
+  .r-bloc .r-grid thead th{padding:2px;line-height:1.2}
+  .r-grid caption{display:none}
+  .r-note{font-size:9px;color:#66665f;margin:3px 0 0;max-width:none}
+  .r-hd h1 small{font-size:11px;font-weight:600;color:#6e4a00;background:#fff4dc;border-radius:4px;padding:1px 6px;vertical-align:3px;margin-left:6px}
+  .r-avert{font-size:8.5px;line-height:1.35;color:#4a4a46;margin:6px 0 0;padding:5px 8px;border:1px solid #d6d6d2;border-radius:6px;max-width:none}
+  .r-foot{font-size:9px;color:#66665f;margin-top:8px;max-width:none}
+}
