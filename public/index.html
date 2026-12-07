@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f6f4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f0f">
 <title>Coûts et rentabilité d'un avion</title>
 <script>try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -31,7 +33,7 @@
   --pos-cell:#338ced;--neg-cell:#eb6263;--warn-bg:#3a2e12;--warn-ink:#f2c86b;}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:28px 18px 64px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh;min-height:100svh;padding:28px 18px 64px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .wrap{max-width:1040px;margin:0 auto}
 h1{font-size:26px;margin:0 0 4px;letter-spacing:-.015em;line-height:1.2}
 h2{font-size:19px;margin:0 0 14px;letter-spacing:-.005em;line-height:1.3;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -58,7 +60,7 @@ p{margin:0 0 10px;max-width:68ch}
 .i{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;
   border-radius:50%;border:1px solid var(--axis);color:var(--text-muted);font:italic 700 11px/1 Georgia,"Times New Roman",serif;cursor:help;vertical-align:1px;margin-left:4px}
 .i::before{content:"";position:absolute;inset:-10px}
-.i:hover{color:var(--text-primary);border-color:var(--text-secondary)}
+@media (hover:hover) and (pointer:fine){.i:hover{color:var(--text-primary);border-color:var(--text-secondary)}}
 .i:focus-visible{outline:2px solid var(--series-1);outline-offset:2px}
 
 /* synthèse */
@@ -82,7 +84,7 @@ p{margin:0 0 10px;max-width:68ch}
 .tabs [aria-selected=true] .num{background:var(--series-1);color:#fff}
 .next{display:flex;justify-content:flex-end;margin:4px 0 8px}
 .next button{border:0;background:none;color:var(--text-secondary);font:inherit;font-weight:600;padding:8px 4px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
-.next button:hover{color:var(--text-primary)}
+@media (hover:hover) and (pointer:fine){.next button:hover{color:var(--text-primary)}}
 .pmin .val{font-size:38px}
 .band{padding:10px 20px;background:var(--surface-1);border:1px solid var(--border);border-radius:14px;margin:12px 0 14px;position:sticky;top:6px;z-index:6;box-shadow:0 2px 12px rgba(0,0,0,.07)}
 .band-body{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
@@ -117,7 +119,7 @@ p{margin:0 0 10px;max-width:68ch}
 .band-body .ctl{flex:1 1 140px;min-width:120px}
 .band-tog{display:none;width:100%;justify-content:space-between;align-items:center;border:0;background:none;font:inherit;font-size:15px;color:var(--text-primary);padding:4px 0;cursor:pointer;text-align:left}
 .band-tog b{font-variant-numeric:tabular-nums}
-.band-tog .chev{transition:transform .15s;color:var(--text-secondary)}
+.band-tog .chev{transition:transform .15s var(--ease-out);color:var(--text-secondary)}
 .band.open .band-tog .chev{transform:rotate(180deg)}
 .band-tog.alert{color:var(--warn-ink)}
 .capd{display:inline}
@@ -181,14 +183,14 @@ input[type=range]{width:100%;accent-color:var(--series-1);margin:2px 0 0;height:
 .box .v{flex-wrap:wrap;row-gap:0}
 @media (max-width:640px){.box .v{justify-content:flex-end;text-align:right}.box .al{flex-basis:auto}.box.alert{flex-wrap:wrap}}
 button{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
-button:hover{background:var(--surface-2)}
+@media (hover:hover) and (pointer:fine){button:hover{background:var(--surface-2)}}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--series-1);outline-offset:2px}
 
 /* onglets */
 .tabs{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:thin;margin:0 0 18px;border-bottom:1px solid var(--border)}
 .tabs [role=tab]{white-space:nowrap;flex:none;font-size:15px;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:none;color:var(--text-secondary);font-weight:600;padding:8px 12px;min-height:44px;margin-bottom:-1px}
 .tabs [role=tab][aria-selected=true]{color:var(--text-primary);border-bottom-color:var(--series-1)}
-.tabs [role=tab]:hover{color:var(--text-primary);background:var(--surface-2)}
+@media (hover:hover) and (pointer:fine){.tabs [role=tab]:hover{color:var(--text-primary);background:var(--surface-2)}}
 .tabs [role=tab]:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--series-1)}
 [role=tabpanel]{outline:none}
 [role=tabpanel][hidden]{display:none}
@@ -255,7 +257,7 @@ th{color:var(--text-secondary);font-weight:600;font-size:13px;vertical-align:bot
 .rule{margin:12px 0 0;font-size:16px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 details{margin-top:12px}
 details>summary{cursor:pointer;color:var(--text-secondary);font-size:15px;padding:4px 0}
-details>summary:hover{color:var(--text-primary)}
+@media (hover:hover) and (pointer:fine){details>summary:hover{color:var(--text-primary)}}
 
 /* chiffres clés (où on en est) */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -351,7 +353,7 @@ pre{background:var(--surface-0);border:1px solid var(--border);border-radius:8px
 .seg-btn button{background:transparent;color:var(--text-secondary);font-weight:500}
 .seg-btn button[aria-pressed=true]{background:#1d68c9;color:#fff;font-weight:650}
 .seg-btn button[aria-pressed=true]::before{content:"✓ "}
-.seg-btn button[aria-pressed=false]:hover{background:var(--surface-2,rgba(127,127,127,.12));color:var(--text-primary)}
+@media (hover:hover) and (pointer:fine){.seg-btn button[aria-pressed=false]:hover{background:var(--surface-2,rgba(127,127,127,.12));color:var(--text-primary)}}
 
 /* info-bulles */
 abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text-muted);text-underline-offset:3px;cursor:help}
@@ -396,9 +398,9 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .bhd .bt{border:0;background:none;padding:4px 0;font:inherit;font-weight:650;font-size:15px;color:var(--text-primary);cursor:pointer;display:flex;align-items:center;gap:8px;min-height:32px}
 .bhd .bt::before{content:"▶";display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;
   font-size:11px;line-height:1;color:var(--series-1);background:color-mix(in srgb,var(--series-1) 16%,transparent);border:1px solid color-mix(in srgb,var(--series-1) 45%,transparent);
-  transform:rotate(90deg);transition:transform .15s}
+  transform:rotate(90deg);transition:transform .15s var(--ease-out)}
 .acqb.ferme .bhd .bt::before{transform:none}
-.bhd .bt:hover::before{background:color-mix(in srgb,var(--series-1) 28%,transparent)}
+@media (hover:hover) and (pointer:fine){.bhd .bt:hover::before{background:color-mix(in srgb,var(--series-1) 28%,transparent)}}
 .acqb.ferme .bbody{display:none}.acqb.ferme .bhd{border-bottom:0}.acqb.ferme{padding-bottom:0}
 .bhd .bsum{margin-left:auto;color:var(--text-secondary);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
 .bhd .bsum b{color:var(--text-primary)}
@@ -475,7 +477,7 @@ table.mbr tr.cur{background:color-mix(in srgb,var(--series-1) 12%,transparent)}t
 .cvx{display:grid;grid-template-columns:minmax(170px,210px) 1fr;gap:24px;align-items:stretch}.cvx>.tile{display:flex;flex-direction:column;justify-content:center}.cvx>.tile .val{font-size:30px}.cvx>.tile{border-top:4px solid var(--neutral)}
 .ph-sc.strip{grid-template-columns:repeat(10,1fr);row-gap:6px;column-gap:4px;margin-top:8px}
 .ph-sc.strip button{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:4px 6px;border-radius:8px}
-.ph-sc.strip button:hover{background:color-mix(in srgb,var(--series-1) 9%,transparent)}.ph-sc.strip button:focus-visible{outline:2px solid var(--series-1)}
+@media (hover:hover) and (pointer:fine){.ph-sc.strip button:hover{background:color-mix(in srgb,var(--series-1) 9%,transparent)}}.ph-sc.strip button:focus-visible{outline:2px solid var(--series-1)}
 .lk{all:unset;cursor:pointer;font-size:13px;font-weight:500;color:var(--series-1);text-decoration:underline;margin-left:10px}
 .ph-sc.strip .x{font-size:17px}
 .ph-sc.strip .on{background:color-mix(in srgb,var(--series-1) 18%,transparent)}.ph-sc.strip .h{white-space:nowrap}.ph-sc.strip .pv .h::after{content:" ●";font-size:9px;vertical-align:1px;color:var(--series-1);white-space:nowrap}
@@ -497,7 +499,7 @@ table.niv td:nth-child(3){white-space:nowrap}
 #strat-det{margin-top:0}
 details.pli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
 details.pli>summary::-webkit-details-marker{display:none}
-details.pli>summary::before{content:"▶";display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--series-1) 18%,transparent);color:var(--series-1);font-size:11px;transition:transform .15s}
+details.pli>summary::before{content:"▶";display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--series-1) 18%,transparent);color:var(--series-1);font-size:11px;transition:transform .15s var(--ease-out)}
 section.card:has(>details.pli:not([open])){padding-top:10px;padding-bottom:10px}details.pli{margin:0}
 details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summary{margin-bottom:12px}
 .pub .prive{display:none!important}
@@ -541,7 +543,8 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .lrow .ev{flex:1 1 130px}.lrow>div:empty{display:none}
   .lrow .ps{flex:1 1 100%}
   .lrow .mlab{display:inline}.lrow .eb{margin-left:auto}
-  .prow{grid-template-columns:1fr}
+  .prow{grid-template-columns:minmax(0,1fr)}
+  .prow .tres{grid-template-columns:minmax(0,1fr)}
   table.niv td:first-child{white-space:normal}
   .band.card .band-body .ctl{flex:none}
   .band.card .band-body{gap:6px}
@@ -604,11 +607,11 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .dlg-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dlg-hd h2{margin:0}
 .dlg-x{all:unset;cursor:pointer;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:var(--text-secondary)}
-.dlg-x:hover{background:var(--surface-2)}.dlg-x:focus-visible{outline:2px solid var(--series-1)}
+@media (hover:hover) and (pointer:fine){.dlg-x:hover{background:var(--surface-2)}}.dlg-x:focus-visible{outline:2px solid var(--series-1)}
 .dlg-ft{display:flex;justify-content:flex-end;margin-top:16px}
 .dlg-ft button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:5px 14px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:34px}
 .dlg{overflow:visible}
-@media (max-height:640px),(max-width:600px){.dlg{overflow:auto;max-height:calc(100vh - 24px)}}
+@media (max-height:640px),(max-width:600px){.dlg{overflow:auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}}
 @media print{.capa-lk,#sug-ok,#hs-reset{display:none!important}}
 /* rapport imprimé (page/rapport.js) : une ou deux pages, à la place des onglets ; toujours en thème clair */
 .rapport{display:none}
@@ -654,6 +657,28 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .r-hd h1 small{font-size:11px;font-weight:600;color:#6e4a00;background:#fff4dc;border-radius:4px;padding:1px 6px;vertical-align:3px;margin-left:6px}
   .r-avert{font-size:8.5px;line-height:1.35;color:#4a4a46;margin:6px 0 0;padding:5px 8px;border:1px solid #d6d6d2;border-radius:6px;max-width:none}
   .r-foot{font-size:9px;color:#66665f;margin-top:8px;max-width:none}
+}
+
+/* ---------- finition tactile (règles d'Emil Kowalski : emil-design-eng, mobile-native) ---------- */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+/* pas de délai de 300 ms au toucher, pas de sélection du libellé à l'appui long */
+button,summary,[role=tab],label.cb,input[type=checkbox],input[type=range]{touch-action:manipulation}
+button,summary,[role=tab]{-webkit-user-select:none;user-select:none}
+/* l'interface répond dès que le doigt se pose */
+button:not(.i):not([role=tab]),summary{transition:transform 120ms var(--ease-out)}
+button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
+/* iPhone agrandit la page quand un champ fait moins de 16 px, et ne la ramène pas */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px}}
+/* fenêtre de dialogue : apparition brève depuis 96 %, jamais depuis rien */
+.dlg[open]{transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+@starting-style{.dlg[open]{opacity:0;transform:scale(.96)}}
+.dlg[open]::backdrop{transition:opacity 200ms var(--ease-out)}
+@starting-style{.dlg[open]::backdrop{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  button:not(.i):not([role=tab]):active{transform:none}
+  .dlg[open]{transform:none}
+  @starting-style{.dlg[open]{transform:none}}
 }
 </style>
 </head>
@@ -2831,7 +2856,10 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw(
 // thème : automatique (système) → clair → sombre ; le choix est gardé dans le navigateur
 { const b = id("theme"), H = document.documentElement, ORDRE = ["auto", "light", "dark"];
   const NOM = {auto: "◐ Automatique", light: "☀ Clair", dark: "☾ Sombre"};
+  // barre du navigateur sur téléphone : même couleur que le haut de la page, y compris quand le thème est forcé
+  const BARRE = {light: "#f6f6f4", dark: "#0f0f0f"}, metas = document.querySelectorAll('meta[name="theme-color"]');
   const montre = () => { const t = H.dataset.theme || "auto"; b.textContent = NOM[t];
+    metas.forEach(m => m.content = t === "auto" ? (m.media.includes("dark") ? BARRE.dark : BARRE.light) : BARRE[t]);
     b.title = "Thème de la page : " + NOM[t].slice(2).toLowerCase() + " (cliquer pour changer)"; b.setAttribute("aria-label", b.title); };
   b.addEventListener("click", () => { const t = ORDRE[(ORDRE.indexOf(H.dataset.theme || "auto") + 1) % 3];
     if (t === "auto") delete H.dataset.theme; else H.dataset.theme = t;
