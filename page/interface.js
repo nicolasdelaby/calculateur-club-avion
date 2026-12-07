@@ -22,10 +22,10 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
   id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
 // avertissement (07/12/2026) : en haut (mention courte), en bas de chaque onglet et dans le rapport imprimé
 const AVERT = "Les résultats de ce calculateur sont fournis à titre indicatif seulement. Ils reposent sur des hypothèses et des valeurs à vérifier, et peuvent contenir des erreurs de calcul, de formulation ou de méthode. Ils ne constituent pas un conseil financier, fiscal, comptable ou juridique, ni une recommandation d'achat, de financement ou de tarification. Avant toute décision, vérifiez les chiffres et consultez un professionnel qualifié. L'auteur ne peut être tenu responsable de l'usage qui en est fait ni des décisions prises sur cette base.";
-id("avert").innerHTML = `<b>Avertissement.</b> ${esc(AVERT)}`;
+id("avert").innerHTML = `Résultats à titre indicatif, pas un conseil financier${I(AVERT, "Avertissement")}`;   // une ligne (07/12/2026) ; texte complet en info-bulle et dans le rapport imprimé
 id("soustitre").insertAdjacentHTML("beforeend", `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`);
 id("foot").innerHTML = `${immat ? "Fiche " + esc(immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v5.60<br>` +
-  `Un outil proposé par <a href="https://wingchum.ca" rel="noopener">Wingchum</a> · <a href="https://github.com/nicolasdelaby/calculateur-club-avion" rel="noopener">code source sur GitHub</a> (licence CC BY-NC 4.0)`;
+  `<a href="#methode" data-tab="methode">Méthode et sources</a> · Un outil proposé par <a href="https://wingchum.ca" rel="noopener">Wingchum</a> · <a href="https://github.com/nicolasdelaby/calculateur-club-avion" rel="noopener">code source sur GitHub</a> (licence CC BY-NC 4.0)`;
 
 // ---------- curseurs ----------
 const rt = id("r-t");
@@ -84,7 +84,7 @@ id("reset").onclick = () => { P = structuredClone(DEFAUT); R = structuredClone(R
 // v5 : Capital → Coûts fixes → Coûts variables → Heures et prix ; les adresses v3 et v4 mènent à la bonne section.
 const ALIAS = {couts:["couts-fixes","sec-fixes"], essentiel:["heures-prix","sec-cout-h"], heures:["heures-prix","sec-cout-h"],
   prix:["heures-prix","sec-niveaux"], scenarios:["heures-prix","sec-grid"], strategies:["heures-prix","sec-strat"],
-  financement:["capital","sec-fin"], indicateurs:["suivi","sec-ind"], historique:["suivi","sec-hist"], methode:["annexes","sec-methode"]};
+  financement:["capital","sec-fin"], indicateurs:["suivi","sec-ind"], historique:["suivi","sec-hist"], methode:[null,"sec-methode"], annexes:[null,"sec-methode"]};   // ex-onglet Annexes : la méthode est en pied de page
 // H67 (06/12/2026) : modèle 100 % standard, même présentation quel que soit l'avion : rien de propre à une fiche
 // (onglets Marché et Suivi, leviers commerciaux, médiane du marché). false les remet.
 const STANDARD = true;
@@ -113,6 +113,7 @@ function selectTab(tab, focus = true, majAdresse = true){
 }
 const tabSlug = slug => TABS.find(t => t.dataset.slug === slug);
 function goSlug(slug, scroll){
+  if (ALIAS[slug] && !ALIAS[slug][0]) { const d = id("methode-det"); d.open = true; d.scrollIntoView({block:"start"}); return true; }
   const a = ALIAS[slug], t = tabSlug(a ? a[0] : slug); if (!t) return false;
   selectTab(t, false, !a);
   if (a) { const s = id(a[1]); if (!s || s.hidden) { if (scroll) t.parentNode.scrollIntoView({block:"start"}); return true; }

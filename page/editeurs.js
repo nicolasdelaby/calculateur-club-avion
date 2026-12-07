@@ -305,18 +305,12 @@ function drawEditors(){
   VG.forEach(b => { const e = id("vt-" + b.g); if (e) e.textContent = nf1.format(b.tot(c) * fu); const d = id("vd-" + b.g); if (d) d.textContent = b.det(); });
   const res = (c.L.reserve_moteur || 0) + (c.L.reserve_helice || 0) + (c.L.reserve_composants || 0), frais = c.varAP - res;
   { const f = id("vs-f"), r = id("vs-r"); if (f) f.textContent = nf1.format(frais * fu); if (r) r.textContent = nf1.format(res * fu); }
-  const sc = [100, 200, 300, 400, 500];
   id("var-total").innerHTML = `<div class="tile main"><div class="lab">Coût variable${I({titre: "Coût variable", quoi: GL.variables.replace("C'est l'usure.", "Comme l'usure : il avance à chaque heure de vol.") + " Sans carburant (à sec).",
       calcul: `Frais d'entretien + réserves, par ${uLab} facturée (les heures non facturées y sont réparties).` + (P.vu === "moteur" ? ` Par heure moteur = par heure de vol ÷ rapport tach ÷ Hobbs (${nf2.format(P.ratio)}).` : ""),
       exemple: `${nf1.format(frais * fu)} $ d'entretien + ${nf1.format(res * fu)} $ de réserves = ${nf1.format(c.varAP * fu)} $ par ${uLab}.`,
       source: "Montants hors taxes : l'exploitant inscrit aux taxes récupère la TPS et la TVQ."}, "Coût variable")}</div>
-    <div class="val">${nf1.format(c.varAP * fu)} $<small>/h</small></div><div class="mise"><span>par ${uLab} · entretien <b>${nf1.format(frais * fu)} $</b> · réserves <b>${nf1.format(res * fu)} $</b></span></div></div>
-    <div class="tile"><div class="lab">Coûts fixes + variables, à titre indicatif${I({titre: "Coûts fixes + variables", quoi: "Ce que coûte une heure, sans carburant : les coûts fixes de l'onglet précédent répartis sur les heures, plus le coût variable. Plus l'avion vole, plus il baisse.",
-      calcul: `Coûts fixes ÷ heures facturées + coût variable, par ${uLab}. Hors coût de l'investissement (onglet Avion et financement).`,
-      exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 h + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $ par heure de vol.`,
-      source: "Les heures prévues viennent de la fiche (membres × heures par membre)."}, "Coûts fixes + variables")}</div>
-    <div class="ph-sc">${sc.map(h => `<div><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH * fu)} $<small>/h</small></span></div>`).join("")}</div>
-    <div class="mise"><span>hors coût de l'investissement · sans carburant</span></div></div>`;
+    <div class="val">${nf1.format(c.varAP * fu)} $<small>/h</small></div><div class="mise"><span>par ${uLab} · entretien <b>${nf1.format(frais * fu)} $</b> · réserves <b>${nf1.format(res * fu)} $</b></span></div></div>`;
+  id("var-total").style.gridTemplateColumns = "minmax(0,420px)";      // doublon retiré (07/12/2026) : le coût selon les heures est dans l'onglet Tarifs
 }
 // ---------- onglet Capital ----------
 // infos qui manquent pour le mode choisi : qualité « manquant » ou valeur d'EXEMPLE, tant qu'elles ne sont pas modifiées

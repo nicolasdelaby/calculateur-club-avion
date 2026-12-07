@@ -28,7 +28,6 @@
   <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
   <button role="tab" id="tab-marche" data-slug="marche" aria-controls="p-marche" aria-selected="false" tabindex="-1">Marché</button>
   <button role="tab" id="tab-suivi" data-slug="suivi" aria-controls="p-suivi" aria-selected="false" tabindex="-1">Suivi</button>
-  <button role="tab" id="tab-annexes" data-slug="annexes" aria-controls="p-annexes" aria-selected="false" tabindex="-1">Annexes</button>
 </div>
 <div class="recap"><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="reset" type="button">↺ Valeurs de départ</button></div>
 
@@ -270,14 +269,11 @@
 </div>
 
 <!-- ======================= Annexes (méthode) ======================= -->
-<div role="tabpanel" id="p-annexes" aria-labelledby="tab-annexes" tabindex="0" hidden>
-  <section class="card method" id="sec-methode">
-    <details id="methode-det"><summary>Méthode et sources</summary><div id="methode"></div></details>
-  </section>
-</div>
-
 <p class="avert" id="avert"></p>
 <p class="foot" id="foot"></p>
+<section class="method" id="sec-methode">
+  <details id="methode-det"><summary>Méthode et sources</summary><div id="methode"></div></details>
+</section>
 <div class="rapport" id="rapport"></div>
 </div>
 <dialog class="dlg" id="dlg-capa" aria-labelledby="dlg-capa-t">

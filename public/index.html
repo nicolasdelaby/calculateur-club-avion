@@ -348,7 +348,8 @@ pre{background:var(--surface-0);border:1px solid var(--border);border-radius:8px
 .method b{color:var(--text-primary)}
 .foot{font-size:13px;color:var(--text-muted);margin-top:6px;max-width:none}
 .foot a{color:inherit}
-.avert{font-size:13px;line-height:1.45;color:var(--text-secondary);margin-top:22px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1);max-width:none}
+.avert{font-size:13px;color:var(--text-secondary);margin-top:22px;max-width:none;display:flex;align-items:center;gap:2px}
+#sec-methode{margin-top:10px}#sec-methode:not(:has(details[open])){display:none}
 .indic{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--warn-ink);background:var(--warn-bg);border-radius:6px;padding:1px 8px}
 .seg-btn{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:0 0 6px}
 .seg-btn button{border:0;border-radius:0;border-right:1px solid var(--border)}
@@ -736,7 +737,6 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
   <button role="tab" id="tab-marche" data-slug="marche" aria-controls="p-marche" aria-selected="false" tabindex="-1">Marché</button>
   <button role="tab" id="tab-suivi" data-slug="suivi" aria-controls="p-suivi" aria-selected="false" tabindex="-1">Suivi</button>
-  <button role="tab" id="tab-annexes" data-slug="annexes" aria-controls="p-annexes" aria-selected="false" tabindex="-1">Annexes</button>
 </div>
 <div class="recap"><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="reset" type="button">↺ Valeurs de départ</button></div>
 
@@ -978,14 +978,11 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 </div>
 
 <!-- ======================= Annexes (méthode) ======================= -->
-<div role="tabpanel" id="p-annexes" aria-labelledby="tab-annexes" tabindex="0" hidden>
-  <section class="card method" id="sec-methode">
-    <details id="methode-det"><summary>Méthode et sources</summary><div id="methode"></div></details>
-  </section>
-</div>
-
 <p class="avert" id="avert"></p>
 <p class="foot" id="foot"></p>
+<section class="method" id="sec-methode">
+  <details id="methode-det"><summary>Méthode et sources</summary><div id="methode"></div></details>
+</section>
 <div class="rapport" id="rapport"></div>
 </div>
 <dialog class="dlg" id="dlg-capa" aria-labelledby="dlg-capa-t">
@@ -1535,10 +1532,10 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
   id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
 // avertissement (07/12/2026) : en haut (mention courte), en bas de chaque onglet et dans le rapport imprimé
 const AVERT = "Les résultats de ce calculateur sont fournis à titre indicatif seulement. Ils reposent sur des hypothèses et des valeurs à vérifier, et peuvent contenir des erreurs de calcul, de formulation ou de méthode. Ils ne constituent pas un conseil financier, fiscal, comptable ou juridique, ni une recommandation d'achat, de financement ou de tarification. Avant toute décision, vérifiez les chiffres et consultez un professionnel qualifié. L'auteur ne peut être tenu responsable de l'usage qui en est fait ni des décisions prises sur cette base.";
-id("avert").innerHTML = `<b>Avertissement.</b> ${esc(AVERT)}`;
+id("avert").innerHTML = `Résultats à titre indicatif, pas un conseil financier${I(AVERT, "Avertissement")}`;   // une ligne (07/12/2026) ; texte complet en info-bulle et dans le rapport imprimé
 id("soustitre").insertAdjacentHTML("beforeend", `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`);
 id("foot").innerHTML = `${immat ? "Fiche " + esc(immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v5.60<br>` +
-  `Un outil proposé par <a href="https://wingchum.ca" rel="noopener">Wingchum</a> · <a href="https://github.com/nicolasdelaby/calculateur-club-avion" rel="noopener">code source sur GitHub</a> (licence CC BY-NC 4.0)`;
+  `<a href="#methode" data-tab="methode">Méthode et sources</a> · Un outil proposé par <a href="https://wingchum.ca" rel="noopener">Wingchum</a> · <a href="https://github.com/nicolasdelaby/calculateur-club-avion" rel="noopener">code source sur GitHub</a> (licence CC BY-NC 4.0)`;
 
 // ---------- curseurs ----------
 const rt = id("r-t");
@@ -1597,7 +1594,7 @@ id("reset").onclick = () => { P = structuredClone(DEFAUT); R = structuredClone(R
 // v5 : Capital → Coûts fixes → Coûts variables → Heures et prix ; les adresses v3 et v4 mènent à la bonne section.
 const ALIAS = {couts:["couts-fixes","sec-fixes"], essentiel:["heures-prix","sec-cout-h"], heures:["heures-prix","sec-cout-h"],
   prix:["heures-prix","sec-niveaux"], scenarios:["heures-prix","sec-grid"], strategies:["heures-prix","sec-strat"],
-  financement:["capital","sec-fin"], indicateurs:["suivi","sec-ind"], historique:["suivi","sec-hist"], methode:["annexes","sec-methode"]};
+  financement:["capital","sec-fin"], indicateurs:["suivi","sec-ind"], historique:["suivi","sec-hist"], methode:[null,"sec-methode"], annexes:[null,"sec-methode"]};   // ex-onglet Annexes : la méthode est en pied de page
 // H67 (06/12/2026) : modèle 100 % standard, même présentation quel que soit l'avion : rien de propre à une fiche
 // (onglets Marché et Suivi, leviers commerciaux, médiane du marché). false les remet.
 const STANDARD = true;
@@ -1626,6 +1623,7 @@ function selectTab(tab, focus = true, majAdresse = true){
 }
 const tabSlug = slug => TABS.find(t => t.dataset.slug === slug);
 function goSlug(slug, scroll){
+  if (ALIAS[slug] && !ALIAS[slug][0]) { const d = id("methode-det"); d.open = true; d.scrollIntoView({block:"start"}); return true; }
   const a = ALIAS[slug], t = tabSlug(a ? a[0] : slug); if (!t) return false;
   selectTab(t, false, !a);
   if (a) { const s = id(a[1]); if (!s || s.hidden) { if (scroll) t.parentNode.scrollIntoView({block:"start"}); return true; }
@@ -2587,18 +2585,12 @@ function drawEditors(){
   VG.forEach(b => { const e = id("vt-" + b.g); if (e) e.textContent = nf1.format(b.tot(c) * fu); const d = id("vd-" + b.g); if (d) d.textContent = b.det(); });
   const res = (c.L.reserve_moteur || 0) + (c.L.reserve_helice || 0) + (c.L.reserve_composants || 0), frais = c.varAP - res;
   { const f = id("vs-f"), r = id("vs-r"); if (f) f.textContent = nf1.format(frais * fu); if (r) r.textContent = nf1.format(res * fu); }
-  const sc = [100, 200, 300, 400, 500];
   id("var-total").innerHTML = `<div class="tile main"><div class="lab">Coût variable${I({titre: "Coût variable", quoi: GL.variables.replace("C'est l'usure.", "Comme l'usure : il avance à chaque heure de vol.") + " Sans carburant (à sec).",
       calcul: `Frais d'entretien + réserves, par ${uLab} facturée (les heures non facturées y sont réparties).` + (P.vu === "moteur" ? ` Par heure moteur = par heure de vol ÷ rapport tach ÷ Hobbs (${nf2.format(P.ratio)}).` : ""),
       exemple: `${nf1.format(frais * fu)} $ d'entretien + ${nf1.format(res * fu)} $ de réserves = ${nf1.format(c.varAP * fu)} $ par ${uLab}.`,
       source: "Montants hors taxes : l'exploitant inscrit aux taxes récupère la TPS et la TVQ."}, "Coût variable")}</div>
-    <div class="val">${nf1.format(c.varAP * fu)} $<small>/h</small></div><div class="mise"><span>par ${uLab} · entretien <b>${nf1.format(frais * fu)} $</b> · réserves <b>${nf1.format(res * fu)} $</b></span></div></div>
-    <div class="tile"><div class="lab">Coûts fixes + variables, à titre indicatif${I({titre: "Coûts fixes + variables", quoi: "Ce que coûte une heure, sans carburant : les coûts fixes de l'onglet précédent répartis sur les heures, plus le coût variable. Plus l'avion vole, plus il baisse.",
-      calcul: `Coûts fixes ÷ heures facturées + coût variable, par ${uLab}. Hors coût de l'investissement (onglet Avion et financement).`,
-      exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 h + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $ par heure de vol.`,
-      source: "Les heures prévues viennent de la fiche (membres × heures par membre)."}, "Coûts fixes + variables")}</div>
-    <div class="ph-sc">${sc.map(h => `<div><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH * fu)} $<small>/h</small></span></div>`).join("")}</div>
-    <div class="mise"><span>hors coût de l'investissement · sans carburant</span></div></div>`;
+    <div class="val">${nf1.format(c.varAP * fu)} $<small>/h</small></div><div class="mise"><span>par ${uLab} · entretien <b>${nf1.format(frais * fu)} $</b> · réserves <b>${nf1.format(res * fu)} $</b></span></div></div>`;
+  id("var-total").style.gridTemplateColumns = "minmax(0,420px)";      // doublon retiré (07/12/2026) : le coût selon les heures est dans l'onglet Tarifs
 }
 // ---------- onglet Capital ----------
 // infos qui manquent pour le mode choisi : qualité « manquant » ou valeur d'EXEMPLE, tant qu'elles ne sont pas modifiées
