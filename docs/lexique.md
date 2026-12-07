@@ -38,7 +38,7 @@ Relevé sur la page de la fiche d'exemple : 943 textes, ≈ 12 000 mots visibles
 |---|---|---|
 | **Marge sur coûts variables** | tarif − coût variable, par heure | « mcv » en clair (garder l'info-bulle) |
 | **Marge d'exploitation** | sur un an, sans l'investissement | « résultat » |
-| **Bénéfice** | marge d'exploitation − coût de l'investissement | « profit », « résultat » |
+| **Résultat après investissement** | marge d'exploitation − coût de l'investissement ; bénéfice *économique* (dépréciation réelle, coût d'opportunité), pas le résultat comptable | « bénéfice », « profit » |
 | **Taux de marge** | tarif ÷ coût d'exploitation − 1 ; investissement compris : tarif ÷ coût complet − 1 | — |
 | **Caisse** | marge d'exploitation − remboursements du prêt, par an | « cash-flow » |
 
@@ -83,3 +83,7 @@ Relevé sur la page de la fiche d'exemple : 943 textes, ≈ 12 000 mots visibles
    immobilisé, le remboursement du prêt) ; « Couvrir le capital » pouvait se lire « rembourser le prêt ».
    Onglet « Achat et financement », coût de l'investissement, investissement compris, argent immobilisé,
    remboursement. Les identifiants du code (p-capital, c.capital) ne changent pas.
+4. **« Bénéfice » → « après investissement » (06/12/2026)** : le chiffre compte le coût d'opportunité et la
+   dépréciation réelle, absents des états financiers (amortissement comptable ; OBNL : « excédent »). Le mot
+   « bénéfice » aurait été comparé, à tort, au bénéfice du bilan. Sous le curseur : « marge » (d'exploitation),
+   « après investissement », « caisse ».

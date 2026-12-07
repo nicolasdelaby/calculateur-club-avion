@@ -20,7 +20,7 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
   const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
     `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
   id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
-id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.59`;
+id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.60`;
 
 // ---------- curseurs ----------
 const rt = id("r-t");

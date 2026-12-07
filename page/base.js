@@ -72,7 +72,7 @@ const GL = {
   "reference": "Chiffre tiré d'une publication ou d'un autre exploitant, pas de l'avion lui-même.",
   "mesure": "Chiffre relevé (facture, logiciel de réservation, pompe). Montré en plein.",
   "modifie": "Vous avez changé ce chiffre : il n'est plus celui de la fiche. « Reprendre la proposition » le remet.",
-  "resultat": "Bénéfice : marge d'exploitation moins le coût de l'investissement (dépréciation, intérêts, rendement perdu). Ce que l'avion rapporte vraiment, investissement compris.",
+  "resultat": "Résultat après investissement : marge d'exploitation moins le coût de l'investissement (dépréciation, intérêts, rendement perdu). Bénéfice économique : il compte aussi la dépréciation réelle et le rendement perdu sur l'apport. Ce n'est pas le résultat des états financiers (amortissement comptable, pas de coût d'opportunité).",
   "amortEco": "Dépréciation : la valeur que l'avion perd vraiment d'une année à l'autre (marché, usure, âge).",
   "mise": "Apport : la part de l'avion payée avec l'argent de l'exploitant, sans emprunt. C'est cet argent qui aurait pu rapporter ailleurs.",
   "tresorerie": "Trésorerie : l'argent réellement disponible en caisse. Un remboursement de prêt la fait baisser même s'il n'est pas une dépense.",
