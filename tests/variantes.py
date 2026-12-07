@@ -28,6 +28,11 @@ def tvq_nonrec(t):
     i = t.index('libelle = "TVQ"'); j = t.index("recuperable = true", i)
     return t[:j] + "recuperable = false" + t[j + len("recuperable = true"):]
 
+def usure(t, fonds=None):     # H52 : heures depuis la révision (moteur 1 500 h, hélice 500 h)
+    t = sub(t, r"^(tbo_annees = .*)$", r"\1\nheures_depuis_revision = { valeur = 1500 }")
+    t = sub(t, r"^(intervalle_annees = .*)$", r"\1\nheures_depuis_revision = { valeur = 500 }")
+    return t if fonds is None else sub(t, r"^(cout_opportunite_pct = .*)$", rf"\1\nfonds_reserve = {{ valeur = {fonds} }}")
+
 # tarif R13 = 1,10 × N3 de l'oracle (la fiche n'a pas de saisie « marge visée »)
 r13 = O.calculer(O.charger(O.FICHE_EX), marge_visee=0.10)["tarif"]
 VAR = {
@@ -53,6 +58,11 @@ VAR = {
             r'^(i50 = \{ libelle = "Inspection des 50 h", )mode = "detail"', r'\1mode = "forfait"'),
             r'^(i50 = .*?forfait = \{ valeur = )240', r'\g<1>400'),   # H44 : inspections au forfait
  "R20": sub(E, r"^heures_non_facturees_sup = \{ valeur = 0", "heures_non_facturees_sup = { valeur = 12"),   # H51
+ "R21": usure(E),
+ "R22": mode(usure(E, 20000), "deja_achete"),
+ "R23": sub(E, r"^(tbo_annees = .*)$", r"\1\nheures_depuis_revision = { valeur = 2300 }"),
+ "R24": sub(sub(usure(E), r"^acheteur_inscrit = true", "acheteur_inscrit = false"),
+            r"^(intervalle_annees = .*)$", r"\1\ntvq = false"),
  "R18": sub(sub(E, r"^ameliorations = \[\]", 'ameliorations = [{ libelle = "Overhaul moteur", valeur = 30000 }]'),
             r"^emprunt = \{", "apport = { valeur = 40000 }\nemprunt = {"),
 }

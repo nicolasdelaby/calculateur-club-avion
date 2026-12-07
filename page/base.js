@@ -28,8 +28,13 @@ const GL = {
   "TTC": "Toutes taxes comprises (TPS + TVQ).",
   "Hobbs": "Compteur horaire qui tourne dès que le moteur tourne. C'est en général lui qu'on facture aux membres.",
   "tach": "Compteur lié au régime du moteur : plus lent au ralenti. C'est lui qui compte pour la révision du moteur.",
-  "TBO": "Time Between Overhaul : heures (et années) recommandées par le motoriste entre deux révisions complètes du moteur.",
-  "SMOH": "Since Major Overhaul : heures du moteur depuis sa dernière révision complète.",
+  "TBO": "Time Between Overhaul : heures (et années) recommandées par le fabricant entre deux révisions complètes du moteur ou de l'hélice.",
+  "SMOH": "Since Major Overhaul : heures du moteur depuis sa dernière révision complète (overhaul).",
+  "TSO": "Time Since Overhaul : heures depuis la dernière révision complète ; dans les annonces, souvent pour l'hélice.",
+  "TTSO": "Total Time Since Overhaul : même sens que TSO, heures depuis la dernière révision complète.",
+  "SPOH": "Since Propeller Overhaul : heures de l'hélice depuis sa dernière révision complète.",
+  "TTSN": "Total Time Since New : heures de la cellule depuis sa fabrication (aussi TTAF, Total Time Airframe).",
+  "TTAF": "Total Time Airframe : heures de la cellule depuis sa fabrication (aussi TTSN).",
   "ADS-B": "Système par lequel l'avion diffuse sa position (traces de vol).",
   "STC": "Modification approuvée de l'avion (certificat de type supplémentaire).",
   
@@ -98,7 +103,7 @@ const GL = {
   "tauxMarge": "Taux de marge : ce qu'on ajoute au coût d'exploitation (coûts fixes + variables, hors coût de l'investissement), en %. Pas le taux de marque, qui se calcule sur le tarif.",
   "valeurMarchande": "Valeur marchande : ce que l'avion se vendrait aujourd'hui. Base du coût de l'investissement, pas le prix payé.",
 };
-const AUTO = ["SI 1009BF","SI 1009","ADS-B","O-360","100LL","h-homme","flying411","Lycoming","McCauley","FLYING","AvWeb","AOPA","Hobbs","tach","TBO","SMOH","STC","TTC","USD","GPS","PoA","HT","TC","qt","ch"];
+const AUTO = ["SI 1009BF","SI 1009","ADS-B","O-360","100LL","h-homme","flying411","Lycoming","McCauley","FLYING","AvWeb","AOPA","Hobbs","tach","TBO","SMOH","TTSO","TSO","SPOH","TTSN","TTAF","STC","TTC","USD","GPS","PoA","HT","TC","qt","ch"];
 const AUTO_RE = new RegExp("(?<![\\wÀ-ÿ-])(" + AUTO.map(s => s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")(?![\\wÀ-ÿ-])", "g");
 const gloss = s => esc(s).replace(AUTO_RE, m => `<abbr data-tip="${esc(GL[m])}" tabindex="0">${m}</abbr>`);
 const T = (k, label) => `<abbr data-tip="${esc(GL[k])}" tabindex="0">${label ?? k}</abbr>`;
@@ -137,6 +142,7 @@ const coutHel = (...a) => M.avec(P).coutHel(...a);
 const forfait = (...a) => M.avec(P).forfait(...a);
 const coutInsp = (...a) => M.avec(P).coutInsp(...a);
 const calc = (...a) => M.avec(P).calc(...a);
+const usure = (...a) => M.avec(P).usure(...a);
 const acquisition = (...a) => M.avec(P).acquisition(...a);
 const achat = (...a) => M.avec(P).achat(...a);
 const baseCapital = (...a) => M.avec(P).baseCapital(...a);

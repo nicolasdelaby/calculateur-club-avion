@@ -443,6 +443,9 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .lrow input[type=number]{text-align:right}
 .lrow input[type=text]{font-weight:600}
 .lrow .ev{display:flex;align-items:center;gap:6px}
+.lrow.rev .el{flex-direction:column;align-items:flex-start;gap:4px}.lrow.rev .lt{display:flex;align-items:center}
+.lrow .hdr{display:flex;flex-wrap:wrap;white-space:nowrap;align-items:center;gap:6px 8px;font-size:13.5px;color:var(--text-secondary)}.lrow .hdr input{width:96px;flex:none}.lrow .hdr .pct{font-weight:600}
+#usure-deja .lrow:last-child{border-bottom:0}
 .lrow .u{color:var(--text-secondary);font-size:13px;white-space:nowrap}
 .lrow .cb{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary)}
 .lrow input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--series-1)}

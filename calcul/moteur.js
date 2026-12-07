@@ -117,6 +117,12 @@ function creerMoteur(F){
   DEFAUT.inscrit = ACQ.acheteur_inscrit !== false;
   DEFAUT.amel = (ACQ.ameliorations || []).map(a => ligneL(a, {annee: v(a.annee) || "", ann0: v(a.annee) || "", emp: !!a.dans_emprunt, emp0: !!a.dans_emprunt}));
   DEFAUT.frais = (ACQ.frais || []).map(a => ligneL(a));
+  // H52 (06/12/2026) : heures depuis la révision (moteur, hélice) et fonds de réserve actuel ; null = pas encore saisi
+  const hdr = x => x && x.heures_depuis_revision != null ? v(x.heures_depuis_revision) : null;
+  DEFAUT.smoh = hdr(F.variables.reserve_moteur); DEFAUT.hsoh = hdr(F.variables.reserve_helice);
+  DEFAUT.fonds = F.capital && F.capital.fonds_reserve != null ? v(F.capital.fonds_reserve) : null;
+  // TPS / TVQ sur la part usée (projet d'achat), cochées par défaut comme les travaux ; « tps = false », « tvq = false » ou « taxable = false » dans la fiche
+  DEFAUT.ustx = {mot: txL(F.variables.reserve_moteur || {}), hel: txL(F.variables.reserve_helice || {})};
   DEFAUT.taxes = (ACQ.taxes || []).map(t => ({lib: t.libelle || "Taxe", cle: (t.cle || t.libelle || "").trim().toLowerCase(), taux: v(t.taux_pct) || 0, taux0: v(t.taux_pct) || 0, rec: t.recuperable !== false, q: t.qualite || "estime", note: t.note || ""}));
 
   const TBO_ANS = v(F.variables.reserve_moteur.tbo_annees);
@@ -221,17 +227,30 @@ function creerMoteur(F){
         marge: mcv * H - fixes, resultat: mcv * H - fixes - capital,
         seuil: mcv > 0 ? fixes / mcv : Infinity};
     }
+    // H52 (06/12/2026) : usure déjà consommée = coût de révision × heures depuis la révision ÷ intervalle (au plus le coût).
+    // La réserve à l'heure ne paie que les heures qui restent : le reste est à mettre de côté au départ.
+    // Projet d'achat : tout ; avion déjà acheté : moins le fonds de réserve actuel.
+    function usure(){
+      const part = (h, ih) => ih > 0 ? Math.min(1, Math.max(0, h || 0) / ih) : 0;
+      const hh = P.helh ?? HEL_H, mot = coutMot() * part(P.smoh, P.tbo), hel = coutHel() * part(P.hsoh, hh);
+      const tot = mot + hel, fonds = achat() ? 0 : (P.fonds || 0);
+      return {mot, hel, tot, fonds, aConstituer: Math.max(0, tot - fonds),
+        resteMot: Math.max(0, P.tbo - (P.smoh || 0)), resteHel: Math.max(0, hh - (P.hsoh || 0))};
+    }
     // coût d'acquisition d'un avion à acheter 
     function acquisition(){
       const prix = P.prix || 0, am = P.amel.reduce((a, x) => a + (x.val || 0), 0), fr = P.frais.reduce((a, x) => a + (x.val || 0), 0);
       const amEmp = P.amel.reduce((a, x) => a + (x.emp ? x.val || 0 : 0), 0);
-      const assiette = c => (P.ptx[c] ? prix : 0) + [...P.amel, ...P.frais].reduce((a, x) => a + (x[c] ? x.val || 0 : 0), 0);
+      const u = usure(), ut = P.ustx || {mot: {}, hel: {}};
+      const assiette = c => (P.ptx[c] ? prix : 0) + [...P.amel, ...P.frais].reduce((a, x) => a + (x[c] ? x.val || 0 : 0), 0)
+        + (ut.mot[c] ? u.mot : 0) + (ut.hel[c] ? u.hel : 0);
       const tx = P.taxes.map(t => { const b = assiette(t.cle); return {...t, b, mt: b * (t.taux || 0) / 100, recup: P.inscrit && t.rec}; });
       const cout = tx.filter(t => !t.recup).reduce((a, t) => a + t.mt, 0), avance = tx.filter(t => t.recup).reduce((a, t) => a + t.mt, 0);
-      return {prix, am, amEmp, fr, tx, taxesCout: cout, taxesAvance: avance, cout: prix + am + fr + cout};
+      const us = u.tot;
+      return {prix, am, amEmp, fr, us, tx, taxesCout: cout, taxesAvance: avance, cout: prix + am + fr + us + cout};
     }
     const achat = () => P.mode === "achat";
-    const baseCapital = () => achat() ? acquisition().cout : P.valeur;
+    const baseCapital = () => achat() ? acquisition().cout : P.valeur + usure().aConstituer;
     // prêt à mensualités constantes (à acheter : emprunt = coût d'acquisition − apport)
     function financement(){
       const emprunt = achat() ? Math.max(0, acquisition().cout - (P.apport || 0)) + (P.empSup || 0) : (P.emprunt || 0), taux = (P.tauxp || 0) / 100, ans = P.duree == null ? 10 : Math.max(1, P.duree);
@@ -260,7 +279,7 @@ function creerMoteur(F){
       if (cap != null && r.v > cap) { r.p = r.v - cap; r.v = cap; }          // D1 : sans calcul mois par mois, plafond annuel
       P.H = Math.max(r.v, 1e-6); P.HP = r; }
     return {volees, joursVol, capCal, capacite, hmInspSeul, hmInsp, ecMo, ecH, moVid, appQtH, coutMot, coutHel, forfait, coutInsp,
-      calc, acquisition, achat, baseCapital, financement, tableauPret, heuresPour, heures};
+      calc, usure, acquisition, achat, baseCapital, financement, tableauPret, heuresPour, heures};
   }
 
   // H23 (06/12/2026) : projet d'achat — on saisit l'apport, l'emprunt nécessaire = coût d'acquisition − apport.

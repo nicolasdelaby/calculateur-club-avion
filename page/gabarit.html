@@ -48,7 +48,26 @@
           <label class="cb tx"><input type="checkbox" id="ptx-tvq" aria-label="TVQ sur le prix de l'avion"><span class="mlab">TVQ</span></label>
           <div class="eb"><button type="button" class="ic back" id="prov-back" hidden aria-label="Revenir au prix et aux taxes de départ" title="Revenir au prix et aux taxes de départ">↺</button></div></div>
         <div id="acq-rows" hidden></div>
-        <div class="lhead sub" id="amel-head" aria-hidden="true"><div>Travaux prévus</div><div></div><div>Année</div><div></div><div></div><div></div><div></div></div>
+        <div class="lhead sub" id="amel-head" aria-hidden="true"><div>Travaux prévus</div><div>Montant</div><div>Année</div><div>Compté</div><div>TPS</div><div>TVQ</div><div></div></div>
+        <div id="usure-rows">
+          <div class="lrow rev" id="row-us-smoh"><div class="el"><span class="lt"><span class="elab">Révision moteur</span><span id="smoh-i"></span></span>
+            <div class="hdr"><input type="number" id="smoh-n" step="any" min="0" inputmode="decimal" placeholder="SMOH" aria-label="Moteur : heures depuis la révision"><span id="smoh-lab"></span></div>
+            <div class="hdr"><span id="smoh-tlab"></span><input type="number" id="smoh-t" step="any" min="1" inputmode="decimal" aria-label="Moteur : heures entre deux révisions (TBO)"><span>h</span><span class="pct" id="smoh-sur"></span></div></div>
+            <div class="ev"><input type="number" id="mot-c" step="any" min="0" inputmode="decimal" aria-label="Révision moteur : coût de la révision"><span class="u" id="mot-u">$</span></div>
+            <div></div><div class="mt" id="smoh-mt"></div><label class="cb tx"><input type="checkbox" id="smoh-tps" data-u="mot" data-f="tps" aria-label="Révision moteur, part usée : TPS"><span class="mlab">TPS</span></label><label class="cb tx"><input type="checkbox" id="smoh-tvq" data-u="mot" data-f="tvq" aria-label="Révision moteur, part usée : TVQ"><span class="mlab">TVQ</span></label>
+            <div class="eb"><button type="button" class="ic back" id="smoh-back" hidden aria-label="Revenir aux valeurs de la fiche" title="Revenir aux valeurs de la fiche">↺</button></div></div>
+          <div class="lrow rev" id="row-us-hsoh"><div class="el"><span class="lt"><span class="elab">Révision d'hélice</span><span id="hsoh-i"></span></span>
+            <div class="hdr"><input type="number" id="hsoh-n" step="any" min="0" inputmode="decimal" placeholder="TSO" aria-label="Hélice : heures depuis la révision"><span id="hsoh-lab"></span></div>
+            <div class="hdr"><span id="hsoh-tlab"></span><input type="number" id="hsoh-t" step="any" min="1" inputmode="decimal" aria-label="Hélice : heures entre deux révisions (TBO)"><span>h</span><span class="pct" id="hsoh-sur"></span></div></div>
+            <div class="ev"><input type="number" id="hel-c" step="any" min="0" inputmode="decimal" aria-label="Révision d'hélice : coût de la révision"><span class="u" id="hel-u">$</span></div>
+            <div></div><div class="mt" id="hsoh-mt"></div><label class="cb tx"><input type="checkbox" id="hsoh-tps" data-u="hel" data-f="tps" aria-label="Révision d'hélice, part usée : TPS"><span class="mlab">TPS</span></label><label class="cb tx"><input type="checkbox" id="hsoh-tvq" data-u="hel" data-f="tvq" aria-label="Révision d'hélice, part usée : TVQ"><span class="mlab">TVQ</span></label>
+            <div class="eb"><button type="button" class="ic back" id="hsoh-back" hidden aria-label="Revenir aux valeurs de la fiche" title="Revenir aux valeurs de la fiche">↺</button></div></div>
+          <div class="lrow" id="row-us-fonds"><div class="el"><label for="fonds-n" class="elab">Fonds de réserve actuel</label><span id="fonds-i"></span></div>
+            <div class="ev"><input type="number" id="fonds-n" step="any" min="0" inputmode="decimal" placeholder="0" aria-label="Fonds de réserve actuel, en $"><span class="u">$</span></div>
+            <div></div><div class="mt" id="fonds-mt"></div><div></div><div></div>
+            <div class="eb"><button type="button" class="ic back" id="fonds-back" hidden aria-label="Revenir à la valeur de la fiche" title="Revenir à la valeur de la fiche">↺</button></div></div>
+          <div class="lrow tot" id="row-us-tot"><div class="el"><span class="elab">Réserve à rattraper</span><span id="us-tot-i"></span></div><div></div><div></div><div class="mt" id="us-tot"></div><div></div><div></div><div></div></div>
+        </div>
         <div id="amel-list"></div>
         </div>
       </div>
@@ -87,6 +106,7 @@
           <div class="ev"><b id="empnec-v"></b><span class="u">$</span></div><div class="er"></div><div class="re"></div><div class="eb"></div></div>
       </div>
       <div id="capi-rows"></div>
+      <div id="usure-deja" hidden><div class="lhead sub" aria-hidden="true"><div>Révisions à prévoir</div><div>Montant</div><div></div><div>Compté</div><div></div><div></div><div></div></div></div>
       </div>
     </div>
     <div class="kline" id="fin-mise"></div>

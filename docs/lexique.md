@@ -65,6 +65,8 @@ Relevé sur la page de la fiche d'exemple : 943 textes, ≈ 12 000 mots visibles
 | **Membres** | ceux qui volent et paient | « pilotes », sauf « pilote actif » (statistique du Suivi) |
 | **Entretien** | tout le travail sur l'avion | « maintenance » (sauf nom d'une catégorie de logiciel) |
 | **Révision** | overhaul (moteur, hélice) ; « overhaul » une fois entre parenthèses dans l'info-bulle | « overhaul » seul |
+| **Heures depuis la révision** | SMOH (moteur), TSO / TTSO / SPOH (hélice) : sigles des annonces, gardés avec leur info-bulle | — |
+| **TBO** | heures entre deux révisions (moteur ou hélice), sigle gardé avec son info-bulle | « potentiel » |
 
 ## 7. Ton et unités
 

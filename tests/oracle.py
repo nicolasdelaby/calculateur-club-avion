@@ -55,6 +55,9 @@ HYPOTHESES = [
     "tarif pour un taux de marge m = (1 + m) × N3.",
     "H15 Poste fixe hors_achat (modernisation) compté seulement en « déjà acheté ».",
     "H16 Année des améliorations ignorée (toutes capitalisées à l'achat).",
+    "H52 Usure déjà consommée (06/12/2026) : pour le moteur et l'hélice, coût de révision × min(1, heures depuis la révision ÷ "
+    "intervalle en heures). À acheter : ajoutée au coût d'acquisition, TPS et TVQ comme une amélioration (sauf tps/tvq/taxable = false) ; déjà acheté : base = valeur marchande + "
+    "max(0, usure − fonds de réserve actuel). La réserve à l'heure ne change pas.",
 ]
 
 
@@ -244,8 +247,20 @@ def capital(f, mode):
     duree = v(fin.get("duree_ans"), 10)
     acq = f.get("acquisition", {})
     out = {}
+    # H52 : usure déjà consommée (heures depuis la révision)
+    var, taux_fx = f["variables"], v(f["conventions"].get("taux_usd_cad"), 1.0)
+    usure = 0.0
+    usures = []      # (part usée, ligne de la fiche) : TPS / TVQ comme une amélioration
+    for cle, ki in (("reserve_moteur", "tbo_heures"), ("reserve_helice", "intervalle_heures")):
+        r = var.get(cle) or {}
+        if r.get("heures_depuis_revision") is None or not v(r.get(ki)):
+            continue
+        cout = v(r["cout_revision"]) if "cout_revision" in r else v(r["cout_revision_usd"]) * taux_fx
+        u = cout * min(1.0, max(0.0, v(r["heures_depuis_revision"])) / v(r[ki]))
+        usure += u
+        usures.append((u, r))
     if mode == "deja_achete":
-        base = v(cap.get("valeur_marchande"))
+        base = v(cap.get("valeur_marchande")) + max(0.0, usure - v(cap.get("fonds_reserve")))
         emprunt = v(fin.get("emprunt"))
         out.update(taxes_avancer=0.0, taxes_non_recup=0.0, cout_acquisition=None)
     else:
@@ -254,7 +269,7 @@ def capital(f, mode):
         amel_tot = sum(v(a) for a in amel)
         amel_emp = sum(v(a) for a in amel if a.get("dans_emprunt"))
         frais = sum(v(x) for x in acq.get("frais", []))
-        base_acq = prix + amel_tot + frais
+        base_acq = prix + amel_tot + frais + usure
         rec = nonrec = 0.0
         prov = acq.get("provenance", "qc_entreprise")
         sur_prix = {"qc_particulier": set(), "autre_province": {"tps"}}.get(prov, {"tps", "tvq"})
@@ -262,7 +277,8 @@ def capital(f, mode):
         for t in acq.get("taxes", []):
             c = (t.get("cle") or t["libelle"]).lower()
             soumis = lambda x: x.get("taxable", True) and x.get(c, True)
-            b = (prix if c in sur_prix else 0) + sum(v(x) for x in amel + acq.get("frais", []) if soumis(x))
+            b = (prix if c in sur_prix else 0) + sum(v(x) for x in amel + acq.get("frais", []) if soumis(x)) \
+                + sum(u for u, r in usures if soumis(r))
             m = b * t["taux_pct"] / 100
             if inscrit and t.get("recuperable", True):
                 rec += m
@@ -377,6 +393,17 @@ def cas():
     C["R19"] = ("exemple inspections au forfait (100 h 3 000 $, 50 h 400 $)", e19, {})
     e20 = copy.deepcopy(e); e20["utilisation"]["heures_non_facturees_sup"] = {"valeur": 12}   # H51
     C["R20"] = ("exemple 12 h non facturées supplémentaires (marge, vols offerts)", e20, {})
+    e21 = copy.deepcopy(e)        # H52 : moteur à 1 500 h sur 2 000, hélice à 500 h sur 2 000
+    e21["variables"]["reserve_moteur"]["heures_depuis_revision"] = {"valeur": 1500}
+    e21["variables"]["reserve_helice"]["heures_depuis_revision"] = {"valeur": 500}
+    C["R21"] = ("exemple à acheter, moteur 1 500 h et hélice 500 h depuis la révision", e21, {})
+    e22 = copy.deepcopy(e21); e22["capital"]["fonds_reserve"] = {"valeur": 20000}
+    C["R22"] = ("exemple déjà acheté, mêmes heures, fonds de réserve 20 000 $", e22, dict(mode="deja_achete"))
+    e23 = copy.deepcopy(e); e23["variables"]["reserve_moteur"]["heures_depuis_revision"] = {"valeur": 2300}
+    C["R23"] = ("exemple à acheter, moteur au-delà du TBO (2 300 h)", e23, {})
+    e24 = copy.deepcopy(e21); e24["acquisition"]["acheteur_inscrit"] = False
+    e24["variables"]["reserve_helice"]["tvq"] = False
+    C["R24"] = ("R21, acheteur non inscrit, hélice sans TVQ (taxes sur la part usée)", e24, {})
     return C
 
 

@@ -25,6 +25,10 @@ leurs chiffres. Toutes les valeurs viennent de la fiche, chacune avec sa qualit�
 - **Coût d'exploitation** : coûts fixes ÷ heures facturées + coût variable, hors amortissement et financement.
 - **Capital compris** : + dépréciation de l'avion et rendement perdu sur l'argent immobilisé.
 - **Cash-flow positif** : + remboursement du prêt (intérêts et capital). Au-dessus, il n'y a pas d'argent à remettre.
+- **Révisions à prévoir** : en tête des travaux prévus, le moteur et l'hélice, avec leur coût de révision et les heures
+  depuis la dernière révision. Un moteur à 1 700 h sur 2 000 a déjà usé 85 % de sa révision : cette part est comptée
+  à l'achat (ou à rattraper sur le fonds de réserve si l'avion est déjà acheté), le reste est payé par la réserve à
+  l'heure. Le prix de l'heure ne change pas.
 - **Heures non facturées** : vols d'essai et convoyages liés à l'entretien ; les coûts variables les répartissent
   sur les heures facturées.
 

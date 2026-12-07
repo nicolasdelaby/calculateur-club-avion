@@ -70,11 +70,13 @@ appoint_toutes_h = { valeur = 10, fourchette = [3, 50], qualite = "estime", note
 cout_revision = { valeur = 49000, qualite = "reference", note = "en $ CA (H41, 06/12/2026) : 35 000 $ US × 1.40 ; révision O-360 en atelier, dépose et accessoires compris : ordre de grandeur 30 000-45 000 USD (prix publiés d'échange et de révision)" }
 tbo_heures = { valeur = 2000, qualite = "reference", note = "Lycoming SI 1009 : 2 000 h pour l'O-360" }
 tbo_annees = { valeur = 12, qualite = "reference", note = "Lycoming SI 1009 : 12 ans ; recommandation en privé, obligatoire en commercial" }
+# heures_depuis_revision = { valeur = 1500, qualite = "mesure", note = "SMOH : carnet moteur ou annonce" }   # facultatif : part usée, en tête des travaux prévus ; TPS et TVQ sur cette part sauf « tps = false » / « tvq = false »
 
 [variables.reserve_helice]
 cout_revision = { valeur = 2100, qualite = "reference", note = "en $ CA (H41, 06/12/2026) : 1 500 $ US × 1.40 ; révision d'une hélice à pas fixe : ordre de grandeur 1 000-2 000 USD" }
 intervalle_heures = { valeur = 2000, qualite = "reference", note = "recommandation du fabricant (hélice à pas fixe) : 2 000 h" }
 intervalle_annees = { valeur = 7, qualite = "reference" }
+# heures_depuis_revision = { valeur = 500, qualite = "mesure", note = "TSO : carnet d\'hélice ou annonce" }   # facultatif
 
 # ------------------------------------------------------------------ inspections
 [inspections]
@@ -117,6 +119,7 @@ mode = "a_acheter"
 valeur_marchande = { valeur = 150000, qualite = "estime", note = "hypothèse : valeur marchande si l'avion est déjà acheté" }
 depreciation_pct = { valeur = 1.0, qualite = "estime", note = "hypothèse : un avion entretenu perd peu de valeur ; % par an" }
 cout_opportunite_pct = { valeur = 5.0, qualite = "estime", note = "hypothèse : rendement espéré d'un placement" }
+# fonds_reserve = { valeur = 0, qualite = "mesure", note = "avion déjà acheté : argent déjà mis de côté pour les révisions" }   # facultatif
 
 [acquisition]
 # Provenance → taxes sur le prix : qc_particulier (aucune) · qc_entreprise (TPS + TVQ) · autre_province (TPS ; TVQ due à l'entrée

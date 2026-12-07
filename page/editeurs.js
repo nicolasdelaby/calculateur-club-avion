@@ -19,7 +19,7 @@ function buildAcq(){
     <div class="el">${libIn("amel", i, x, "Travaux")}</div>
     <div class="ev">${numIn("amel", i, "val", x.val, x.lib + ", montant")}<span class="u">$</span></div>
     <div>${numIn("amel", i, "annee", x.annee, x.lib + ", année", 'min="1950" max="2100" step="1" placeholder="—"')}</div>
-    <div></div>
+    <div class="mt" id="amel-mt-${i}"></div>
     ${TXCB("amel", i, x)}
     <div class="eb">${x.ajout ? DEL("amel", i, x.lib) : BACK("amel", i, modL("amel", x))}</div></div>`).join("");
   id("frais-list").innerHTML = P.frais.map((x, i) => `<div class="lrow${modL("frais", x) ? " mod" : ""}" data-row="frais-${i}">
@@ -63,7 +63,21 @@ id("prix-n").addEventListener("input", e => { const x = lire(e.target); if (x ==
 id("prix-n").addEventListener("change", e => { if (!e.target.classList.contains("bad")) return; marque(e.target, false); e.target.value = P.prix; });
 document.querySelectorAll("#insc-btn button").forEach(b => b.onclick = () => { P.inscrit = b.dataset.v === "1"; draw(); });
 // H24 (06/12/2026) : blocs repliables ; repliés au départ : frais et taxes ; un bloc replié montre son résultat
-const FERME = {avion: true, frais: true, taxes: true, fin: true};      // H40 : tout replié au départ
+const FERME = {avion: DEFAUT.smoh != null && DEFAUT.hsoh != null,   // H40 : tout replié au départ ; H52 : l'avion ouvert tant que les heures sont à saisir
+  frais: true, taxes: true, fin: true};
+// H52 (06/12/2026) : révisions du moteur et de l'hélice en tête des travaux prévus : coût de la révision et heures depuis la révision ;
+// champ d'heures vide = pas encore saisi. Le coût est le même que dans l'onglet Coûts variables.
+const champ = (n, get, set) => { n.addEventListener("input", () => { if (n.value === "" && get() !== undefined && n.placeholder) { marque(n, false); set(null); draw(); return; }
+    const x = lire(n); if (x == null) return; set(x); draw(); });
+  n.addEventListener("change", () => { if (!n.classList.contains("bad")) return; marque(n, false); n.value = get() ?? ""; }); };
+["smoh","hsoh","fonds"].forEach(k => champ(id(k + "-n") || id(k + "-c"), () => P[k], x => P[k] = x));
+[["mot","moteur"],["hel","helice"]].forEach(([c, k]) => champ(id(c + "-c"), () => P[k], x => { P[k] = x || 0; syncRow(k); }));
+[["smoh","tbo"],["hsoh","helh"]].forEach(([c, k]) => { const n = id(c + "-t");        // TBO : même valeur que dans l'onglet Coûts variables
+  n.addEventListener("input", () => { const x = lire(n, {strict: true}); if (x == null) return; P[k] = x; syncRow(k); draw(); });
+  n.addEventListener("change", () => { if (!n.classList.contains("bad")) return; marque(n, false); n.value = P[k] ?? HEL_H; }); });
+[["smoh","moteur","tbo","mot"],["hsoh","helice","helh","hel"],["fonds",null,null,null]].forEach(([k, c, t, u]) => id(k + "-back").onclick = () => { P[k] = DEFAUT[k];
+  if (c) { P[c] = DEFAUT[c]; syncRow(c); P[t] = DEFAUT[t]; syncRow(t); P.ustx[u] = {...DEFAUT.ustx[u]}; } draw(); });
+document.querySelectorAll("#usure-rows input[data-u]").forEach(b => b.onchange = () => { P.ustx[b.dataset.u][b.dataset.f] = b.checked; draw(); });   // TPS / TVQ sur la part usée
 document.querySelectorAll("#p-capital .bt").forEach(b => b.onclick = () => { FERME[b.dataset.b] = !FERME[b.dataset.b]; draw(); });
 id("apport-n").addEventListener("input", e => { const x = lire(e.target); if (x == null) return; P.apport = x; draw(); });
 id("apport-n").addEventListener("change", e => { if (!e.target.classList.contains("bad")) return; marque(e.target, false); e.target.value = P.apport; });
@@ -309,6 +323,8 @@ function manquesCapital(){
   cles.filter(k => k in DEFAUT).forEach(k => { const x = get(CHEMIN[k]);
     if (!modifie(k) && (q(x) === "manquant" || /EXEMPLE/.test((x && x.note) || ""))) out.push(capLib(k)); });
   if (achat()) P.frais.forEach(f => { if (f.q === "manquant" && f.val === f.prop) out.push(f.lib); });
+  if (P.smoh == null) out.push("Révision moteur : heures depuis la révision (SMOH)");
+  if (P.hsoh == null) out.push("Révision d'hélice : heures depuis la révision (TSO)");
   return out;
 }
 const capLib = k => ({valeur:"Valeur marchande", emprunt: achat() ? "Emprunt" : "Solde du prêt", tauxp:"Taux du prêt", duree: achat() ? "Durée du prêt" : "Durée restante",
@@ -358,11 +374,11 @@ function drawCapital(){
     // H26 (06/12/2026) : coût total d'acquisition en tuile, comme le coût de l'investissement
     id("acq-total").style.gridTemplateColumns = a.taxesAvance ? "" : "minmax(0,420px)";
     id("acq-total").innerHTML = `<div class="tile main"><div class="lab">Coût total d'acquisition${I({titre: "Coût total d'acquisition", quoi: "Ce que l'avion coûte vraiment à l'achat, tout compris. Base de la dépréciation et du financement : apport + emprunt.",
-    calcul: "Prix + travaux prévus + frais liés à l'achat + taxes non récupérables.",
-    exemple: `${nf0.format(a.prix)} $ + ${nf0.format(a.am)} $ + ${nf0.format(a.fr)} $ + ${nf0.format(a.taxesCout)} $ = ${nf0.format(a.cout)} $.`,
+    calcul: "Prix + travaux prévus (révisions : part déjà usée) + frais liés à l'achat + taxes non récupérables.",
+    exemple: `${nf0.format(a.prix)} $ + ${nf0.format(a.am)} $ + ${nf0.format(a.us)} $ + ${nf0.format(a.fr)} $ + ${nf0.format(a.taxesCout)} $ = ${nf0.format(a.cout)} $.`,
     source: a.taxesAvance ? "Les taxes récupérables n'y sont pas : elles sont à avancer, puis remboursées." : "Acheteur non inscrit ou aucune taxe : rien à avancer."}, "Coût total d'acquisition")}</div>
       <div class="val">${nf0.format(a.cout)} $</div>
-      <div class="mise"><span>prix et travaux <b>${nf0.format(a.prix + a.am)} $</b></span><span>· frais <b>${nf0.format(a.fr)} $</b></span>${a.taxesCout ? `<span>· taxes <b>${nf0.format(a.taxesCout)} $</b></span>` : ""}</div></div>` +
+      <div class="mise"><span>prix et travaux <b>${nf0.format(a.prix + a.am + a.us)} $</b></span><span>· frais <b>${nf0.format(a.fr)} $</b></span>${a.taxesCout ? `<span>· taxes <b>${nf0.format(a.taxesCout)} $</b></span>` : ""}</div></div>` +
       (a.taxesAvance ? `<div class="tile"><div class="lab">Taxes à avancer${I({titre: `Taxes récupérables (${a.tx.filter(t => t.recup).map(t => t.lib).join(", ")})`,
     quoi: "Taxes payées à l'achat, puis remboursées par crédit de taxe : de l'argent à avancer, pas un coût. À prévoir en trésorerie en plus de l'apport.",
     calcul: "Taux × montant des lignes cochées pour cette taxe.",
@@ -371,6 +387,7 @@ function drawCapital(){
       <div class="val">${nf0.format(a.taxesAvance)} $</div>
       <div class="mise"><span>remboursées ensuite · ${a.tx.filter(t => t.recup && t.mt).map(t => `${t.lib} <b>${nf0.format(t.mt)} $</b>`).join(" · ")}</span></div></div>` : "");
   }
+  drawUsure(c, ach);
   id("apport-bloc").hidden = !ach; id("fin-head").hidden = !ach;
   document.querySelectorAll("#p-capital .acqb[data-b]").forEach(b => { const k = b.dataset.b, ferme = !!FERME[k] && (ach || k !== "fin");
     b.classList.toggle("ferme", ferme); const bt = b.querySelector(".bt"); if (bt) bt.setAttribute("aria-expanded", String(!ferme)); });
@@ -395,9 +412,9 @@ function drawCapital(){
     id("empnec-v").textContent = nf0.format(f.emprunt);
     id("empnec-i").innerHTML = I(`Coût total d'acquisition − apport : ${nf0.format(a.cout)} $ − ${nf0.format(Math.min(P.apport, a.cout))} $ = ${nf0.format(f.emprunt)} $.`, "Emprunt nécessaire");
     const recap = TXK.filter(c => a.tx.some(t => t.cle === c && t.mt > 0)).map(c => c.toUpperCase()).join(" + ");
-    id("sum-avion").innerHTML = `<b>${nf0.format(a.prix + a.am)} $</b>`;
-    id("det-avion").textContent = a.am ? ` (dont ${nf0.format(a.am)} $ de travaux)` : "";
-    id("amel-head").hidden = !P.amel.length;
+    id("sum-avion").innerHTML = `<b>${nf0.format(a.prix + a.am + a.us)} $</b>`;
+    id("det-avion").textContent = P.smoh == null || P.hsoh == null ? " (heures des révisions à saisir)" : a.am + a.us ? ` (dont ${nf0.format(a.am + a.us)} $ de travaux)` : "";
+    P.amel.forEach((x, i) => { const m = id("amel-mt-" + i); if (m) m.textContent = nf0.format(x.val || 0) + " $"; });
     id("sum-frais").innerHTML = `<b>${nf0.format(a.fr)} $</b>`;
     id("sum-taxes").innerHTML = `<b>${nf0.format(a.taxesAvance + a.taxesCout)} $</b>`;
     id("det-taxes").textContent = !(a.taxesAvance + a.taxesCout) ? " (aucune)" : ` (${recap}, ${P.inscrit ? "récupérables" : "non récupérables"})`;
@@ -406,8 +423,8 @@ function drawCapital(){
   }
   const miseHtml = ach ? `<span>Apport${I("Apport saisi dans le financement. C'est cet argent qui aurait pu rapporter ailleurs : base du coût d'opportunité.", "Apport")} <b>${nf0.format(c.mise)} $</b></span>`
     : `<span>Argent immobilisé${I({titre: "Argent immobilisé", quoi: "L'argent qui dort dans l'avion aujourd'hui : ce qu'on récupérerait en le vendant, moins ce qu'on doit encore.",
-      calcul: "Valeur marchande − solde du prêt (jamais moins de 0). Base du coût d'opportunité.",
-      exemple: `${nf0.format(P.valeur)} $ − ${nf0.format(f.emprunt)} $ = ${nf0.format(c.mise)} $ ; à ${nf2.format(P.opp)} %, ${nf0.format(c.mise * P.opp / 100)} $ par an.`,
+      calcul: "Valeur marchande + réserve à rattraper (révisions du moteur et de l'hélice) − solde du prêt (jamais moins de 0). Base du coût d'opportunité.",
+      exemple: `${nf0.format(P.valeur)} $${usure().aConstituer ? ` + ${nf0.format(usure().aConstituer)} $ de réserve à rattraper` : ""} − ${nf0.format(f.emprunt)} $ = ${nf0.format(c.mise)} $ ; à ${nf2.format(P.opp)} %, ${nf0.format(c.mise * P.opp / 100)} $ par an.`,
       source: "L'apport d'origine est un coût irrécupérable : il ne compte plus pour décider."}, "Argent immobilisé")} <b>${nf0.format(c.mise)} $</b></span>`;
   { const fm = id("fin-mise"); fm.innerHTML = ""; fm.hidden = true; id("capi-rows").after(fm); }   // H06 : la ligne passe dans la tuile Coût de l'investissement
   // M4, M5 : l'emprunt réel (améliorations comprises) et l'emprunt plus grand que la base, sous la case Emprunt
@@ -451,6 +468,39 @@ function drawCapital(){
       tp.map(p => `<tr><td>${P.annee ? P.annee + p.a - 1 : "an " + p.a}</td><td>${nf0.format(p.int)} $</td><td>${nf0.format(p.rem)} $</td><td>${nf0.format(p.solde)} $</td></tr>`).join("") + "</tbody>";
   }
 }
+// H52 (06/12/2026) : révisions à prévoir ; projet d'achat : en tête des travaux prévus, déjà acheté : sous le financement, avec le fonds de réserve
+function drawUsure(c, ach){
+  const u = usure(), rows = id("usure-rows");
+  if (ach && rows.parentElement !== id("amel-list").parentElement) id("amel-list").before(rows);
+  if (!ach && rows.parentElement !== id("usure-deja")) id("usure-deja").append(rows);
+  id("usure-deja").hidden = ach; id("row-us-fonds").hidden = ach; id("row-us-tot").hidden = ach;
+  const val = (n, x) => { if (document.activeElement !== n && !n.classList.contains("bad")) n.value = x ?? ""; };
+  const tachAn = (P.H + c.hm) * P.ratio, ans = h => tachAn > 0 ? h / tachAn : Infinity;
+  const quand = h => !isFinite(ans(h)) ? "" : h <= 0 ? " Révision due maintenant." : ` Révision dans ${nf0.format(h)} h moteur, soit ≈ ${nf1.format(ans(h))} an${ans(h) >= 2 ? "s" : ""} à ${nf0.format(tachAn)} h moteur par an.`;
+  const ligne = (k, c, ck, tk, nom, sigle, cout, ih, mt, reste, ou, cad) => {
+    val(id(k + "-n"), P[k]); val(id(c + "-c"), P[ck]); val(id(k + "-t"), ih); id(c + "-u").textContent = cad ? "$" : "$ US";
+    const pct = P[k] == null || !ih ? null : Math.min(1, P[k] / ih);
+    if (!id(k + "-lab").innerHTML) { id(k + "-lab").innerHTML = `h depuis la révision (${k === "smoh" ? T("SMOH") : T("TSO")})`; id(k + "-tlab").innerHTML = `${T("TBO")} : révision toutes les`; }
+    id(k + "-sur").textContent = pct == null ? "" : `· ${Math.round(pct * 100)} % usé`;
+    id(k + "-mt").textContent = P[k] == null ? "—" : nf0.format(mt) + " $";
+    TXK.forEach(t => { id(k + "-" + t).checked = !!P.ustx[c][t]; id(k + "-" + t).closest("label").style.visibility = ach ? "" : "hidden"; });
+    const mod = (P[k] ?? null) !== (DEFAUT[k] ?? null) || P[ck] !== DEFAUT[ck] || (P[tk] ?? HEL_H) !== (DEFAUT[tk] ?? HEL_H) || TXK.some(t => P.ustx[c][t] !== DEFAUT.ustx[c][t]);
+    id(k + "-back").hidden = !mod; id("row-us-" + k).classList.toggle("mod", mod);
+    id(k + "-i").innerHTML = I({titre: nom, quoi: `Montant : le coût d'une révision complète (overhaul)${ou === "moteur" ? " du moteur" : " de l'hélice"}. Heures : celles faites depuis la dernière révision (${sigle} dans les annonces). TBO : les heures entre deux révisions, selon le fabricant. Compté : la part déjà usée, que la réserve à l'heure ne paiera pas.`,
+      calcul: `Compté = montant × heures depuis la révision ÷ ${ou === "moteur" ? "TBO" : "intervalle entre révisions"} (au plus le montant). Le reste est payé par la réserve à l'heure (onglet Coûts variables).` + (ach ? " TPS et TVQ cochées : calculées sur le montant compté, comme les autres travaux." : ""),
+      exemple: P[k] == null ? "Saisir les heures de l'annonce ou du carnet." : `${nf0.format(cout)} $ × ${nf1.format(P[k])} h ÷ ${nf0.format(ih)} h = ${nf0.format(mt)} $.${quand(reste)}`,
+      source: `Heures : carnet ${ou === "moteur" ? "moteur" : "d'hélice"} ou annonce. Montant et TBO : devis d'atelier, manuel du fabricant ; ils changent aussi la réserve à l'heure (onglet Coûts variables).`}, nom); };
+  ligne("smoh", "mot", "moteur", "tbo", "Révision moteur", "SMOH", coutMot(), P.tbo, u.mot, u.resteMot, "moteur", MOT_CAD);
+  ligne("hsoh", "hel", "helice", "helh", "Révision d'hélice", "TSO, TTSO ou SPOH", coutHel(), P.helh ?? HEL_H, u.hel, u.resteHel, "hélice", HEL_CAD);
+  if (!ach) { val(id("fonds-n"), P.fonds); id("fonds-mt").textContent = u.fonds ? "− " + nf0.format(u.fonds) + " $" : "";
+    const mod = (P.fonds ?? null) !== (DEFAUT.fonds ?? null); id("fonds-back").hidden = !mod; id("row-us-fonds").classList.toggle("mod", mod);
+    id("fonds-i").innerHTML = I("Argent déjà mis de côté pour les révisions du moteur et de l'hélice. Il vient en déduction de la part usée.", "Fonds de réserve actuel");
+    id("us-tot").textContent = nf0.format(u.aConstituer) + " $";
+    id("us-tot-i").innerHTML = I({titre: "Réserve à rattraper", quoi: "Ce qui manque au fonds de réserve pour l'usure déjà faite : la réserve à l'heure ne le rattrapera pas.",
+      calcul: "Part usée du moteur + part usée de l'hélice − fonds de réserve actuel. Ajoutée à l'argent immobilisé.",
+      exemple: `${nf0.format(u.mot)} $ + ${nf0.format(u.hel)} $ − ${nf0.format(u.fonds)} $ = ${nf0.format(u.aConstituer)} $.`,
+      source: `Le prix de l'heure ne change pas : la réserve reste à ${nf2.format(coutMot() / (P.tbo || 1))} $ par heure moteur pour le moteur.`}, "Réserve à rattraper"); }
+}
 id("pret-det").addEventListener("toggle", () => drawCapital());
 [["c-conso", "galH"], ["c-prixl", "prixL"]].forEach(([i, k]) => { const e = id(i); e.value = P[k];
   e.addEventListener("input", () => { const x = lire(e); if (x == null) return; P[k] = x; draw(); });
@@ -464,7 +514,7 @@ id("methode").innerHTML = `<ul>
   <li><b>Heures :</b> heures facturées au compteur Hobbs${SRC ? " " + esc(SRC.match(/^[aeiouyhAEIOUYHÉ]/) ? "d'" + SRC : "de " + SRC) : ""}${EXCL ? " ; " + esc(EXCL) : ""}. Les heures non facturées (${nf1.format(HM_INSP ? hmInsp(DEFAUT.H) : DEFAUT.hmaint)} h/an) usent l'avion : leur coût est réparti sur les heures facturées.</li>
   <li><b>Marge sur coûts variables</b> = tarif − coûts variables payés par ${ORGn}. <b>Seuil</b> = fixes ÷ marge sur coûts variables. <b>Marge d'exploitation</b> = marge sur coûts variables × heures − fixes.</li>
   <li><b>Réserve moteur :</b> coût de révision ÷ TBO, en heures tach, convertie par le rapport tach / Hobbs. Inspections des 100 h ${LISSER ? "<b>lissées</b> : (heures tach ÷ 100 − 1) inspections par an, l'annuelle en remplaçant une" : "par paliers"}.</li>
-  <li><b>Investissement :</b> base = valeur marchande (avion déjà acheté) ou coût d'acquisition = prix + travaux prévus + frais liés à l'achat + taxes non récupérables (projet d'achat) ; chaque taxe (TPS, TVQ) porte sur les lignes cochées, le prix selon la provenance ; si l'acheteur est inscrit aux taxes, elles sont à avancer, pas un coût. Coût de l'investissement = base × dépréciation + (base − emprunt ou solde du prêt) × coût d'opportunité, soit l'apport en projet d'achat et l'argent immobilisé si l'avion est déjà acheté, + intérêts moyens (intérêts totaux ÷ durée). Prêt à mensualités constantes ; projet d'achat : emprunt nécessaire = coût d'acquisition − apport. Remboursement = paiement annuel − intérêts moyens.</li>
+  <li><b>Investissement :</b> base = valeur marchande (avion déjà acheté) ou coût d'acquisition = prix + travaux prévus + usure du moteur et de l'hélice + frais liés à l'achat + taxes non récupérables (projet d'achat) ; <b>révisions du moteur et de l'hélice</b> (en tête des travaux prévus) : part déjà usée = coût de révision × heures depuis la révision ÷ TBO (ou intervalle de l'hélice), le reste étant payé par la réserve à l'heure ; avion déjà acheté : part usée − fonds de réserve actuel, ajoutée à la valeur marchande ; chaque taxe (TPS, TVQ) porte sur les lignes cochées, le prix selon la provenance ; si l'acheteur est inscrit aux taxes, elles sont à avancer, pas un coût. Coût de l'investissement = base × dépréciation + (base − emprunt ou solde du prêt) × coût d'opportunité, soit l'apport en projet d'achat et l'argent immobilisé si l'avion est déjà acheté, + intérêts moyens (intérêts totaux ÷ durée). Prêt à mensualités constantes ; projet d'achat : emprunt nécessaire = coût d'acquisition − apport. Remboursement = paiement annuel − intérêts moyens.</li>
   <li><b>Carburant :</b> payé par le membre, hors des comptes ${ORGd} ; montré à part.</li>
   <li><b>Grille et question à l'envers :</b> calcul complet refait pour chaque case (pas une règle de trois) ; l'équivalent en membres divise les heures par les heures par membre (${nfp.format(DEFAUT.hp)} h dans la fiche).</li>
   <li><b>Stratégies :</b> 1) − rabais × tarif × heures de référence des mois choisis ${REF.length ? `(moyenne ${REF.join("-")}, ${AN} en cours exclu)` : "(historique à obtenir)"} + heures en plus × (tarif × (1 − rabais) − coût variable) ; 2) et 3) pilotes × heures par pilote × marge sur coûts variables ; 4) tarif moyen = somme (part des heures × tarif du bloc), comparé à la grille d'aujourd'hui.</li>
