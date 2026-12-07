@@ -291,13 +291,13 @@ function drawGrid(){
   const max = Math.max(...cells.flat().map(Math.abs));
   id("grid-titre").innerHTML = `Résultat après investissement autour du tarif proposé (par an)${I(`Marge d'exploitation − coût de l'investissement, par an, selon le tarif (lignes) et les heures (colonnes) : ±5 % de membres, convertis en heures facturées (pertes aux pointes déduites). Case encadrée : réglage actuel (${nf0.format(P.H)} h à ${nf0.format(P.t)} $).\n±5 % d'heures ≈ ±${nf0.format(d5)} h ≈ ±${nfp.format(Math.round(d5 / P.hp * 2) / 2)} membre.\nInspections des 100 h ${LISSER ? "lissées (coût réparti à l'heure)" : "comptées par paliers"}.`)}`;
   const head = `<thead><tr><th class="l">${narrow ? "Tarif ↓ Heures →" : "Tarif ↓ / Heures →"}</th>` + PAS.map(dh => { const h = hv(dh), dpil = P.Hd * dh / 100 / P.hp;
-    return `<th>${dh ? sgn(dh) + " %" : "="}<small>${nf0.format(h)} h</small><small>${dh ? sgn(dpil, nfp) + " membres" : "actuel"}</small></th>`; }).join("") + "</tr></thead>";
+    return `<th>${dh ? sgn(dh) + " %" : "="}<small>${nf0.format(h)} h</small><small>${!dh ? "actuel" : Math.abs(dpil) < 1 ? "" : sgn(dpil, nfp) + (Math.abs(dpil) < 2 ? " membre" : " membres")}</small></th>`; }).join("") + "</tr></thead>";
   const k = narrow ? `<caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--text-muted);padding-top:4px">En milliers de dollars par an (+8,6 = +8 600 $).</caption>` : "";
   const body = PAS.slice().reverse().map((dp, i) => `<tr><th class="l">${dp ? sgn(dp) + " %" : "="} <small>${nf0.format(P.t * (1 + dp / 100) + carbH())} $</small></th>` +
     cells[i].map((m, j) => { const a = Math.round(Math.abs(m) / max * 38) + 4, cur = dp === 0 && PAS[j] === 0;
       const val = narrow ? (m >= 0 ? "+" : "−") + nf1.format(Math.abs(r100(m)) / 1000) : sg(r100(m));
       return `<td class="${cur ? "cur" : ""}" style="background:color-mix(in srgb,var(${m >= 0 ? "--pos-cell" : "--neg-cell"}) ${a}%,transparent)" title="${sg(r100(m))}">${val}</td>`; }).join("") + "</tr>").join("");
-  id("t-grid").innerHTML = k + head + "<tbody>" + body + "</tbody>";
+  id("t-grid").innerHTML = P.t > 0 ? k + head + "<tbody>" + body + "</tbody>" : `<tbody><tr><td class="l" style="text-align:left;color:var(--text-secondary)">Tarif à fixer pour voir la grille.</td></tr></tbody>`;
 }
 function drawRetour(){
   const c0 = calc(P.H, P.t);

@@ -211,7 +211,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible,summary:focus-
 .tile.main{background:color-mix(in srgb,var(--series-1) 10%,var(--surface-1))}
 .tile .mise{font-size:14.5px;color:var(--text-secondary);margin-top:6px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .tile .mise span{display:inline-flex;align-items:center;gap:4px}
-.tile .mise b{color:var(--text-primary)}
+.tile .mise b{color:var(--text-primary);white-space:nowrap}
+.tile .mise .txr{display:inline}
 .pot{margin:10px 0 0;font-size:15px;color:var(--text-secondary);display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:none}
 .pot b{color:var(--text-primary);font-variant-numeric:tabular-nums}
 
@@ -395,14 +396,14 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .lrow.tot{border-bottom:0;border-top:2px solid var(--border);margin-top:4px;padding-top:10px}
 .lrow.tot .elab,.lrow.tot .mt{font-weight:700}.lrow.tot2{border-bottom:0;color:var(--text-secondary);font-size:14px}.lrow.tot2 .mt{font-weight:500}
 .bhd{display:flex;align-items:center;gap:10px;padding:10px 0 8px;border-bottom:1px solid var(--border)}
-.bhd .bt{border:0;background:none;padding:4px 0;font:inherit;font-weight:650;font-size:15px;color:var(--text-primary);cursor:pointer;display:flex;align-items:center;gap:8px;min-height:32px}
+.bhd .bt{min-width:0;text-align:left;border:0;background:none;padding:4px 0;font:inherit;font-weight:650;font-size:15px;color:var(--text-primary);cursor:pointer;display:flex;align-items:center;gap:8px;min-height:32px}
 .bhd .bt::before{content:"▶";display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;
   font-size:11px;line-height:1;color:var(--series-1);background:color-mix(in srgb,var(--series-1) 16%,transparent);border:1px solid color-mix(in srgb,var(--series-1) 45%,transparent);
   transform:rotate(90deg);transition:transform .15s var(--ease-out)}
 .acqb.ferme .bhd .bt::before{transform:none}
 @media (hover:hover) and (pointer:fine){.bhd .bt:hover::before{background:color-mix(in srgb,var(--series-1) 28%,transparent)}}
 .acqb.ferme .bbody{display:none}.acqb.ferme .bhd{border-bottom:0}.acqb.ferme{padding-bottom:0}
-.bhd .bsum{margin-left:auto;color:var(--text-secondary);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.bhd .bsum{margin-left:auto;white-space:nowrap;color:var(--text-secondary);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
 .bhd .bsum b{color:var(--text-primary)}
 .bhd .bdet{font-weight:400;color:var(--text-secondary);font-size:14px}
 .acqb:not(.ferme) .bsum{display:none}
@@ -529,6 +530,9 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;gap:4px 10px}
   .erow .el{grid-column:1/-1}
   .erow .ev{grid-column:1}
+  .erow .ev input{min-width:88px}
+  .bhd .bt{display:block;position:relative;padding-left:34px}.bhd .bt::before{position:absolute;left:0;top:calc(50% - 13px)}.bhd .bdet{display:block}
+  #t-pret td{white-space:nowrap}
   .erow .re{grid-column:2;grid-row:2}
   .erow .re input{width:80px!important}
   .erow .er{grid-column:1/-1;grid-row:3}
@@ -1911,13 +1915,13 @@ function drawGrid(){
   const max = Math.max(...cells.flat().map(Math.abs));
   id("grid-titre").innerHTML = `Résultat après investissement autour du tarif proposé (par an)${I(`Marge d'exploitation − coût de l'investissement, par an, selon le tarif (lignes) et les heures (colonnes) : ±5 % de membres, convertis en heures facturées (pertes aux pointes déduites). Case encadrée : réglage actuel (${nf0.format(P.H)} h à ${nf0.format(P.t)} $).\n±5 % d'heures ≈ ±${nf0.format(d5)} h ≈ ±${nfp.format(Math.round(d5 / P.hp * 2) / 2)} membre.\nInspections des 100 h ${LISSER ? "lissées (coût réparti à l'heure)" : "comptées par paliers"}.`)}`;
   const head = `<thead><tr><th class="l">${narrow ? "Tarif ↓ Heures →" : "Tarif ↓ / Heures →"}</th>` + PAS.map(dh => { const h = hv(dh), dpil = P.Hd * dh / 100 / P.hp;
-    return `<th>${dh ? sgn(dh) + " %" : "="}<small>${nf0.format(h)} h</small><small>${dh ? sgn(dpil, nfp) + " membres" : "actuel"}</small></th>`; }).join("") + "</tr></thead>";
+    return `<th>${dh ? sgn(dh) + " %" : "="}<small>${nf0.format(h)} h</small><small>${!dh ? "actuel" : Math.abs(dpil) < 1 ? "" : sgn(dpil, nfp) + (Math.abs(dpil) < 2 ? " membre" : " membres")}</small></th>`; }).join("") + "</tr></thead>";
   const k = narrow ? `<caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--text-muted);padding-top:4px">En milliers de dollars par an (+8,6 = +8 600 $).</caption>` : "";
   const body = PAS.slice().reverse().map((dp, i) => `<tr><th class="l">${dp ? sgn(dp) + " %" : "="} <small>${nf0.format(P.t * (1 + dp / 100) + carbH())} $</small></th>` +
     cells[i].map((m, j) => { const a = Math.round(Math.abs(m) / max * 38) + 4, cur = dp === 0 && PAS[j] === 0;
       const val = narrow ? (m >= 0 ? "+" : "−") + nf1.format(Math.abs(r100(m)) / 1000) : sg(r100(m));
       return `<td class="${cur ? "cur" : ""}" style="background:color-mix(in srgb,var(${m >= 0 ? "--pos-cell" : "--neg-cell"}) ${a}%,transparent)" title="${sg(r100(m))}">${val}</td>`; }).join("") + "</tr>").join("");
-  id("t-grid").innerHTML = k + head + "<tbody>" + body + "</tbody>";
+  id("t-grid").innerHTML = P.t > 0 ? k + head + "<tbody>" + body + "</tbody>" : `<tbody><tr><td class="l" style="text-align:left;color:var(--text-secondary)">Tarif à fixer pour voir la grille.</td></tr></tbody>`;
 }
 function drawRetour(){
   const c0 = calc(P.H, P.t);
@@ -2294,9 +2298,9 @@ const champ = (n, get, set) => { n.addEventListener("input", () => { if (n.value
 document.querySelectorAll("#usure-rows input[data-u]").forEach(b => b.onchange = () => { P.ustx[b.dataset.u][b.dataset.f] = b.checked; draw(); });   // TPS / TVQ sur la part usée
 document.querySelectorAll("#p-capital .bt").forEach(b => b.onclick = () => { FERME[b.dataset.b] = !FERME[b.dataset.b]; draw(); });
 id("apport-n").addEventListener("input", e => { const x = lire(e.target); if (x == null) return; P.apport = x; draw(); });
-id("apport-n").addEventListener("change", e => { if (!e.target.classList.contains("bad")) return; marque(e.target, false); e.target.value = P.apport; });
+id("apport-n").addEventListener("change", e => { if (!e.target.classList.contains("bad")) return; marque(e.target, false); e.target.value = Math.round(P.apport); });
 id("apport-r").addEventListener("input", e => { P.apport = +e.target.value; id("apport-n").value = P.apport; draw(); });
-id("apport-back").onclick = () => { P.apport = DEFAUT.apport; id("apport-n").value = P.apport; draw(); };
+id("apport-back").onclick = () => { P.apport = DEFAUT.apport; id("apport-n").value = Math.round(P.apport); draw(); };
 const propTxt = k => { const p = propV(k); return k === "annee" ? String(p || "inconnue") : fmtN(p || 0); };
 function erow(o){
   const [min, max] = bornes(o.k), step = ["duree","horizon"].includes(o.k) ? 1 : pasDe(min, max), i = kid(o.k);
@@ -2599,7 +2603,7 @@ function drawCapital(){
     exemple: a.tx.filter(t => t.recup).map(t => `${t.lib} : ${String(t.taux).replace(".", ",")} % de ${nf0.format(t.b)} $ = ${nf0.format(t.mt)} $`).join("\n"),
     source: "Récupérables si l'acheteur est inscrit aux taxes : à valider avec le comptable."}, "Taxes à avancer")}</div>
       <div class="val">${nf0.format(a.taxesAvance)} $</div>
-      <div class="mise"><span>remboursées ensuite · ${a.tx.filter(t => t.recup && t.mt).map(t => `${t.lib} <b>${nf0.format(t.mt)} $</b>`).join(" · ")}</span></div></div>` : "");
+      <div class="mise"><span class="txr">remboursées ensuite · ${a.tx.filter(t => t.recup && t.mt).map(t => `${t.lib} <b>${nf0.format(t.mt)} $</b>`).join(" · ")}</span></div></div>` : "");
   }
   drawUsure(c, ach);
   id("apport-bloc").hidden = !ach; id("fin-head").hidden = !ach;
@@ -2612,7 +2616,7 @@ function drawCapital(){
     id("sec-capital").hidden = !ach; }
   if (ach) {
     const n = id("apport-n"), r = id("apport-r"), tot = a.cout || 1, pa = Math.min(1, (P.apport || 0) / tot);
-    if (document.activeElement !== n) n.value = P.apport;
+    if (document.activeElement !== n) n.value = Math.round(P.apport);   // affichage au dollar ; le calcul garde la valeur exacte
     r.max = Math.max(1000, Math.ceil(a.cout / 1000) * 1000); r.value = Math.min(P.apport, +r.max);
     id("apport-back").hidden = P.apport === DEFAUT.apport;
     id("apport-i").innerHTML = I({titre: "Apport", quoi: "L'argent mis dans le projet sans emprunter. Le reste du coût total d'acquisition est emprunté.",
@@ -2695,7 +2699,7 @@ function drawUsure(c, ach){
     val(id(k + "-n"), P[k]); val(id(c + "-c"), P[ck]); val(id(k + "-t"), ih); id(c + "-u").textContent = cad ? "$" : "$ US";
     const pct = P[k] == null || !ih ? null : Math.min(1, P[k] / ih);
     if (!id(k + "-lab").innerHTML) { id(k + "-lab").innerHTML = `h depuis la révision (${k === "smoh" ? T("SMOH") : T("TSO")})`; id(k + "-tlab").innerHTML = `${T("TBO")} : révision toutes les`; }
-    id(k + "-sur").textContent = pct == null ? "" : `· ${Math.round(pct * 100)} % usé`;
+    id(k + "-sur").textContent = pct == null ? "" : P[k] > ih ? `· dépassé de ${nf0.format(P[k] - ih)} h` : `· ${Math.round(pct * 100)} % usé`;
     id(k + "-mt").textContent = P[k] == null ? "—" : nf0.format(mt) + " $";
     TXK.forEach(t => { id(k + "-" + t).checked = !!P.ustx[c][t]; id(k + "-" + t).closest("label").style.visibility = ach ? "" : "hidden"; });
     const mod = (P[k] ?? null) !== (DEFAUT[k] ?? null) || P[ck] !== DEFAUT[ck] || (P[tk] ?? HEL_H) !== (DEFAUT[tk] ?? HEL_H) || TXK.some(t => P.ustx[c][t] !== DEFAUT.ustx[c][t]);

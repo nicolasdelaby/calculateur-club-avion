@@ -1,0 +1,152 @@
+# Fiche de cas limites (break-ui, 07/12/2026) : avion payé comptant, aucun frais d'achat ni abonnement,
+# un seul membre, tarif pas encore fixé (0). Sert à vérifier la mise en page, pas les chiffres.
+# Page : python3 page.py tests/limites/minimal.toml -o /tmp/minimal.html
+
+# Page : python3 page.py fiches/exemple.toml -o public/index.html
+
+[avion]
+type = "C150"
+moteur = "Lycoming O-360 (180 ch)"
+helice = "pas fixe, métal"
+sieges = 4
+
+[conventions]
+devise = "CAD"
+taxes = "HT"
+base_horaire = "hobbs"
+regime = "prive"
+taux_usd_cad = { valeur = 1.40, qualite = "estime", note = "ordre de grandeur du dollar américain en dollars canadiens ; à dater au moment du calcul (Banque du Canada)" }
+
+# ------------------------------------------------------------------ utilisation (hypothèses rondes)
+[utilisation]
+heures_prevues = { valeur = 50, qualite = "estime", note = "hypothèse : heures facturées par an" }
+heures_maintenance = { valeur = 10, qualite = "estime", note = "remplacé par les heures par inspection ([inspections] vol_h, H50) ; hypothèse : vols d'essai ou de convoyage sans revenu" }
+heures_non_facturees_sup = { valeur = 0, fourchette = [0, 50], qualite = "estime", note = "heures non facturées en plus des inspections et réparations : marge de provision, vols offerts (H51, 06/12/2026)" }
+scenarios_heures = [50]
+rapport_tach_hobbs = { valeur = 0.85, fourchette = [0.8, 0.9], qualite = "estime", note = "hypothèse : fourchette courante 0,80-0,90 sur un avion léger ; à mesurer sur votre avion" }
+
+[utilisation.budget]
+membres = { valeur = 1, note = "hypothèse : pilotes qui volent cet avion" }
+heures_par_membre = { valeur = 50, note = "hypothèse : heures par pilote et par an" }
+
+[utilisation.capacite]
+meteo_pct = { valeur = 40, fourchette = [0, 70], note = "hypothèse : part de l'année où la météo empêche le vol à vue" }
+jours_maintenance = { valeur = 10, fourchette = [0, 60], note = "hypothèse : jours d'immobilisation (inspections)" }
+heures_par_jour = { valeur = 8, fourchette = [6, 24], note = "hypothèse : plage horaire où les pilotes volent" }
+
+[utilisation.pointes]
+blocage = { valeur = 2.0, fourchette = [1.2, 3.5], note = "hypothèse : heures de calendrier réservées par heure facturée" }
+part_fin_semaine_pct = { valeur = 50, fourchette = [30, 80], note = "hypothèse : part des heures facturées du vendredi au dimanche" }
+report_pct = { valeur = 50, fourchette = [0, 100], note = "hypothèse : part des pilotes refusés en fin de semaine qui volent en semaine" }
+saison_pct = { valeur = [3, 3, 4, 8, 10, 13, 14, 13, 11, 9, 7, 5], note = "hypothèse : part de l'année par mois, climat à hiver marqué" }
+
+# ------------------------------------------------------------------ coûts variables
+[variables.carburant]                # payé par le pilote, hors des comptes de l'exploitant
+paye_par = "membre"
+consommation_l_h = { valeur = 34, qualite = "reference", note = "≈ 9 gal US/h, ordre de grandeur publié pour un O-360 de 180 ch en croisière (manuel d'utilisation du motoriste)" }
+prix_l = { valeur = 2.50, qualite = "estime", note = "100LL, ordre de grandeur toutes taxes ; à remplacer par le prix affiché à votre aérodrome" }
+prix_ttc = true
+
+[variables.par_heure]
+entretien_courant = { libelle = "Petites réparations", vol_h = { valeur = 1, fourchette = [0, 4], qualite = "estime", note = "vol d'essai du mécanicien entre deux inspections, non facturé, par période ; hypothèse (H51, 06/12/2026)" }, qualite = "estime", note = "petites réparations entre les inspections, hors moteur et hélice : budget par période de vol, ramené à l'heure (H43, 06/12/2026)", toutes_h = { valeur = 20, fourchette = [5, 100], qualite = "estime", note = "période de référence, en heures de vol" }, heures = { valeur = 3, fourchette = [0, 20], qualite = "estime", note = "heures d'atelier par période (≈ 0,15 h par heure de vol)" }, taux_horaire = { valeur = 120, fourchette = [60, 200], qualite = "estime", note = "taux de l'atelier, $ CA de l'heure" }, pieces = { valeur = 240, fourchette = [0, 2000], qualite = "estime", note = "pièces par période, hors moteur et hélice" } }
+reserve_composants = { libelle = "Autres pièces majeures", qualite = "estime", note = "réserve à l'heure pour les pièces qui s'usent avec les heures, hors moteur et hélice (H41, 06/12/2026) ; pour chaque pièce : prix d'une intervention (pièces + main-d'œuvre) ÷ heures entre deux interventions (H46)", postes = [
+  { libelle = "Batterie", prix = 600, toutes_h = 500 },
+] }
+
+[variables.huile]
+capacite_qt = { valeur = 8, fourchette = [6, 12], qualite = "reference", note = "capacité d'huile d'un O-360 : 8 pintes (quarts US) (fiche technique du motoriste) ; vérifier le POH de votre avion" }
+intervalle_heures = { valeur = 50, fourchette = [25, 100], qualite = "reference", note = "Lycoming SI 1014 : vidange et filtre toutes les 50 h (filtre à cartouche)" }
+intervalle_mois = { valeur = 4, fourchette = [3, 6], qualite = "reference", note = "Lycoming SI 1014 : au plus tard tous les 4 mois" }
+prix_qt = { valeur = 20, fourchette = [10, 30], qualite = "estime", note = "$ CA la pinte (quart US), huile aviation 20W-50 ou W100 Plus (prix catalogue des distributeurs canadiens)" }
+filtre = { valeur = 50, fourchette = [30, 90], qualite = "estime", note = "filtre à cartouche" }
+main_oeuvre = { heures = { valeur = 0.5, fourchette = [0, 2], qualite = "estime", note = "temps d'atelier par vidange : ~0,5 h d'atelier par vidange" }, taux_horaire = { valeur = 120, fourchette = [60, 200], qualite = "estime", note = "taux de l'atelier, $ CA de l'heure" } }  # H42 (06/12/2026) : 0,5 h × 120 $ = 60 $, comme avant
+appoint_toutes_h = { valeur = 10, fourchette = [3, 50], qualite = "estime", note = "une pinte ajoutée toutes les X heures de vol, entre deux vidanges (H42, 06/12/2026) ; avant : hypothèse : 1 quart toutes les 10 h de vol" }
+
+[variables.reserve_moteur]
+cout_revision = { valeur = 49000, qualite = "reference", note = "en $ CA (H41, 06/12/2026) : 35 000 $ US × 1.40 ; révision O-360 en atelier, dépose et accessoires compris : ordre de grandeur 30 000-45 000 USD (prix publiés d'échange et de révision)" }
+tbo_heures = { valeur = 2000, qualite = "reference", note = "Lycoming SI 1009 : 2 000 h pour l'O-360" }
+tbo_annees = { valeur = 12, qualite = "reference", note = "Lycoming SI 1009 : 12 ans ; recommandation en privé, obligatoire en commercial" }
+# heures_depuis_revision = { valeur = 1500, qualite = "mesure", note = "SMOH : carnet moteur ou annonce" }   # facultatif : part usée, en tête des travaux prévus ; TPS et TVQ sur cette part sauf « tps = false » / « tvq = false »
+
+[variables.reserve_helice]
+cout_revision = { valeur = 2100, qualite = "reference", note = "en $ CA (H41, 06/12/2026) : 1 500 $ US × 1.40 ; révision d'une hélice à pas fixe : ordre de grandeur 1 000-2 000 USD" }
+intervalle_heures = { valeur = 2000, qualite = "reference", note = "recommandation du fabricant (hélice à pas fixe) : 2 000 h" }
+intervalle_annees = { valeur = 7, qualite = "reference" }
+# heures_depuis_revision = { valeur = 500, qualite = "mesure", note = "TSO : carnet d\'hélice ou annonce" }   # facultatif
+
+# ------------------------------------------------------------------ inspections
+[inspections]
+i50 = { libelle = "Inspection des 50 h", mode = "detail", vol_h = { valeur = 1, fourchette = [0, 4], qualite = "estime", note = "heures de vol non facturées par inspection : convoyage vers l'atelier et vol d'essai ; hypothèse (H50, 06/12/2026)" }, forfait = { valeur = 240, fourchette = [0, 1000], qualite = "estime", note = "prix forfaitaire de l'atelier, si on le connaît (H44, 06/12/2026)" }, taux_horaire = { valeur = 120, fourchette = [60, 200], qualite = "estime", note = "taux de l'atelier, $ CA de l'heure" }, heures = { valeur = 2, fourchette = [0, 6], qualite = "estime", note = "hypothèse : heures d'atelier, hors vidange (comptée dans Huile)" }, pieces = { valeur = 0, fourchette = [0, 500], qualite = "estime", note = "petites pièces et fournitures ; huile et filtre comptés dans Huile" } }
+i100 = { libelle = "Inspection des 100 h", mode = "detail", vol_h = { valeur = 1, fourchette = [0, 4], qualite = "estime", note = "heures de vol non facturées par inspection (annuelle comprise) : convoyage vers l'atelier et vol d'essai ; hypothèse (H50, 06/12/2026)" }, forfait = { valeur = 2000, fourchette = [0, 5000], qualite = "estime", note = "prix forfaitaire de l'atelier, si on le connaît (H44, 06/12/2026)" }, taux_horaire = { valeur = 120, fourchette = [60, 200], qualite = "estime", note = "taux de l'atelier, $ CA de l'heure" }, heures = { valeur = 12, fourchette = [4, 30], qualite = "estime", note = "hypothèse : heures d'atelier" }, pieces = { valeur = 560, fourchette = [0, 3000], qualite = "estime", note = "pièces et fournitures ; 12 h × 120 $ + 560 $ = 2 000 $, le forfait d'avant (H41, 06/12/2026)" } }
+exigee_100h = true                   # obligatoire si l'avion sert à des tiers contre rémunération ; hypothèse ici
+lisser = true
+
+# ------------------------------------------------------------------ coûts fixes ($/an, hypothèses)
+[fixes]
+assurance = { libelle = "Assurance (taxe incluse)", valeur = 6000, fourchette = [2000, 12000], qualite = "estime", note = "hypothèse : dépend de la valeur assurée, des pilotes et de l'usage ; au Québec, la prime porte une taxe de 9 % non récupérable (pas de TPS/TVQ) : saisir la prime taxe comprise (à vérifier)" }
+hangar = { libelle = "Hangar ou parking", valeur = 5000, fourchette = [0, 10000], qualite = "estime", note = "hypothèse : 0 si l'avion reste dehors" }
+inspection_annuelle = { libelle = "Inspection annuelle", valeur = 3500, fourchette = [2000, 6000], qualite = "estime", note = "hypothèse : pièces courantes comprises" }
+modernisation = { libelle = "Petites modernisations (enveloppe annuelle)", valeur = 2000, fourchette = [0, 5000], qualite = "estime", note = "enveloppe chaque année pour de petits ajouts et mises à niveau (équipement de cabine, prises USB, petit matériel avionique…), en plus des travaux prévus à l'achat ; compté dans les deux modes (H36, 06/12/2026)" }
+
+
+# Gestion (H31, 06/12/2026) : coût horaire × heures par mois × 12
+[fixes.gestion]
+libelle = "Gestion (dispatch, secrétariat…)"
+taux_horaire = { valeur = 30, fourchette = [0, 80], qualite = "estime", note = "hypothèse : temps de gestion payé au prix du marché" }
+heures_mois = { valeur = 4, fourchette = [0, 60], qualite = "estime", note = "hypothèse : 1 h par semaine au plus (réservations, suivi de l'entretien, facturation) ≈ 4 h par mois (H37, 06/12/2026)" }
+qualite = "estime"
+note = "temps de gestion valorisé au prix du marché, même s'il est fait bénévolement"
+# Licences et abonnements (H32) : sous-postes, la page permet d'en ajouter
+[fixes.licences_abonnements]
+libelle = "Licences et abonnements"
+qualite = "estime"
+note = "hypothèses ; à remplacer par les factures"
+postes = []
+
+# ------------------------------------------------------------------ capital
+[capital]
+mode = "deja"
+valeur_marchande = { valeur = 45000, qualite = "estime", note = "hypothèse : valeur marchande si l'avion est déjà acheté" }
+depreciation_pct = { valeur = 1.0, qualite = "estime", note = "hypothèse : un avion entretenu perd peu de valeur ; % par an" }
+cout_opportunite_pct = { valeur = 5.0, qualite = "estime", note = "hypothèse : rendement espéré d'un placement" }
+# fonds_reserve = { valeur = 0, qualite = "mesure", note = "avion déjà acheté : argent déjà mis de côté pour les révisions" }   # facultatif
+
+[acquisition]
+# Provenance → taxes sur le prix : qc_particulier (aucune) · qc_entreprise (TPS + TVQ) · autre_province (TPS ; TVQ due à l'entrée
+# si l'acheteur n'est pas inscrit, à confirmer) · etats_unis / europe (TPS + TVQ à la douane). Améliorations et frais :
+# taxés par défaut ; « tps = false », « tvq = false » ou « taxable = false » sur la ligne (H18-H19, 06/12/2026).
+provenance = "qc_entreprise"
+acheteur_inscrit = true   # inscrit aux taxes (TPS/TVQ) et avion à usage commercial : taxes récupérables, à avancer ; sinon elles sont un coût
+ameliorations = []
+
+[[acquisition.taxes]]
+cle = "tps"
+libelle = "TPS"
+taux_pct = 5.0
+recuperable = true
+qualite = "reference"
+note = "taux fédéral de 5 % (Agence du revenu du Canada) ; récupérable si l'acheteur est inscrit et l'avion sert à une activité commerciale : à valider avec le comptable"
+
+[[acquisition.taxes]]
+cle = "tvq"
+libelle = "TVQ"
+taux_pct = 9.975
+recuperable = true
+qualite = "reference"
+note = "taux du Québec de 9,975 % (Revenu Québec) ; récupérable aux mêmes conditions : à valider avec le comptable"
+
+[financement]
+prix_achat = { valeur = 45000, qualite = "estime", note = "prix d'exemple" }
+annee_achat = { valeur = 0, qualite = "estime", note = "facultatif ; 0 = non précisée" }
+emprunt = { valeur = 0, fourchette = [0, 250000], qualite = "estime", note = "montant d'exemple ; 0 = payé comptant" }
+taux_pct = { valeur = 7.0, fourchette = [3, 12], qualite = "estime", note = "taux d'exemple ; à demander à votre prêteur" }
+duree_ans = { valeur = 10, fourchette = [3, 20], qualite = "estime", note = "durée du prêt" }
+
+[amortissement]
+dpa_taux_pct = { valeur = 25, qualite = "reference", note = "catégorie 9 de la DPA (aéronefs), solde dégressif (Agence du revenu du Canada) ; à valider avec le comptable" }
+dpa_demi_annee = { valeur = true, note = "règle de la demi-année la 1re année (à valider)" }
+horizon_ans = { valeur = 10, fourchette = [3, 20], qualite = "estime", note = "durée de détention envisagée" }
+
+# ------------------------------------------------------------------ revenus
+[revenus]
+tarif_moyen_ht = { valeur = 0, qualite = "estime", note = "hypothèse : tarif de l'heure hors taxes, sans carburant" }

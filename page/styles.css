@@ -201,7 +201,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible,summary:focus-
 .tile.main{background:color-mix(in srgb,var(--series-1) 10%,var(--surface-1))}
 .tile .mise{font-size:14.5px;color:var(--text-secondary);margin-top:6px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .tile .mise span{display:inline-flex;align-items:center;gap:4px}
-.tile .mise b{color:var(--text-primary)}
+.tile .mise b{color:var(--text-primary);white-space:nowrap}
+.tile .mise .txr{display:inline}
 .pot{margin:10px 0 0;font-size:15px;color:var(--text-secondary);display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:none}
 .pot b{color:var(--text-primary);font-variant-numeric:tabular-nums}
 
@@ -385,14 +386,14 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .lrow.tot{border-bottom:0;border-top:2px solid var(--border);margin-top:4px;padding-top:10px}
 .lrow.tot .elab,.lrow.tot .mt{font-weight:700}.lrow.tot2{border-bottom:0;color:var(--text-secondary);font-size:14px}.lrow.tot2 .mt{font-weight:500}
 .bhd{display:flex;align-items:center;gap:10px;padding:10px 0 8px;border-bottom:1px solid var(--border)}
-.bhd .bt{border:0;background:none;padding:4px 0;font:inherit;font-weight:650;font-size:15px;color:var(--text-primary);cursor:pointer;display:flex;align-items:center;gap:8px;min-height:32px}
+.bhd .bt{min-width:0;text-align:left;border:0;background:none;padding:4px 0;font:inherit;font-weight:650;font-size:15px;color:var(--text-primary);cursor:pointer;display:flex;align-items:center;gap:8px;min-height:32px}
 .bhd .bt::before{content:"▶";display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;
   font-size:11px;line-height:1;color:var(--series-1);background:color-mix(in srgb,var(--series-1) 16%,transparent);border:1px solid color-mix(in srgb,var(--series-1) 45%,transparent);
   transform:rotate(90deg);transition:transform .15s var(--ease-out)}
 .acqb.ferme .bhd .bt::before{transform:none}
 @media (hover:hover) and (pointer:fine){.bhd .bt:hover::before{background:color-mix(in srgb,var(--series-1) 28%,transparent)}}
 .acqb.ferme .bbody{display:none}.acqb.ferme .bhd{border-bottom:0}.acqb.ferme{padding-bottom:0}
-.bhd .bsum{margin-left:auto;color:var(--text-secondary);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.bhd .bsum{margin-left:auto;white-space:nowrap;color:var(--text-secondary);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
 .bhd .bsum b{color:var(--text-primary)}
 .bhd .bdet{font-weight:400;color:var(--text-secondary);font-size:14px}
 .acqb:not(.ferme) .bsum{display:none}
@@ -519,6 +520,9 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;gap:4px 10px}
   .erow .el{grid-column:1/-1}
   .erow .ev{grid-column:1}
+  .erow .ev input{min-width:88px}
+  .bhd .bt{display:block;position:relative;padding-left:34px}.bhd .bt::before{position:absolute;left:0;top:calc(50% - 13px)}.bhd .bdet{display:block}
+  #t-pret td{white-space:nowrap}
   .erow .re{grid-column:2;grid-row:2}
   .erow .re input{width:80px!important}
   .erow .er{grid-column:1/-1;grid-row:3}

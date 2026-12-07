@@ -61,6 +61,7 @@ Dans la page, tout se règle aussi à la main ; « Valeurs de départ » revient
 | `page/*.js` | L'interface : `base.js` (fiche, formats, glossaire), `interface.js` (info-bulles, curseurs, onglets), `graphiques.js`, `editeurs.js` (saisie des valeurs), `rapport.js` (rapport imprimé d'une page), `demarrage.js` |
 | `public/index.html` | La page de la fiche d'exemple |
 | `tests/` | Recette : un oracle écrit indépendamment refait chaque calcul et le compare à `calcul/moteur.js` |
+| `tests/limites/` | Deux fiches de cas limites (montants énormes, libellés longs, listes vides) pour vérifier la mise en page |
 
 ## Tests
 

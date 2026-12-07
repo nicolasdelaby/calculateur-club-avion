@@ -80,9 +80,9 @@ const champ = (n, get, set) => { n.addEventListener("input", () => { if (n.value
 document.querySelectorAll("#usure-rows input[data-u]").forEach(b => b.onchange = () => { P.ustx[b.dataset.u][b.dataset.f] = b.checked; draw(); });   // TPS / TVQ sur la part usée
 document.querySelectorAll("#p-capital .bt").forEach(b => b.onclick = () => { FERME[b.dataset.b] = !FERME[b.dataset.b]; draw(); });
 id("apport-n").addEventListener("input", e => { const x = lire(e.target); if (x == null) return; P.apport = x; draw(); });
-id("apport-n").addEventListener("change", e => { if (!e.target.classList.contains("bad")) return; marque(e.target, false); e.target.value = P.apport; });
+id("apport-n").addEventListener("change", e => { if (!e.target.classList.contains("bad")) return; marque(e.target, false); e.target.value = Math.round(P.apport); });
 id("apport-r").addEventListener("input", e => { P.apport = +e.target.value; id("apport-n").value = P.apport; draw(); });
-id("apport-back").onclick = () => { P.apport = DEFAUT.apport; id("apport-n").value = P.apport; draw(); };
+id("apport-back").onclick = () => { P.apport = DEFAUT.apport; id("apport-n").value = Math.round(P.apport); draw(); };
 const propTxt = k => { const p = propV(k); return k === "annee" ? String(p || "inconnue") : fmtN(p || 0); };
 function erow(o){
   const [min, max] = bornes(o.k), step = ["duree","horizon"].includes(o.k) ? 1 : pasDe(min, max), i = kid(o.k);
@@ -385,7 +385,7 @@ function drawCapital(){
     exemple: a.tx.filter(t => t.recup).map(t => `${t.lib} : ${String(t.taux).replace(".", ",")} % de ${nf0.format(t.b)} $ = ${nf0.format(t.mt)} $`).join("\n"),
     source: "Récupérables si l'acheteur est inscrit aux taxes : à valider avec le comptable."}, "Taxes à avancer")}</div>
       <div class="val">${nf0.format(a.taxesAvance)} $</div>
-      <div class="mise"><span>remboursées ensuite · ${a.tx.filter(t => t.recup && t.mt).map(t => `${t.lib} <b>${nf0.format(t.mt)} $</b>`).join(" · ")}</span></div></div>` : "");
+      <div class="mise"><span class="txr">remboursées ensuite · ${a.tx.filter(t => t.recup && t.mt).map(t => `${t.lib} <b>${nf0.format(t.mt)} $</b>`).join(" · ")}</span></div></div>` : "");
   }
   drawUsure(c, ach);
   id("apport-bloc").hidden = !ach; id("fin-head").hidden = !ach;
@@ -398,7 +398,7 @@ function drawCapital(){
     id("sec-capital").hidden = !ach; }
   if (ach) {
     const n = id("apport-n"), r = id("apport-r"), tot = a.cout || 1, pa = Math.min(1, (P.apport || 0) / tot);
-    if (document.activeElement !== n) n.value = P.apport;
+    if (document.activeElement !== n) n.value = Math.round(P.apport);   // affichage au dollar ; le calcul garde la valeur exacte
     r.max = Math.max(1000, Math.ceil(a.cout / 1000) * 1000); r.value = Math.min(P.apport, +r.max);
     id("apport-back").hidden = P.apport === DEFAUT.apport;
     id("apport-i").innerHTML = I({titre: "Apport", quoi: "L'argent mis dans le projet sans emprunter. Le reste du coût total d'acquisition est emprunté.",
@@ -481,7 +481,7 @@ function drawUsure(c, ach){
     val(id(k + "-n"), P[k]); val(id(c + "-c"), P[ck]); val(id(k + "-t"), ih); id(c + "-u").textContent = cad ? "$" : "$ US";
     const pct = P[k] == null || !ih ? null : Math.min(1, P[k] / ih);
     if (!id(k + "-lab").innerHTML) { id(k + "-lab").innerHTML = `h depuis la révision (${k === "smoh" ? T("SMOH") : T("TSO")})`; id(k + "-tlab").innerHTML = `${T("TBO")} : révision toutes les`; }
-    id(k + "-sur").textContent = pct == null ? "" : `· ${Math.round(pct * 100)} % usé`;
+    id(k + "-sur").textContent = pct == null ? "" : P[k] > ih ? `· dépassé de ${nf0.format(P[k] - ih)} h` : `· ${Math.round(pct * 100)} % usé`;
     id(k + "-mt").textContent = P[k] == null ? "—" : nf0.format(mt) + " $";
     TXK.forEach(t => { id(k + "-" + t).checked = !!P.ustx[c][t]; id(k + "-" + t).closest("label").style.visibility = ach ? "" : "hidden"; });
     const mod = (P[k] ?? null) !== (DEFAUT[k] ?? null) || P[ck] !== DEFAUT[ck] || (P[tk] ?? HEL_H) !== (DEFAUT[tk] ?? HEL_H) || TXK.some(t => P.ustx[c][t] !== DEFAUT.ustx[c][t]);
