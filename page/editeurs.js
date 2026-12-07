@@ -452,7 +452,7 @@ function drawCapital(){
   }
 }
 id("pret-det").addEventListener("toggle", () => drawCapital());
-[["c-conso", "galH"], ["c-prixl", "prixGal"]].forEach(([i, k]) => { const e = id(i); e.value = P[k];
+[["c-conso", "galH"], ["c-prixl", "prixL"]].forEach(([i, k]) => { const e = id(i); e.value = P[k];
   e.addEventListener("input", () => { const x = lire(e); if (x == null) return; P[k] = x; draw(); });
   e.addEventListener("change", () => { if (!e.classList.contains("bad")) return; marque(e, false); e.value = P[k]; }); });
 document.querySelectorAll("#mode-btn button").forEach(b => b.onclick = () => { P.mode = b.dataset.m; buildEditors(); draw(); });

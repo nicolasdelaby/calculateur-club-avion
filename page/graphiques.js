@@ -92,7 +92,7 @@ function niveaux(c, h = P.H){
 }
 // le modèle reste à sec (H58) ; le carburant ne sert qu'à afficher le tarif carburant compris, sous le curseur
 const carbH = () => 0;
-const carbSaisi = () => carbParH(P.galH, P.prixGal);
+const carbSaisi = () => carbParH(P.galH, P.prixL);
 let HS = null, PSUG = null;      // H56 : heures choisies dans la bande du haut (null = heures prévues)
 function drawPrix(){
   const hPrev = Math.min(1000, Math.max(50, Math.round(P.H / 50) * 50)), HSel = HS ?? hPrev, Hr = HS ?? P.H;
@@ -102,8 +102,8 @@ function drawPrix(){
   { const k = carbSaisi(), src = [carb.consommation_l_h, carb.prix_l].map(x => x && typeof x === "object" ? x.source || x.note : "").filter(Boolean);
     id("carb-lab").innerHTML = `À titre indicatif${I("Le carburant est payé par le membre : il n'entre dans aucun calcul de la page, qui reste à sec. Ces champs servent seulement à comparer avec les tarifs « carburant compris » (wet).", "À titre indicatif")}`;
     id("carb-res").innerHTML = k > 0 ? `<span>carburant <b class="k">${nf1.format(k)} $</b>/h</span><span>tarif carburant compris <b>${nf0.format(P.t + k)} $</b>/h</span>${I({titre: "Tarif carburant compris", quoi: "Le tarif proposé, plus le carburant de l'heure au prix coûtant.",
-      calcul: `Carburant = gallons par heure × prix du gallon${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) + " (prix taxes comprises, ramené hors taxes)" : ""}. 1 gal US = ${nfp.format(GAL)} L : ${nf2.format(P.prixGal / GAL)} $ le litre.`,
-      exemple: `${nfp.format(P.galH)} gal/h × ${nf2.format(P.prixGal)} $/gal${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf1.format(k)} $ ; ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
+      calcul: `Carburant = gallons par heure × ${nfp.format(GAL)} L × prix du litre${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) + " (prix taxes comprises, ramené hors taxes)" : ""}. ${nfp.format(P.galH)} gal/h = ${nf1.format(P.galH * GAL)} L/h.`,
+      exemple: `${nf1.format(P.galH * GAL)} L/h × ${nf2.format(P.prixL)} $/L${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf1.format(k)} $ ; ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
       ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}` : ""; }
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
   id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par niveau (couleurs des tuiles du dessus) et le marché en gris.`, "Tarif proposé")}`;

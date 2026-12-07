@@ -20,7 +20,7 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
   const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
     `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
   id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
-id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.58`;
+id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.59`;
 
 // ---------- curseurs ----------
 const rt = id("r-t");
@@ -28,7 +28,7 @@ function syncCtl(){ [["m-n","m-r","mb"],["hp-n","hp-r","hp"]].forEach(([n, r, ke
     id(n).value = +P[key].toFixed(2); if (+id(r).max < P[key]) id(r).max = P[key]; id(r).value = P[key]; });
   if (CAPA) [["c-m","cm"],["c-x","cx"],["c-j","cj"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
   if (AVEC_PT) [["c-b","bl"],["c-f","pfs"],["c-r","rep"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
-  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); id("c-conso").value = P.galH; id("c-prixl").value = P.prixGal; document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
+  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); id("c-conso").value = P.galH; id("c-prixl").value = P.prixL; document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
 // taux de marge (% des coûts fixes + variables, hors investissement ; H54) et tarif : deux poignées pour un même prix
 const coutRevient = () => calc(P.H, P.t).coutH;     // H54 (06/12/2026) : marge sur coûts fixes + variables, hors investissement
 function syncTm(from){ const tm = (P.t / coutRevient() - 1) * 100;

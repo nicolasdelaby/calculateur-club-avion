@@ -124,10 +124,10 @@ function creerMoteur(F){
   const REGIME = F.conventions.regime;
   const carb = F.variables.carburant;
   // carburant : payé par le membre, hors des comptes ; affiché seulement (tarif carburant compris), saisi dans l'onglet 4
-  // saisie en gallons US (usage aviation) ; la fiche reste en litres
+  // consommation saisie en gallons US (usage aviation), prix au litre (affiché à la pompe) ; la fiche reste en litres
   const GAL = 3.785411784;
-  const carbParH = (galH, prixGal) => (galH || 0) * (prixGal || 0) / (carb.prix_ttc ? TAXES : 1);
-  DEFAUT.galH = Math.round((v(carb.consommation_l_h) || 0) / GAL * 10) / 10; DEFAUT.prixGal = Math.round((v(carb.prix_l) || 0) * GAL * 100) / 100;
+  const carbParH = (galH, prixL) => (galH || 0) * GAL * (prixL || 0) / (carb.prix_ttc ? TAXES : 1);
+  DEFAUT.galH = Math.round((v(carb.consommation_l_h) || 0) / GAL * 10) / 10; DEFAUT.prixL = v(carb.prix_l) || 0;
   const CARB_H = v(carb.consommation_l_h) * v(carb.prix_l) / (carb.prix_ttc ? TAXES : 1);
   const HUILE = !!F.variables.huile;
   const EXIGE100 = !!F.inspections.exigee_100h, LISSER = !!F.inspections.lisser;
