@@ -536,6 +536,17 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .apf+.apf{margin-top:22px;padding-top:18px;border-top:1px solid var(--grid)}
 .apf .lab-sec{margin-bottom:10px}
 
+/* plus calme (07/12/2026, étape 5) : un bloc replié est une ligne, pas une carte dans la carte ;
+   ouvert, il garde son fond teinté mais un bord neutre. Deux niveaux de titres seulement :
+   titre de section 16 px gras, titre de bloc 15 px demi-gras. */
+.acqb.ferme,.acqb.fxg.ferme{border-color:transparent transparent var(--grid);border-radius:0;background:none;margin-bottom:0}
+.acqb[data-b]:not(.ferme),.acqb.fxg:not(.ferme){border-color:var(--border)}
+.acqb.ferme+.acqb:not(.ferme),.acqb:not(.ferme)+.acqb{margin-top:10px}
+.vsec,.lab-sec,#cout-h>.lab,#pret-det>summary,details.pli>summary{font-size:16px;font-weight:700;color:var(--text-primary)}
+.vsec{border-bottom-width:1px}.vsec .vst b{font-size:16px}
+.bhd .bt{font-weight:600}
+.acqb.ferme .bhd{padding:4px 0 2px}
+#acq-total.acq-tot.tiles{margin-top:14px}
 /* ---------- téléphone ---------- */
 @media (max-width:760px){
   .viz-root{padding:16px 12px 40px}
