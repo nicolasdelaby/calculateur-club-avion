@@ -481,7 +481,7 @@ table.mbr tr.cur{background:color-mix(in srgb,var(--series-1) 12%,transparent)}t
 .cvx{display:grid;grid-template-columns:minmax(170px,210px) 1fr;gap:24px;align-items:stretch}.cvx>.tile{display:flex;flex-direction:column;justify-content:center}.cvx>.tile .val{font-size:30px}.cvx>.tile{border-top:4px solid var(--neutral)}
 .ph-sc.strip{grid-template-columns:repeat(10,1fr);row-gap:6px;column-gap:4px;margin-top:8px}
 .ph-sc.strip button{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:4px 6px;border-radius:8px}
-@media (hover:hover) and (pointer:fine){.ph-sc.strip button:hover{background:color-mix(in srgb,var(--series-1) 9%,transparent)}}.ph-sc.strip button:focus-visible{outline:2px solid var(--series-1)}
+@media (hover:hover) and (pointer:fine){.ph-sc.strip button:hover{background-color:color-mix(in srgb,var(--series-1) 9%,transparent)}}.ph-sc.strip button:focus-visible{outline:2px solid var(--series-1)}
 .lk{all:unset;cursor:pointer;font-size:13px;font-weight:500;color:var(--series-1);text-decoration:underline;margin-left:10px}
 .ph-sc.strip .x{font-size:17px}
 .ph-sc.strip .on{background:color-mix(in srgb,var(--series-1) 18%,transparent)}.ph-sc.strip .h{white-space:nowrap}.ph-sc.strip .pv .h::after{content:" ●";font-size:9px;vertical-align:1px;color:var(--series-1);white-space:nowrap}
@@ -641,9 +641,12 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .capa-res{margin-top:4px;font-size:15px;color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
 .capa-res b{color:var(--text-primary);font-variant-numeric:tabular-nums}
 /* bande des coûts : code couleur de la capacité (sous / optimale / sur) */
-.ph-sc.strip button.cap-sous{box-shadow:inset 0 -3px 0 var(--st-warn)}
-.ph-sc.strip button.cap-opt{box-shadow:inset 0 -3px 0 var(--st-good)}
-.ph-sc.strip button.cap-sur{box-shadow:inset 0 -3px 0 var(--st-crit)}
+/* états de capacité : couleur + motif (07/12/2026, WCAG) — sous : tirets ; optimale : trait plein ; sur : double trait */
+.ph-sc.strip button.cap-sous,.cap-leg .sw.cap-sous{background-image:repeating-linear-gradient(90deg,var(--st-warn) 0 5px,transparent 5px 8px);background-size:100% 3px;background-position:0 100%;background-repeat:no-repeat}
+.ph-sc.strip button.cap-opt,.cap-leg .sw.cap-opt{background-image:linear-gradient(var(--st-good),var(--st-good));background-size:100% 3px;background-position:0 100%;background-repeat:no-repeat}
+.ph-sc.strip button.cap-sur,.cap-leg .sw.cap-sur{background-image:linear-gradient(var(--st-crit),var(--st-crit)),linear-gradient(var(--st-crit),var(--st-crit));background-size:100% 2px,100% 2px;background-position:0 100%,0 calc(100% - 4px);background-repeat:no-repeat}
+.cap-leg .sw.cap-sous,.cap-leg .sw.cap-opt,.cap-leg .sw.cap-sur{width:16px;height:6px;border-radius:0;background-color:transparent}
+table.mbr td b{white-space:nowrap}table.mbr td .ic-st{font-size:12px;margin-right:4px}
 .cap-leg{display:inline-flex;flex-wrap:wrap;gap:4px 12px;margin-left:auto;font-size:13px;font-weight:500;color:var(--text-secondary)}
 .cap-leg span{display:inline-flex;align-items:center;gap:5px}
 .cap-leg .sw{width:14px;height:4px;border-radius:2px}
@@ -1192,7 +1195,7 @@ function creerMoteur(F){
     ["horizon","Durée de détention","ans",["amortissement","horizon_ans"],"amo"],
     ["hmaint","Heures non facturées (entretien, essais, convoyage vers l'atelier)","h/an",["utilisation","heures_maintenance"],"tech"],
     ["hsup","Heures non facturées supplémentaires (marge, vols offerts)","h/an",["utilisation","heures_non_facturees_sup"],"tech"],
-    ["ratio","Rapport tach ÷ Hobbs","h",["utilisation","rapport_tach_hobbs"],"tech"],
+    ["ratio","Rapport tach ÷ Hobbs","",["utilisation","rapport_tach_hobbs"],"tech"],
     ["hmois","Vidange au plus tard tous les","mois",["variables","huile","intervalle_mois"],"var"],
     ["hfil","Filtre à huile","$",["variables","huile","filtre"],"var"],
     ["hmo","Main-d'œuvre par vidange","$",["variables","huile","main_oeuvre"],"var"],
@@ -1841,10 +1844,10 @@ function drawPrix(){
   // H60 (06/12/2026) : heures par membre et par an pour atteindre chaque niveau au prix proposé, selon le nombre de membres
   { const lv = nv.filter(r => r.k !== "plancher"), base = Array.from({length: 7}, (_, i) => 20 + i * 5), mbs = [...new Set(base.concat(Math.round(P.mb)))].sort((a, b) => a - b);
     const cel = (s, n) => { if (!isFinite(s)) return `<td class="no">jamais</td>`; const h = Math.max(0, s) / n, ok = h <= P.hp + 1e-9;
-      return `<td class="${ok ? "ok" : "ko"}" title="${nf1.format(h / 12)} h par mois"><b>${nf1.format(h)} h</b></td>`; };
+      return `<td class="${ok ? "ok" : "ko"}" title="${nf1.format(h / 12)} h par mois · ${ok ? "au rythme actuel" : "plus qu'aujourd'hui"}"><b><span class="ic-st" aria-hidden="true">${ok ? "✓" : "↑"}</span>${nf1.format(h)} h</b></td>`; };   // pas la couleur seule
     id("mbr-titre").innerHTML = `Levier : heures par membre et par an, au tarif proposé <small class="sub">(${nf0.format(P.t)} $)</small>${I({titre: "Levier : heures par membre et par an", quoi: "Combien chaque membre doit voler dans l'année pour que l'avion atteigne chaque niveau, au tarif proposé. Survoler une case : l'équivalent par mois.",
         calcul: "Heures par an pour atteindre le niveau au tarif proposé ÷ nombre de membres.", exemple: lv.length && isFinite(lv[lv.length - 1].s) ? `${lv[lv.length - 1].lab} : ${nf0.format(lv[lv.length - 1].s)} h ÷ 20 membres = ${nf1.format(lv[lv.length - 1].s / 20)} h chacun.` : "",
-        source: `En vert : au plus ${nf1.format(P.hp)} h par membre, le rythme actuel de la fiche. En rouge : il faudrait voler plus qu'aujourd'hui.`}, "Heures par membre")}`;
+        source: `✓ en vert : au plus ${nf1.format(P.hp)} h par membre, le rythme actuel de la fiche. ↑ en rouge : il faudrait voler plus qu'aujourd'hui.`}, "Heures par membre")}`;
     id("t-mbr").innerHTML = `<thead><tr><th>Membres</th>${lv.map(r => `<th><i class="sw" style="background:var(${r.col});margin-right:6px"></i>${r.lab}</th>`).join("")}</tr></thead><tbody>` +
       mbs.map(n => `<tr class="${n === Math.round(P.mb) ? "cur" : ""}"><th>${n}${n === Math.round(P.mb) ? ` <small>aujourd'hui</small>` : ""}</th>${lv.map(r => cel(r.s, n)).join("")}</tr>`).join("") + "</tbody>"; }
   // curseur du prix : bornes autour des repères, et un trait de couleur par niveau (et le marché)
@@ -1854,7 +1857,7 @@ function drawPrix(){
     id("r-marks").innerHTML = pts.map(x => `<i style="left:${(x.p - lo) / (hi - lo) * 100}%;background:var(${x.col})" title="${esc(x.lab)} : ${nf0.format(x.p)} $"></i>`).join(""); }
   // H56 (06/12/2026) : en haut, coût variable puis coût d'exploitation 50 → 1 000 h ; un clic sur une case fixe les heures des prix minimum
   const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50), SC = seuilsCap();
-  const legCap = SC ? `<span class="cap-leg">${Object.values(ETAT_CAP).map(([l, col]) => `<span><i class="sw" style="background:var(${col})"></i>${l}</span>`).join("")}${I(
+  const legCap = SC ? `<span class="cap-leg">${Object.entries(ETAT_CAP).map(([k, [l]]) => `<span><i class="sw cap-${k}" aria-hidden="true"></i>${l}</span>`).join("")}${I(
     `Selon les heures demandées par an, avec les réglages de « capacité maximum » plus bas.\nSous-capacité : l'avion a de la place, même les fins de semaine${AVEC_PT ? ` (sous ≈ ${nf0.format(SC.we)} h)` : ""}.\nCapacité optimale : ${AVEC_PT ? "les fins de semaine sont pleines et la semaine prend le relais ; quelques heures se perdent déjà (membres refusés qui ne reportent pas)" : "80 % de la capacité et plus"}.\nSur-capacité : plus que la capacité maximum (${nf0.format(SC.cap)} h) ; les heures en trop sont perdues.`, "Capacité")}</span>` : "";
   id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
       calcul: "Coûts fixes ÷ heures facturées + coût variable.", exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $.`,
@@ -2776,7 +2779,7 @@ function drawUsure(c, ach){
     const pct = P[k] == null || !ih ? null : Math.min(1, P[k] / ih);
     if (!id(k + "-lab").innerHTML) { id(k + "-lab").innerHTML = `h depuis la révision (${k === "smoh" ? T("SMOH") : T("TSO")})`; id(k + "-tlab").innerHTML = `${T("TBO")} : révision toutes les`; }
     id(k + "-sur").textContent = pct == null ? "" : P[k] > ih ? `· dépassé de ${nf0.format(P[k] - ih)} h` : `· ${Math.round(pct * 100)} % usé`;
-    id(k + "-mt").textContent = P[k] == null ? (ach ? "—" : "") : nf0.format(mt) + " $";
+    id(k + "-mt").innerHTML = P[k] == null ? (ach ? `<span class="muted">à saisir</span>` : "") : nf0.format(mt) + " $";
     TXK.forEach(t => { id(k + "-" + t).checked = !!P.ustx[c][t]; id(k + "-" + t).closest("label").style.visibility = ach ? "" : "hidden"; });
     const mod = (P[k] ?? null) !== (DEFAUT[k] ?? null) || P[ck] !== DEFAUT[ck] || (P[tk] ?? HEL_H) !== (DEFAUT[tk] ?? HEL_H) || TXK.some(t => P.ustx[c][t] !== DEFAUT.ustx[c][t]);
     id(k + "-back").hidden = !mod; id("row-us-" + k).classList.toggle("mod", mod);

@@ -53,7 +53,7 @@ function creerMoteur(F){
     ["horizon","Durée de détention","ans",["amortissement","horizon_ans"],"amo"],
     ["hmaint","Heures non facturées (entretien, essais, convoyage vers l'atelier)","h/an",["utilisation","heures_maintenance"],"tech"],
     ["hsup","Heures non facturées supplémentaires (marge, vols offerts)","h/an",["utilisation","heures_non_facturees_sup"],"tech"],
-    ["ratio","Rapport tach ÷ Hobbs","h",["utilisation","rapport_tach_hobbs"],"tech"],
+    ["ratio","Rapport tach ÷ Hobbs","",["utilisation","rapport_tach_hobbs"],"tech"],
     ["hmois","Vidange au plus tard tous les","mois",["variables","huile","intervalle_mois"],"var"],
     ["hfil","Filtre à huile","$",["variables","huile","filtre"],"var"],
     ["hmo","Main-d'œuvre par vidange","$",["variables","huile","main_oeuvre"],"var"],

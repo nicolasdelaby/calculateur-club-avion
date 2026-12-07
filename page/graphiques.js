@@ -151,10 +151,10 @@ function drawPrix(){
   // H60 (06/12/2026) : heures par membre et par an pour atteindre chaque niveau au prix proposé, selon le nombre de membres
   { const lv = nv.filter(r => r.k !== "plancher"), base = Array.from({length: 7}, (_, i) => 20 + i * 5), mbs = [...new Set(base.concat(Math.round(P.mb)))].sort((a, b) => a - b);
     const cel = (s, n) => { if (!isFinite(s)) return `<td class="no">jamais</td>`; const h = Math.max(0, s) / n, ok = h <= P.hp + 1e-9;
-      return `<td class="${ok ? "ok" : "ko"}" title="${nf1.format(h / 12)} h par mois"><b>${nf1.format(h)} h</b></td>`; };
+      return `<td class="${ok ? "ok" : "ko"}" title="${nf1.format(h / 12)} h par mois · ${ok ? "au rythme actuel" : "plus qu'aujourd'hui"}"><b><span class="ic-st" aria-hidden="true">${ok ? "✓" : "↑"}</span>${nf1.format(h)} h</b></td>`; };   // pas la couleur seule
     id("mbr-titre").innerHTML = `Levier : heures par membre et par an, au tarif proposé <small class="sub">(${nf0.format(P.t)} $)</small>${I({titre: "Levier : heures par membre et par an", quoi: "Combien chaque membre doit voler dans l'année pour que l'avion atteigne chaque niveau, au tarif proposé. Survoler une case : l'équivalent par mois.",
         calcul: "Heures par an pour atteindre le niveau au tarif proposé ÷ nombre de membres.", exemple: lv.length && isFinite(lv[lv.length - 1].s) ? `${lv[lv.length - 1].lab} : ${nf0.format(lv[lv.length - 1].s)} h ÷ 20 membres = ${nf1.format(lv[lv.length - 1].s / 20)} h chacun.` : "",
-        source: `En vert : au plus ${nf1.format(P.hp)} h par membre, le rythme actuel de la fiche. En rouge : il faudrait voler plus qu'aujourd'hui.`}, "Heures par membre")}`;
+        source: `✓ en vert : au plus ${nf1.format(P.hp)} h par membre, le rythme actuel de la fiche. ↑ en rouge : il faudrait voler plus qu'aujourd'hui.`}, "Heures par membre")}`;
     id("t-mbr").innerHTML = `<thead><tr><th>Membres</th>${lv.map(r => `<th><i class="sw" style="background:var(${r.col});margin-right:6px"></i>${r.lab}</th>`).join("")}</tr></thead><tbody>` +
       mbs.map(n => `<tr class="${n === Math.round(P.mb) ? "cur" : ""}"><th>${n}${n === Math.round(P.mb) ? ` <small>aujourd'hui</small>` : ""}</th>${lv.map(r => cel(r.s, n)).join("")}</tr>`).join("") + "</tbody>"; }
   // curseur du prix : bornes autour des repères, et un trait de couleur par niveau (et le marché)
@@ -164,7 +164,7 @@ function drawPrix(){
     id("r-marks").innerHTML = pts.map(x => `<i style="left:${(x.p - lo) / (hi - lo) * 100}%;background:var(${x.col})" title="${esc(x.lab)} : ${nf0.format(x.p)} $"></i>`).join(""); }
   // H56 (06/12/2026) : en haut, coût variable puis coût d'exploitation 50 → 1 000 h ; un clic sur une case fixe les heures des prix minimum
   const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50), SC = seuilsCap();
-  const legCap = SC ? `<span class="cap-leg">${Object.values(ETAT_CAP).map(([l, col]) => `<span><i class="sw" style="background:var(${col})"></i>${l}</span>`).join("")}${I(
+  const legCap = SC ? `<span class="cap-leg">${Object.entries(ETAT_CAP).map(([k, [l]]) => `<span><i class="sw cap-${k}" aria-hidden="true"></i>${l}</span>`).join("")}${I(
     `Selon les heures demandées par an, avec les réglages de « capacité maximum » plus bas.\nSous-capacité : l'avion a de la place, même les fins de semaine${AVEC_PT ? ` (sous ≈ ${nf0.format(SC.we)} h)` : ""}.\nCapacité optimale : ${AVEC_PT ? "les fins de semaine sont pleines et la semaine prend le relais ; quelques heures se perdent déjà (membres refusés qui ne reportent pas)" : "80 % de la capacité et plus"}.\nSur-capacité : plus que la capacité maximum (${nf0.format(SC.cap)} h) ; les heures en trop sont perdues.`, "Capacité")}</span>` : "";
   id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
       calcul: "Coûts fixes ÷ heures facturées + coût variable.", exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $.`,

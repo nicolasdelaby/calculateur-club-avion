@@ -471,7 +471,7 @@ table.mbr tr.cur{background:color-mix(in srgb,var(--series-1) 12%,transparent)}t
 .cvx{display:grid;grid-template-columns:minmax(170px,210px) 1fr;gap:24px;align-items:stretch}.cvx>.tile{display:flex;flex-direction:column;justify-content:center}.cvx>.tile .val{font-size:30px}.cvx>.tile{border-top:4px solid var(--neutral)}
 .ph-sc.strip{grid-template-columns:repeat(10,1fr);row-gap:6px;column-gap:4px;margin-top:8px}
 .ph-sc.strip button{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:4px 6px;border-radius:8px}
-@media (hover:hover) and (pointer:fine){.ph-sc.strip button:hover{background:color-mix(in srgb,var(--series-1) 9%,transparent)}}.ph-sc.strip button:focus-visible{outline:2px solid var(--series-1)}
+@media (hover:hover) and (pointer:fine){.ph-sc.strip button:hover{background-color:color-mix(in srgb,var(--series-1) 9%,transparent)}}.ph-sc.strip button:focus-visible{outline:2px solid var(--series-1)}
 .lk{all:unset;cursor:pointer;font-size:13px;font-weight:500;color:var(--series-1);text-decoration:underline;margin-left:10px}
 .ph-sc.strip .x{font-size:17px}
 .ph-sc.strip .on{background:color-mix(in srgb,var(--series-1) 18%,transparent)}.ph-sc.strip .h{white-space:nowrap}.ph-sc.strip .pv .h::after{content:" ●";font-size:9px;vertical-align:1px;color:var(--series-1);white-space:nowrap}
@@ -631,9 +631,12 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .capa-res{margin-top:4px;font-size:15px;color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
 .capa-res b{color:var(--text-primary);font-variant-numeric:tabular-nums}
 /* bande des coûts : code couleur de la capacité (sous / optimale / sur) */
-.ph-sc.strip button.cap-sous{box-shadow:inset 0 -3px 0 var(--st-warn)}
-.ph-sc.strip button.cap-opt{box-shadow:inset 0 -3px 0 var(--st-good)}
-.ph-sc.strip button.cap-sur{box-shadow:inset 0 -3px 0 var(--st-crit)}
+/* états de capacité : couleur + motif (07/12/2026, WCAG) — sous : tirets ; optimale : trait plein ; sur : double trait */
+.ph-sc.strip button.cap-sous,.cap-leg .sw.cap-sous{background-image:repeating-linear-gradient(90deg,var(--st-warn) 0 5px,transparent 5px 8px);background-size:100% 3px;background-position:0 100%;background-repeat:no-repeat}
+.ph-sc.strip button.cap-opt,.cap-leg .sw.cap-opt{background-image:linear-gradient(var(--st-good),var(--st-good));background-size:100% 3px;background-position:0 100%;background-repeat:no-repeat}
+.ph-sc.strip button.cap-sur,.cap-leg .sw.cap-sur{background-image:linear-gradient(var(--st-crit),var(--st-crit)),linear-gradient(var(--st-crit),var(--st-crit));background-size:100% 2px,100% 2px;background-position:0 100%,0 calc(100% - 4px);background-repeat:no-repeat}
+.cap-leg .sw.cap-sous,.cap-leg .sw.cap-opt,.cap-leg .sw.cap-sur{width:16px;height:6px;border-radius:0;background-color:transparent}
+table.mbr td b{white-space:nowrap}table.mbr td .ic-st{font-size:12px;margin-right:4px}
 .cap-leg{display:inline-flex;flex-wrap:wrap;gap:4px 12px;margin-left:auto;font-size:13px;font-weight:500;color:var(--text-secondary)}
 .cap-leg span{display:inline-flex;align-items:center;gap:5px}
 .cap-leg .sw{width:14px;height:4px;border-radius:2px}
