@@ -54,7 +54,7 @@ Dans la page, tout se règle aussi à la main ; « Valeurs de départ » revient
 | `calcul/moteur.js` | Le calcul, sans interface : `page.py` l'insère dans la page, la recette le vérifie |
 | `page/gabarit.html` | La structure de la page |
 | `page/styles.css` | L'apparence |
-| `page/*.js` | L'interface : `base.js` (fiche, formats, glossaire), `interface.js` (info-bulles, curseurs, onglets), `graphiques.js`, `editeurs.js` (saisie des valeurs), `demarrage.js` |
+| `page/*.js` | L'interface : `base.js` (fiche, formats, glossaire), `interface.js` (info-bulles, curseurs, onglets), `graphiques.js`, `editeurs.js` (saisie des valeurs), `rapport.js` (rapport imprimé d'une page), `demarrage.js` |
 | `public/index.html` | La page de la fiche d'exemple |
 | `tests/` | Recette : un oracle écrit indépendamment refait chaque calcul et le compare à `calcul/moteur.js` |
 
