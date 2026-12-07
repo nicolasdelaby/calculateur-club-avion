@@ -302,12 +302,12 @@ details>summary{cursor:pointer;color:var(--text-secondary);font-size:15px;paddin
 
 .erow{padding:8px 0;border-bottom:1px solid var(--grid);font-size:15px}
 .erow .el{min-width:0}
-.erow .el input[type=text]{display:inline-block;width:calc(100% - 50px)}
+.erow .el input[type=text]:not([inputmode]){display:inline-block;width:calc(100% - 50px)}
 .erow .elab{font-weight:550}
 .erow .ev{display:flex;align-items:center;gap:6px}
-.erow input[type=number],.erow input[type=text]{width:100%;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);background:var(--surface-0);color:var(--text-primary);border-radius:6px;padding:4px 8px;min-height:36px}
-.erow input[type=number]{text-align:right;min-width:0}
-.erow input[type=text]{font-weight:600;max-width:300px}
+.erow input[inputmode=decimal],.erow input[type=text]:not([inputmode]){width:100%;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);background:var(--surface-0);color:var(--text-primary);border-radius:6px;padding:4px 8px;min-height:36px}
+.erow input[inputmode=decimal]{text-align:right;min-width:0}
+.erow input[type=text]:not([inputmode]){font-weight:600;max-width:300px}
 .erow .u{color:var(--text-secondary);font-size:13px;white-space:nowrap;min-width:34px;flex:none}
 .erow .ev input{flex:1 1 0;min-width:56px}
 input.bad{border-color:var(--bad-ink)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad-ink) 30%,transparent)}
@@ -444,9 +444,9 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .lrow{padding:6px 0;border-bottom:1px solid var(--grid);font-size:15px}
 .lrow .el{display:flex;align-items:center;min-width:0}
 .lrow .elab{font-weight:550}
-.lrow input[type=number],.lrow input[type=text]{width:100%;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);background:var(--surface-0);color:var(--text-primary);border-radius:6px;padding:4px 8px;min-height:36px;min-width:0}
-.lrow input[type=number]{text-align:right}
-.lrow input[type=text]{font-weight:600}
+.lrow input[inputmode=decimal],.lrow input[type=text]:not([inputmode]){width:100%;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);background:var(--surface-0);color:var(--text-primary);border-radius:6px;padding:4px 8px;min-height:36px;min-width:0}
+.lrow input[inputmode=decimal]{text-align:right}
+.lrow input[type=text]:not([inputmode]){font-weight:600}
 .lrow .ev{display:flex;align-items:center;gap:6px}
 .lrow.rev .el{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px}.lrow .hdr .sl{color:var(--text-muted)}.lrow.rev .lt{min-width:150px}.lrow.rev .hdr{flex:1 1 200px;min-width:0;white-space:normal}.lrow.rev .hdr input{width:80px}.lrow.rev .hdr .pct{white-space:nowrap}.lrow .mt .muted{font-weight:500}.lrow.rev .lt{display:flex;align-items:center}
 .lrow .hdr{display:flex;flex-wrap:wrap;white-space:nowrap;align-items:center;gap:6px 8px;font-size:13.5px;color:var(--text-secondary)}.lrow .hdr input{width:96px;flex:none}.lrow .hdr .pct{font-weight:600}

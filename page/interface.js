@@ -11,6 +11,25 @@ const CALCULE = new Set(["H", "Hd", "HP"]);      // recalculés par heures(), pa
 const commeFiche = () => Object.keys(DEFAUT).every(k => CALCULE.has(k) || JSON.stringify(P[k]) === JSON.stringify(DEFAUT[k])) && JSON.stringify(R) === JSON.stringify(R0);
 function sauver(){ clearTimeout(tSauve); tSauve = setTimeout(() => { try {      // rien de changé : rien à garder
   if (commeFiche()) localStorage.removeItem(CLE); else localStorage.setItem(CLE, JSON.stringify({P, R})); } catch (e) {} }, 300); }
+// ---------- montants lisibles (07/12/2026) ----------
+// Les cases de saisie deviennent du texte : « 150 000 » hors saisie, « 150000 » ou « 82,5 » pendant la saisie.
+// .value rend toujours le nombre brut (« 150000 », « 82.5 ») : le reste du code lit les cases comme avant.
+const VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+const nfSaisie = new Intl.NumberFormat("fr-CA", {maximumFractionDigits: 6});
+const brut = s => String(s).replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+function numerise(el){
+  if (el.dataset.num || el.dataset.f === "annee" || el.dataset.k === "annee") return;
+  el.dataset.num = "1"; el.type = "text"; el.autocomplete = "off"; el.spellcheck = false;
+  const affiche = () => { const b = brut(VAL.get.call(el)), x = Number(b);
+    if (document.activeElement !== el && b !== "" && isFinite(x)) VAL.set.call(el, nfSaisie.format(x)); };
+  Object.defineProperty(el, "value", {configurable: true, get(){ return brut(VAL.get.call(el)); }, set(v){ VAL.set.call(el, v); affiche(); }});
+  el.addEventListener("focus", () => VAL.set.call(el, brut(VAL.get.call(el)).replace(".", ",")));
+  el.addEventListener("blur", affiche);
+  affiche(); }
+const numeriseTout = r => r.querySelectorAll && r.querySelectorAll('input[type=number][inputmode=decimal]').forEach(numerise);
+numeriseTout(document);
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return;
+  if (n.matches('input[type=number][inputmode=decimal]')) numerise(n); else numeriseTout(n); }))).observe(document.body, {childList: true, subtree: true});
 // bandeau en bas de l'écran, avec une action (Annuler, Repartir de la fiche) ; disparaît seul
 let tBandeau = 0;
 function bandeau(texte, action, faire, ms = 8000){ const b = id("bandeau"), bt = id("bandeau-b");

@@ -312,12 +312,12 @@ details>summary{cursor:pointer;color:var(--text-secondary);font-size:15px;paddin
 
 .erow{padding:8px 0;border-bottom:1px solid var(--grid);font-size:15px}
 .erow .el{min-width:0}
-.erow .el input[type=text]{display:inline-block;width:calc(100% - 50px)}
+.erow .el input[type=text]:not([inputmode]){display:inline-block;width:calc(100% - 50px)}
 .erow .elab{font-weight:550}
 .erow .ev{display:flex;align-items:center;gap:6px}
-.erow input[type=number],.erow input[type=text]{width:100%;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);background:var(--surface-0);color:var(--text-primary);border-radius:6px;padding:4px 8px;min-height:36px}
-.erow input[type=number]{text-align:right;min-width:0}
-.erow input[type=text]{font-weight:600;max-width:300px}
+.erow input[inputmode=decimal],.erow input[type=text]:not([inputmode]){width:100%;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);background:var(--surface-0);color:var(--text-primary);border-radius:6px;padding:4px 8px;min-height:36px}
+.erow input[inputmode=decimal]{text-align:right;min-width:0}
+.erow input[type=text]:not([inputmode]){font-weight:600;max-width:300px}
 .erow .u{color:var(--text-secondary);font-size:13px;white-space:nowrap;min-width:34px;flex:none}
 .erow .ev input{flex:1 1 0;min-width:56px}
 input.bad{border-color:var(--bad-ink)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad-ink) 30%,transparent)}
@@ -454,9 +454,9 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .lrow{padding:6px 0;border-bottom:1px solid var(--grid);font-size:15px}
 .lrow .el{display:flex;align-items:center;min-width:0}
 .lrow .elab{font-weight:550}
-.lrow input[type=number],.lrow input[type=text]{width:100%;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);background:var(--surface-0);color:var(--text-primary);border-radius:6px;padding:4px 8px;min-height:36px;min-width:0}
-.lrow input[type=number]{text-align:right}
-.lrow input[type=text]{font-weight:600}
+.lrow input[inputmode=decimal],.lrow input[type=text]:not([inputmode]){width:100%;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);background:var(--surface-0);color:var(--text-primary);border-radius:6px;padding:4px 8px;min-height:36px;min-width:0}
+.lrow input[inputmode=decimal]{text-align:right}
+.lrow input[type=text]:not([inputmode]){font-weight:600}
 .lrow .ev{display:flex;align-items:center;gap:6px}
 .lrow.rev .el{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px}.lrow .hdr .sl{color:var(--text-muted)}.lrow.rev .lt{min-width:150px}.lrow.rev .hdr{flex:1 1 200px;min-width:0;white-space:normal}.lrow.rev .hdr input{width:80px}.lrow.rev .hdr .pct{white-space:nowrap}.lrow .mt .muted{font-weight:500}.lrow.rev .lt{display:flex;align-items:center}
 .lrow .hdr{display:flex;flex-wrap:wrap;white-space:nowrap;align-items:center;gap:6px 8px;font-size:13.5px;color:var(--text-secondary)}.lrow .hdr input{width:96px;flex:none}.lrow .hdr .pct{font-weight:600}
@@ -1556,6 +1556,25 @@ const CALCULE = new Set(["H", "Hd", "HP"]);      // recalculés par heures(), pa
 const commeFiche = () => Object.keys(DEFAUT).every(k => CALCULE.has(k) || JSON.stringify(P[k]) === JSON.stringify(DEFAUT[k])) && JSON.stringify(R) === JSON.stringify(R0);
 function sauver(){ clearTimeout(tSauve); tSauve = setTimeout(() => { try {      // rien de changé : rien à garder
   if (commeFiche()) localStorage.removeItem(CLE); else localStorage.setItem(CLE, JSON.stringify({P, R})); } catch (e) {} }, 300); }
+// ---------- montants lisibles (07/12/2026) ----------
+// Les cases de saisie deviennent du texte : « 150 000 » hors saisie, « 150000 » ou « 82,5 » pendant la saisie.
+// .value rend toujours le nombre brut (« 150000 », « 82.5 ») : le reste du code lit les cases comme avant.
+const VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+const nfSaisie = new Intl.NumberFormat("fr-CA", {maximumFractionDigits: 6});
+const brut = s => String(s).replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+function numerise(el){
+  if (el.dataset.num || el.dataset.f === "annee" || el.dataset.k === "annee") return;
+  el.dataset.num = "1"; el.type = "text"; el.autocomplete = "off"; el.spellcheck = false;
+  const affiche = () => { const b = brut(VAL.get.call(el)), x = Number(b);
+    if (document.activeElement !== el && b !== "" && isFinite(x)) VAL.set.call(el, nfSaisie.format(x)); };
+  Object.defineProperty(el, "value", {configurable: true, get(){ return brut(VAL.get.call(el)); }, set(v){ VAL.set.call(el, v); affiche(); }});
+  el.addEventListener("focus", () => VAL.set.call(el, brut(VAL.get.call(el)).replace(".", ",")));
+  el.addEventListener("blur", affiche);
+  affiche(); }
+const numeriseTout = r => r.querySelectorAll && r.querySelectorAll('input[type=number][inputmode=decimal]').forEach(numerise);
+numeriseTout(document);
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return;
+  if (n.matches('input[type=number][inputmode=decimal]')) numerise(n); else numeriseTout(n); }))).observe(document.body, {childList: true, subtree: true});
 // bandeau en bas de l'écran, avec une action (Annuler, Repartir de la fiche) ; disparaît seul
 let tBandeau = 0;
 function bandeau(texte, action, faire, ms = 8000){ const b = id("bandeau"), bt = id("bandeau-b");
