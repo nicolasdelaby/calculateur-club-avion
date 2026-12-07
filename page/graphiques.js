@@ -69,8 +69,8 @@ function niveaux(c, h = P.H){
     expl: {titre: "Tarif minimum d'exploitation", quoi: "Le tarif qui paie l'usure et les frais de l'année : hangar, assurance, annuelle, gestion.",
       calcul: "Coûts variables + coûts fixes ÷ heures.",
       exemple: `${nf1.format(c.varAP)} $ + ${nf0.format(c.fixes)} $ ÷ ${nf0.format(h)} h = ${nf1.format(c.coutH)} $.\n${seuilTxt(nf0.format(c.fixes), c.seuil)}`},
-    cap: {titre: "Tarif minimum capital compris", quoi: "Le tarif qui paie aussi l'avion lui-même : sa dépréciation et l'argent qu'il immobilise. C'est le coût complet.",
-      calcul: "Tarif minimum d'exploitation + coût du capital investi ÷ heures.",
+    cap: {titre: "Tarif minimum investissement compris", quoi: "Le tarif qui paie aussi l'avion lui-même : sa dépréciation et l'argent qu'il immobilise. C'est le coût complet.",
+      calcul: "Tarif minimum d'exploitation + coût de l'investissement ÷ heures.",
       exemple: `${nf1.format(c.coutH)} $ + ${nf0.format(c.capital)} $ ÷ ${nf0.format(h)} h = ${nf1.format(c.coutHcap)} $.\n${seuilTxt(`(${nf0.format(c.fixes)} + ${nf0.format(c.capital)})`, c.seuilCap)}`},
     treso: {titre: "Tarif minimum de trésorerie", quoi: "Le tarif pour que la caisse paie aussi le prêt, intérêts et remboursement : au-dessus, la caisse ne baisse pas.",
       calcul: "Coûts variables + (coûts fixes + paiement du prêt) ÷ heures.",
@@ -82,12 +82,12 @@ function niveaux(c, h = P.H){
     {k:"expl", lab:"Couvrir l'exploitation", col:"--series-1", p:c.coutH, s:c.seuil, tipo: TIPS.expl,
       res: {lab: "marge d'exploitation", v: c.marge, pct: P.t / c.coutH - 1},
       tip:`${GL.seuilExpl}\n${nf1.format(c.varAP)} $ + ${nf0.format(c.fixes)} $ de coûts fixes ÷ ${nf0.format(h)} h = ${nf1.format(c.coutH)} $.\nMarge d'exploitation au tarif : ${sg(r100(c.marge))} par an.`},
-    {k:"cap", lab:"Couvrir le capital", col:"--series-2", p:c.coutHcap, s:c.seuilCap, tipo: TIPS.cap,
+    {k:"cap", lab:"Couvrir l'investissement", col:"--series-2", p:c.coutHcap, s:c.seuilCap, tipo: TIPS.cap,
       res: {lab: "bénéfice", v: c.resultat, pct: P.t / c.coutHcap - 1},
-      tip:`${GL.seuilCap}\n${nf1.format(c.coutH)} $ + ${nf0.format(c.capital)} $ de coût du capital investi ÷ ${nf0.format(h)} h = ${nf1.format(c.coutHcap)} $.\nC'est le coût complet par heure.`}];
+      tip:`${GL.seuilCap}\n${nf1.format(c.coutH)} $ + ${nf0.format(c.capital)} $ de coût de l'investissement ÷ ${nf0.format(h)} h = ${nf1.format(c.coutHcap)} $.\nC'est le coût complet par heure.`}];
   if (f.emprunt) L.push({k:"treso", ctrl:true, lab:"Assurer la trésorerie", col:"--series-3", p:c.prixTreso, s:c.seuilTreso, tipo: TIPS.treso,
     res: {lab: "caisse", v: c.marge - f.paiement_annuel},
-    tip:`${GL.seuilTreso}\n${nf1.format(c.varAP)} $ + (${nf0.format(c.fixes)} $ + ${nf0.format(f.paiement_annuel)} $ de sortie de caisse pour le prêt) ÷ ${nf0.format(h)} h = ${nf1.format(c.prixTreso)} $.\nDont remboursement du capital emprunté : ${nf0.format(c.rembours)} $ par an en moyenne.\nReste en caisse au tarif : ${sg(r100(c.marge - f.paiement_annuel))} par an.`});
+    tip:`${GL.seuilTreso}\n${nf1.format(c.varAP)} $ + (${nf0.format(c.fixes)} $ + ${nf0.format(f.paiement_annuel)} $ de sortie de caisse pour le prêt) ÷ ${nf0.format(h)} h = ${nf1.format(c.prixTreso)} $.\nDont remboursement de l'emprunt : ${nf0.format(c.rembours)} $ par an en moyenne.\nReste en caisse au tarif : ${sg(r100(c.marge - f.paiement_annuel))} par an.`});
   return L;
 }
 const CARB_UI = false;     // H58 (06/12/2026) : modèle sans carburant pour l'instant ; true remet le bouton « Carburant inclus »
@@ -104,25 +104,25 @@ function drawPrix(){
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
   id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par niveau (couleurs des tuiles du dessus) et le marché en gris.`, "Tarif proposé")}`;
   const tm = (P.t / c.coutH - 1) * 100;
-  id("tm-titre").innerHTML = `Taux de marge souhaité (%)${I({titre: "Taux de marge souhaité", quoi: "Ce qu'on ajoute aux coûts fixes + variables (hors coût du capital investi) pour fixer le tarif.",
+  id("tm-titre").innerHTML = `Taux de marge souhaité (%)${I({titre: "Taux de marge souhaité", quoi: "Ce qu'on ajoute aux coûts fixes + variables (hors coût de l'investissement) pour fixer le tarif.",
     calcul: "Tarif proposé = coûts fixes + variables à l'heure × (1 + taux), aux heures prévues.",
     exemple: `${nf1.format(c.coutH)} $ × (1 + ${nfp.format(tm)} %) = ${nf0.format(P.t)} $, à ${nf0.format(P.H)} h par an.`,
-    source: "La marge doit aussi couvrir le coût du capital investi : voir les tarifs minimums."}, "Taux de marge souhaité")}`;
+    source: "La marge doit aussi couvrir le coût de l'investissement : voir les tarifs minimums."}, "Taux de marge souhaité")}`;
   // H55 (06/12/2026) : le prix se choisit entre les planchers (indicateurs) et le marché ; la marge en est le résultat
   // 06/12/2026 : cartes Marge et Bénéfice retirées ; marge, bénéfice et caisse au tarif proposé sont dans les tuiles des tarifs minimums
   // résultats au tarif proposé, sous le curseur : un par tarif minimum, dans sa couleur
   { const lv = niveaux(c, Hr).filter(r => r.res);
-    id("t-res").innerHTML = `<span class="tres-lab">Au tarif proposé${I(`À ${nf0.format(P.t)} $ de l'heure et ${nf0.format(Hr)} h par an.\nMarge d'exploitation : revenus − coûts variables − coûts fixes.\nBénéfice : marge d'exploitation − coût du capital investi.\nCaisse : marge d'exploitation − remboursements du prêt (intérêts et capital).`, "Au tarif proposé")}</span>` +
+    id("t-res").innerHTML = `<span class="tres-lab">Au tarif proposé${I(`À ${nf0.format(P.t)} $ de l'heure et ${nf0.format(Hr)} h par an.\nMarge d'exploitation : revenus − coûts variables − coûts fixes.\nBénéfice : marge d'exploitation − coût de l'investissement.\nCaisse : marge d'exploitation − paiements du prêt (intérêts et remboursement).`, "Au tarif proposé")}</span>` +
       lv.map(r => `<span class="tres-it"><i class="sw" style="background:var(${r.col})"></i>${r.res.lab} <b class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</b>/an</span>`).join(""); }
   const nv = niveaux(c, Hr), M180 = STANDARD ? [] : MT.filter(FILTRES["180"]), med = M180.length ? mediane(M180.map(m => m.tarif)) : NaN;
-  id("min-titre").innerHTML = `Tarif minimum à ${nf0.format(Hr)} h par an${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Le tarif choisi doit au moins couvrir la trésorerie, et viser le capital compris. Le marché donne le plafond.", "Tarif minimum")}${HS != null ? ` <button type="button" class="lk" id="hs-reset">revenir aux heures prévues (${nf0.format(P.H)} h)</button>` : ""}`;
+  id("min-titre").innerHTML = `Tarif minimum à ${nf0.format(Hr)} h par an${wet ? ", carburant compris" : ""}${I("Le plus bas tarif qui couvre chaque niveau, aux heures prévues. Le tarif choisi doit au moins couvrir la trésorerie, et viser à couvrir l'investissement. Le marché donne le plafond.", "Tarif minimum")}${HS != null ? ` <button type="button" class="lk" id="hs-reset">revenir aux heures prévues (${nf0.format(P.H)} h)</button>` : ""}`;
   id("mins").innerHTML = nv.filter(r => r.k !== "plancher").map(r => { const d = P.t - r.p, ok = Math.round(d) >= 0;
       return `<div class="tile mn" style="--c:var(${r.col})"><div class="lab">${r.lab}${I(r.tipo, r.lab)}</div><div class="val">${nf0.format(r.p + C)} $<small>/h</small></div>
       </div>`; }).join("") +
     (isFinite(med) ? `<div class="tile mn" style="--c:var(--text-muted)"><div class="lab">Marché (médiane)${I(`Médiane de ${M180.length} tarifs d'avions comparables${DATE_MAR ? ` relevés le ${DATE_MAR}` : ""}, en $ CA hors taxes, sans carburant. Détail dans l'onglet Marché.`, "Marché")}</div><div class="val">${nf0.format(med + C)} $<small>/h</small></div><div class="mise"><span>le plafond à ne pas dépasser</span></div></div>` : "");
   // H59 (06/12/2026) : prix suggéré = cash-flow positif aux heures retenues, arrondi aux 5 $ au-dessus (capital compris s'il n'y a pas de prêt)
   { const ref = nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap"), sug = Math.ceil(ref.p / 5) * 5; PSUG = sug;
-    id("prix-sug").innerHTML = `<div class="lab">Tarif suggéré${I({titre: "Tarif suggéré", quoi: ref.k === "treso" ? "Le plus bas tarif qui ne fait pas baisser la caisse : elle paie l'usure, les frais de l'année et le prêt (intérêts et remboursement)." : "Pas de prêt : le plus bas tarif qui couvre le capital compris.",
+    id("prix-sug").innerHTML = `<div class="lab">Tarif suggéré${I({titre: "Tarif suggéré", quoi: ref.k === "treso" ? "Le plus bas tarif qui ne fait pas baisser la caisse : elle paie l'usure, les frais de l'année et le prêt (intérêts et remboursement)." : "Pas de prêt : le plus bas tarif qui couvre aussi l'investissement.",
         calcul: `${ref.lab} à ${nf0.format(Hr)} h, arrondi aux 5 $ au-dessus.`, exemple: `${nf1.format(ref.p)} $ → ${nf0.format(sug)} $.`,
         source: "Cliquer une case d'heures en haut pour le recalculer à un autre nombre d'heures."}, "Tarif suggéré")}</div>
       <div class="val">${nf0.format(sug)} $<small>/h</small></div>
@@ -144,7 +144,7 @@ function drawPrix(){
   // H56 (06/12/2026) : en haut, coût variable puis coût d'exploitation 50 → 1 000 h ; un clic sur une case fixe les heures des prix minimum
   const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50);
   id("cv-h").innerHTML = `<div class="lab">Coût variable${I(niveaux(c, Hr)[0].tipo, "Coût variable")}</div><div class="val">${nf1.format(c.varAP)} $<small>/h</small></div><div class="mise"><span>usure seule</span></div>`;
-  id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût du capital investi (ceux-là sont dans « capital compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
+  id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
       calcul: "Coûts fixes ÷ heures facturées + coût variable.", exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $.`,
       source: "Cliquer sur une case pour voir les tarifs minimums, la marge et le bénéfice à ce nombre d'heures ; recliquer pour revenir aux heures prévues (● prévu)."}, "Coût d'exploitation")}</div>
     <div class="ph-sc strip">${hs.map(h => `<button type="button" data-hs="${h}" class="${h === HSel ? "on" : ""}${h === hPrev ? " pv" : ""}" aria-pressed="${h === HSel}"${h === hPrev ? ' title="Heures prévues"' : ""}><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH)} $</span></button>`).join("")}</div>`;
@@ -242,7 +242,7 @@ function drawCout(){
   hr.addEventListener("focus", () => showTTat(hr, tipAt(P.H))); hr.addEventListener("blur", hideTT);
   svg.setAttribute("aria-label", `Coût de l'heure selon les heures facturées par an ; seuils au tarif de ${nf0.format(T)} $${C ? ", carburant compris" : ""} : ` + lv.filter(r => r.k !== "plancher").map(r => `${r.lab} ${isFinite(r.s) ? nf0.format(r.s) + " h" : "jamais"}`).join(", "));
   id("leg-cout").innerHTML = lv.map(r => `<span><i class="line" style="background:var(${r.col})"></i>${r.lab.replace(/^Rentabilité /, "").replace(/^d'e/, "E").replace(/^c/, "C")}</span>`).join("") +
-    `<span><i class="line" style="background:var(--ink-ref)"></i>Tarif</span>` + I(`Coût d'une heure selon les heures facturées par an, à chaque niveau. Plus l'avion vole, moins les coûts fixes et le coût du capital investi pèsent sur chaque heure. Un point marque le seuil : là où la courbe passe sous le tarif. Trait pointillé vertical : heures prévues.`, "Lecture");
+    `<span><i class="line" style="background:var(--ink-ref)"></i>Tarif</span>` + I(`Coût d'une heure selon les heures facturées par an, à chaque niveau. Plus l'avion vole, moins les coûts fixes et le coût de l'investissement pèsent sur chaque heure. Un point marque le seuil : là où la courbe passe sous le tarif. Trait pointillé vertical : heures prévues.`, "Lecture");
 }
 
 // =====================================================================
@@ -271,9 +271,9 @@ const PAS = [-10, -5, 0, 5, 10];
 function drawGrid(){
   const d5 = P.H * 0.05, narrow = id("wrap").clientWidth < 560;
   const hv = dh => volees(P.Hd * (1 + dh / 100)).v;
-  const cells = PAS.slice().reverse().map(dp => PAS.map(dh => calc(hv(dh), P.t * (1 + dp / 100)).resultat));   // v5.2 : capital compris, comme la case Bénéfice
+  const cells = PAS.slice().reverse().map(dp => PAS.map(dh => calc(hv(dh), P.t * (1 + dp / 100)).resultat));   // v5.2 : investissement compris, comme la case Bénéfice
   const max = Math.max(...cells.flat().map(Math.abs));
-  id("grid-titre").innerHTML = `Bénéfice ou perte autour du tarif proposé (par an)${I(`Bénéfice capital compris (marge d'exploitation − coût du capital investi), par an, selon le tarif (lignes) et les heures (colonnes) : ±5 % de membres, convertis en heures facturées (pertes aux pointes déduites). Case encadrée : réglage actuel (${nf0.format(P.H)} h à ${nf0.format(P.t)} $).\n±5 % d'heures ≈ ±${nf0.format(d5)} h ≈ ±${nfp.format(Math.round(d5 / P.hp * 2) / 2)} membre.\nInspections des 100 h ${LISSER ? "lissées (coût réparti à l'heure)" : "comptées par paliers"}.`)}`;
+  id("grid-titre").innerHTML = `Bénéfice ou perte autour du tarif proposé (par an)${I(`Bénéfice investissement compris (marge d'exploitation − coût de l'investissement), par an, selon le tarif (lignes) et les heures (colonnes) : ±5 % de membres, convertis en heures facturées (pertes aux pointes déduites). Case encadrée : réglage actuel (${nf0.format(P.H)} h à ${nf0.format(P.t)} $).\n±5 % d'heures ≈ ±${nf0.format(d5)} h ≈ ±${nfp.format(Math.round(d5 / P.hp * 2) / 2)} membre.\nInspections des 100 h ${LISSER ? "lissées (coût réparti à l'heure)" : "comptées par paliers"}.`)}`;
   const head = `<thead><tr><th class="l">${narrow ? "Tarif ↓ Heures →" : "Tarif ↓ / Heures →"}</th>` + PAS.map(dh => { const h = hv(dh), dpil = P.Hd * dh / 100 / P.hp;
     return `<th>${dh ? sgn(dh) + " %" : "="}<small>${nf0.format(h)} h</small><small>${dh ? sgn(dpil, nfp) + " membres" : "actuel"}</small></th>`; }).join("") + "</tr></thead>";
   const k = narrow ? `<caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--text-muted);padding-top:4px">En milliers de dollars par an (+8,6 = +8 600 $).</caption>` : "";

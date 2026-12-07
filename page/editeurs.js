@@ -295,11 +295,11 @@ function drawEditors(){
       source: "Montants hors taxes : l'exploitant inscrit aux taxes récupère la TPS et la TVQ."}, "Coût variable")}</div>
     <div class="val">${nf1.format(c.varAP * fu)} $<small>/h</small></div><div class="mise"><span>par ${uLab} · entretien <b>${nf1.format(frais * fu)} $</b> · réserves <b>${nf1.format(res * fu)} $</b></span></div></div>
     <div class="tile"><div class="lab">Coûts fixes + variables, à titre indicatif${I({titre: "Coûts fixes + variables", quoi: "Ce que coûte une heure, sans carburant : les coûts fixes de l'onglet précédent répartis sur les heures, plus le coût variable. Plus l'avion vole, plus il baisse.",
-      calcul: `Coûts fixes ÷ heures facturées + coût variable, par ${uLab}. Hors coût du capital investi (onglet Capital).`,
+      calcul: `Coûts fixes ÷ heures facturées + coût variable, par ${uLab}. Hors coût de l'investissement (onglet Achat et financement).`,
       exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 h + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $ par heure de vol.`,
       source: "Les heures prévues viennent de la fiche (membres × heures par membre)."}, "Coûts fixes + variables")}</div>
     <div class="ph-sc">${sc.map(h => `<div><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH * fu)} $<small>/h</small></span></div>`).join("")}</div>
-    <div class="mise"><span>hors coût du capital investi · sans carburant</span></div></div>`;
+    <div class="mise"><span>hors coût de l'investissement · sans carburant</span></div></div>`;
 }
 // ---------- onglet Capital ----------
 // infos qui manquent pour le mode choisi : qualité « manquant » ou valeur d'EXEMPLE, tant qu'elles ne sont pas modifiées
@@ -322,7 +322,7 @@ function tipsEditeurs(){
     calcul: `${lb[0].toUpperCase() + lb.slice(1)} × taux de dépréciation.`,
     exemple: `${nf0.format(c.base)} $ × ${nf2.format(P.dep)} % = ${nf0.format(dep)} $ par an, soit ${nf1.format(dep / P.H)} $ par heure.`, source: nt("dep") || "À valider."});
   majTip(btn("opp"), {titre: "Coût d'opportunité", quoi: "Ce que l'argent mis dans l'avion aurait rapporté s'il était placé ailleurs.",
-    calcul: achat() ? "Apport (coût d'acquisition − emprunt) × taux." : "Capital immobilisé (valeur marchande − solde du prêt) × taux.",
+    calcul: achat() ? "Apport (coût d'acquisition − emprunt) × taux." : "Argent immobilisé (valeur marchande − solde du prêt) × taux.",
     exemple: `${nf0.format(c.mise)} $ × ${nf2.format(P.opp)} % = ${nf0.format(opp)} $ par an.`, source: nt("opp") || "À valider."});
   majTip(btn("tbo"), {titre: "TBO (temps entre révisions)", quoi: "Les heures moteur que le motoriste recommande avant une révision complète du moteur.",
     calcul: "Réserve moteur = coût de révision ÷ TBO, par heure moteur, ramenée à l'heure facturée.",
@@ -336,7 +336,7 @@ function drawCapital(){
   id("acq-bloc").hidden = !ach;
   const mq = manquesCapital();
   id("cap-etat").innerHTML = mq.length ? status("warn", `Manque ${mq.length} info${mq.length > 1 ? "s" : ""}`) + I(`À obtenir ou à confirmer (valeur d'exemple ou absente de la fiche) :\n• ${mq.join("\n• ")}`, "Infos manquantes")
-    : status("ok", "Complet") + I("Toutes les infos de capital sont saisies. Les valeurs estimées restent à confirmer dans la fiche.", "Complet");
+    : status("ok", "Complet") + I("Toutes les infos d'achat et de financement sont saisies. Les valeurs estimées restent à confirmer dans la fiche.", "Complet");
   if (ach) {
     a.tx.forEach((t, i) => { const m = id("txm-" + i), b = id("txb-" + i); if (m) m.textContent = nf0.format(t.mt) + " $"; if (b) b.textContent = nf0.format(t.b) + " $"; });
     id("tax-bloc").hidden = !P.taxes.length;
@@ -355,7 +355,7 @@ function drawCapital(){
       exemple: `${nf0.format(a.taxesCout + a.taxesAvance)} $ de taxes : ${P.inscrit ? "à avancer" : "au coût"}.`,
       source: "À valider avec le comptable."}, "Acheteur inscrit");
 
-    // H26 (06/12/2026) : coût total d'acquisition en tuile, comme le coût du capital investi
+    // H26 (06/12/2026) : coût total d'acquisition en tuile, comme le coût de l'investissement
     id("acq-total").style.gridTemplateColumns = a.taxesAvance ? "" : "minmax(0,420px)";
     id("acq-total").innerHTML = `<div class="tile main"><div class="lab">Coût total d'acquisition${I({titre: "Coût total d'acquisition", quoi: "Ce que l'avion coûte vraiment à l'achat, tout compris. Base de la dépréciation et du financement : apport + emprunt.",
     calcul: "Prix + travaux prévus + frais liés à l'achat + taxes non récupérables.",
@@ -405,11 +405,11 @@ function drawCapital(){
     id("det-fin").textContent = ` (apport ${Math.round(pa * 100)} %, emprunt nécessaire)`;
   }
   const miseHtml = ach ? `<span>Apport${I("Apport saisi dans le financement. C'est cet argent qui aurait pu rapporter ailleurs : base du coût d'opportunité.", "Apport")} <b>${nf0.format(c.mise)} $</b></span>`
-    : `<span>Capital immobilisé${I({titre: "Capital immobilisé", quoi: "L'argent qui dort dans l'avion aujourd'hui : ce qu'on récupérerait en le vendant, moins ce qu'on doit encore.",
+    : `<span>Argent immobilisé${I({titre: "Argent immobilisé", quoi: "L'argent qui dort dans l'avion aujourd'hui : ce qu'on récupérerait en le vendant, moins ce qu'on doit encore.",
       calcul: "Valeur marchande − solde du prêt (jamais moins de 0). Base du coût d'opportunité.",
       exemple: `${nf0.format(P.valeur)} $ − ${nf0.format(f.emprunt)} $ = ${nf0.format(c.mise)} $ ; à ${nf2.format(P.opp)} %, ${nf0.format(c.mise * P.opp / 100)} $ par an.`,
-      source: "L'apport d'origine est un coût irrécupérable : il ne compte plus pour décider."}, "Capital immobilisé")} <b>${nf0.format(c.mise)} $</b></span>`;
-  { const fm = id("fin-mise"); fm.innerHTML = ""; fm.hidden = true; id("capi-rows").after(fm); }   // H06 : la ligne passe dans la tuile Coût du capital investi
+      source: "L'apport d'origine est un coût irrécupérable : il ne compte plus pour décider."}, "Argent immobilisé")} <b>${nf0.format(c.mise)} $</b></span>`;
+  { const fm = id("fin-mise"); fm.innerHTML = ""; fm.hidden = true; id("capi-rows").after(fm); }   // H06 : la ligne passe dans la tuile Coût de l'investissement
   // M4, M5 : l'emprunt réel (améliorations comprises) et l'emprunt plus grand que la base, sous la case Emprunt
   { const row = id("row-emprunt"); if (row) { let sb = row.querySelector(".sub");
       if (!sb) { sb = document.createElement("small"); sb.className = "sub"; row.querySelector(".el").appendChild(sb); }
@@ -417,21 +417,21 @@ function drawCapital(){
       sb.innerHTML = [ach && a.amEmp ? `+ ${nf0.format(a.amEmp)} $ d'améliorations = ${nf0.format(f.emprunt)} $` : "",
         trop ? status("bad", `Plus que ${ach ? "le coût d'acquisition" : "la valeur marchande"} (${nf0.format(c.base)} $)`) : ""].filter(Boolean).join(" ");
       sb.hidden = !sb.innerHTML; const n = row.querySelector("input.nin"); if (n && !n.classList.contains("bad")) { if (trop) n.setAttribute("aria-invalid", "true"); else n.removeAttribute("aria-invalid"); } } }
-  // résultat : coût du capital investi ; trésorerie : paiement du prêt
+  // résultat : coût de l'investissement ; trésorerie : paiement du prêt
   const dep = c.base * P.dep / 100, opp = c.mise * P.opp / 100;
   const N = Math.max(1, Math.round(P.horizon || 10)), residuelle = Math.max(0, c.base * (1 - P.dep / 100 * N));
   id("cap-res").classList.toggle("two", !!f.emprunt); id("cap-res").style.gridTemplateColumns = f.emprunt ? "" : "minmax(0,420px)";
   id("cap-res").innerHTML = `
-    <div class="tile main"><div class="lab">Coût du capital investi${I({titre: "Coût du capital investi", quoi: "Ce que coûte le simple fait d'avoir l'avion, même au sol : sa dépréciation et l'argent qu'il immobilise.",
-    calcul: `Dépréciation + intérêts du prêt (moyenne) + coût d'opportunité sur ${achat() ? "l'apport" : "le capital immobilisé"}.`,
+    <div class="tile main"><div class="lab">Coût de l'investissement${I({titre: "Coût de l'investissement", quoi: "Ce que coûte le simple fait d'avoir l'avion, même au sol : sa dépréciation et l'argent qu'il immobilise.",
+    calcul: `Dépréciation + intérêts du prêt (moyenne) + coût d'opportunité sur ${achat() ? "l'apport" : "l'argent immobilisé"}.`,
     exemple: `dépréciation ${nf0.format(dep)} $ + intérêts ${nf0.format(f.interets_moyens)} $ + coût d'opportunité ${nf0.format(opp)} $ = ${nf0.format(c.capital)} $ par an, soit ${nf1.format(c.capital / P.H)} $ par heure.`,
-    source: `${f.interets_moyens > 0 ? "Seuls les intérêts sortent de la caisse ; la dépréciation et le coût d'opportunité sont des coûts invisibles." : "Aucun ne sort de la caisse : la dépréciation et le coût d'opportunité sont des coûts invisibles."} Valeur de revente dans ${N} ans : ≈ ${nf0.format(r100(residuelle))} $. En comptabilité de gestion : amortissement + charges financières + rémunération des fonds propres.`}, "Coût du capital investi")}</div>
-      <div class="val">${nf0.format(r100(c.capital))} $<small>/an</small></div><div class="mise">sur ${miseHtml.replace("<span>Apport", "<span>un apport de").replace("<span>Capital immobilisé", "<span>un capital immobilisé de")}</div></div>
-    ${!f.emprunt ? "" : `<div class="tile"><div class="lab">Sortie de caisse${I(f.emprunt ? `Trésorerie, pas un coût en entier : ${nf0.format(f.mens)} $ par mois, ${nf0.format(f.emprunt)} $ à ${nf2.format(P.tauxp)} % sur ${nf0.format(P.duree)} ans.\nDont intérêts ${nf0.format(f.interets_moyens)} $ et remboursement du capital ${nf0.format(c.rembours)} $ par an en moyenne.` : "Aucun prêt.", "Sortie de caisse")}</div>
-      <div class="val">${nf0.format(r100(f.paiement_annuel))} $<small>/an</small></div><div class="mise"><span>capital <b>${nf0.format(r100(f.paiement_annuel - f.interets_moyens))} $</b></span><span>· intérêts <b>${nf0.format(r100(f.interets_moyens))} $</b></span>${I({titre: "Capital et intérêts", quoi: "L'argent à sortir de la caisse chaque année pour payer le prêt, que les vols soient rentables ou non. Une partie rembourse l'emprunt (capital), le reste paie la banque (intérêts).",
-      calcul: `Moyenne sur ${nf0.format(P.duree)} ans : intérêts totaux ÷ durée ; capital = paiement − intérêts.`,
-      exemple: `${nf0.format(r100(f.paiement_annuel))} $ = capital ${nf0.format(r100(f.paiement_annuel - f.interets_moyens))} $ + intérêts ${nf0.format(r100(f.interets_moyens))} $. La 1re année, les intérêts pèsent plus (${nf0.format(r100((tableauPret()[0] || {int: 0}).int))} $), puis baissent.`,
-      source: "Seuls les intérêts sont un coût (coût du capital investi) ; le capital remboursé est de la trésorerie."}, "Capital et intérêts")}</div></div>`}`;
+    source: `${f.interets_moyens > 0 ? "Seuls les intérêts sortent de la caisse ; la dépréciation et le coût d'opportunité sont des coûts invisibles." : "Aucun ne sort de la caisse : la dépréciation et le coût d'opportunité sont des coûts invisibles."} Valeur de revente dans ${N} ans : ≈ ${nf0.format(r100(residuelle))} $. En comptabilité de gestion : amortissement + charges financières + rémunération des fonds propres.`}, "Coût de l'investissement")}</div>
+      <div class="val">${nf0.format(r100(c.capital))} $<small>/an</small></div><div class="mise">sur ${miseHtml.replace("<span>Apport", "<span>un apport de").replace("<span>Argent immobilisé", "<span>un montant immobilisé de")}</div></div>
+    ${!f.emprunt ? "" : `<div class="tile"><div class="lab">Sortie de caisse${I(f.emprunt ? `Trésorerie, pas un coût en entier : ${nf0.format(f.mens)} $ par mois, ${nf0.format(f.emprunt)} $ à ${nf2.format(P.tauxp)} % sur ${nf0.format(P.duree)} ans.\nDont intérêts ${nf0.format(f.interets_moyens)} $ et remboursement de l'emprunt ${nf0.format(c.rembours)} $ par an en moyenne.` : "Aucun prêt.", "Sortie de caisse")}</div>
+      <div class="val">${nf0.format(r100(f.paiement_annuel))} $<small>/an</small></div><div class="mise"><span>remboursement <b>${nf0.format(r100(f.paiement_annuel - f.interets_moyens))} $</b></span><span>· intérêts <b>${nf0.format(r100(f.interets_moyens))} $</b></span>${I({titre: "Remboursement et intérêts", quoi: "L'argent à sortir de la caisse chaque année pour payer le prêt, que les vols soient rentables ou non. Une partie rembourse l'emprunt, le reste paie la banque (intérêts).",
+      calcul: `Moyenne sur ${nf0.format(P.duree)} ans : intérêts totaux ÷ durée ; remboursement = paiement − intérêts.`,
+      exemple: `${nf0.format(r100(f.paiement_annuel))} $ = remboursement ${nf0.format(r100(f.paiement_annuel - f.interets_moyens))} $ + intérêts ${nf0.format(r100(f.interets_moyens))} $. La 1re année, les intérêts pèsent plus (${nf0.format(r100((tableauPret()[0] || {int: 0}).int))} $), puis baissent.`,
+      source: "Seuls les intérêts sont un coût (coût de l'investissement) ; le remboursement est de la trésorerie."}, "Remboursement et intérêts")}</div></div>`}`;
   // le prêt dans le temps (replié)
   const tp = tableauPret(), svg = id("ch-pret"); svg.innerHTML = "";
   id("pret-det").hidden = !tp.length; id("sec-pret").hidden = !tp.length;
@@ -456,13 +456,13 @@ document.querySelectorAll("#carb-btn button").forEach(b => b.onclick = () => { P
 document.querySelectorAll("#mode-btn button").forEach(b => b.onclick = () => { P.mode = b.dataset.m; buildEditors(); draw(); });
 
 id("methode").innerHTML = `<ul>
-  <li><b>Structure de coûts</b> inspirée de Conklin &amp; de Decker : coûts <b>variables</b> (par heure), coûts <b>fixes</b> (par an), <b>capital</b> à part. Leur découpage, pas leurs chiffres : chaque valeur de la fiche porte sa source et sa qualité.</li>
+  <li><b>Structure de coûts</b> inspirée de Conklin &amp; de Decker : coûts <b>variables</b> (par heure), coûts <b>fixes</b> (par an), <b>investissement</b> à part. Leur découpage, pas leurs chiffres : chaque valeur de la fiche porte sa source et sa qualité.</li>
   <li><b>Budget d'heures :</b> membres × heures par membre, plafonné par la capacité (les heures en trop sont perdues et affichées). <b>Capacité</b> = (365 × (1 − météo %) − jours d'entretien) × plage horaire (h par jour)${CAPA ? "" : " (ici : plafond physique de la fiche)"} : un plafond technique, pas une prévision. <b>Heures facturées</b> : la demande est répartie par mois (saisonnalité) ; ce qui dépasse la capacité des fins de semaine (météo du mois, heures par jour ÷ blocage) est perdu, sauf la part reportée en semaine. Coûts, tarifs et marges partent de ces heures.</li>
-  <li><b>Trois niveaux et un contrôle :</b> coût variable = coûts variables par heure ; tarif minimum d'exploitation = + coûts fixes ; tarif minimum capital compris = + coût du capital investi (dépréciation, intérêts moyens, coût d'opportunité sur l'apport) ; tarif minimum de trésorerie = coût variable + (fixes + paiement annuel du prêt) ÷ heures. Tarifs minimums aux heures prévues ; seuil en heures = coûts annuels du niveau ÷ marge sur coûts variables au tarif choisi. <b>Taux de marge</b> = tarif ÷ coût d'exploitation − 1 (pas le taux de marque).</li>
+  <li><b>Trois niveaux et un contrôle :</b> coût variable = coûts variables par heure ; tarif minimum d'exploitation = + coûts fixes ; tarif minimum investissement compris = + coût de l'investissement (dépréciation, intérêts moyens, coût d'opportunité sur l'apport) ; tarif minimum de trésorerie = coût variable + (fixes + paiement annuel du prêt) ÷ heures. Tarifs minimums aux heures prévues ; seuil en heures = coûts annuels du niveau ÷ marge sur coûts variables au tarif choisi. <b>Taux de marge</b> = tarif ÷ coût d'exploitation − 1 (pas le taux de marque).</li>
   <li><b>Heures :</b> heures facturées au compteur Hobbs${SRC ? " " + esc(SRC.match(/^[aeiouyhAEIOUYHÉ]/) ? "d'" + SRC : "de " + SRC) : ""}${EXCL ? " ; " + esc(EXCL) : ""}. Les heures non facturées (${nf1.format(HM_INSP ? hmInsp(DEFAUT.H) : DEFAUT.hmaint)} h/an) usent l'avion : leur coût est réparti sur les heures facturées.</li>
   <li><b>Marge sur coûts variables</b> = tarif − coûts variables payés par ${ORGn}. <b>Seuil</b> = fixes ÷ marge sur coûts variables. <b>Marge d'exploitation</b> = marge sur coûts variables × heures − fixes.</li>
   <li><b>Réserve moteur :</b> coût de révision ÷ TBO, en heures tach, convertie par le rapport tach / Hobbs. Inspections des 100 h ${LISSER ? "<b>lissées</b> : (heures tach ÷ 100 − 1) inspections par an, l'annuelle en remplaçant une" : "par paliers"}.</li>
-  <li><b>Capital :</b> base = valeur marchande (avion déjà acheté) ou coût d'acquisition = prix + travaux prévus + frais liés à l'achat + taxes non récupérables (projet d'achat) ; chaque taxe (TPS, TVQ) porte sur les lignes cochées, le prix selon la provenance ; si l'acheteur est inscrit aux taxes, elles sont à avancer, pas un coût. Coût du capital investi = base × dépréciation + (base − emprunt ou solde du prêt) × coût d'opportunité, soit l'apport en projet d'achat et le capital immobilisé si l'avion est déjà acheté, + intérêts moyens (intérêts totaux ÷ durée). Prêt à mensualités constantes ; projet d'achat : emprunt nécessaire = coût d'acquisition − apport. Remboursement du capital = paiement annuel − intérêts moyens.</li>
+  <li><b>Investissement :</b> base = valeur marchande (avion déjà acheté) ou coût d'acquisition = prix + travaux prévus + frais liés à l'achat + taxes non récupérables (projet d'achat) ; chaque taxe (TPS, TVQ) porte sur les lignes cochées, le prix selon la provenance ; si l'acheteur est inscrit aux taxes, elles sont à avancer, pas un coût. Coût de l'investissement = base × dépréciation + (base − emprunt ou solde du prêt) × coût d'opportunité, soit l'apport en projet d'achat et l'argent immobilisé si l'avion est déjà acheté, + intérêts moyens (intérêts totaux ÷ durée). Prêt à mensualités constantes ; projet d'achat : emprunt nécessaire = coût d'acquisition − apport. Remboursement = paiement annuel − intérêts moyens.</li>
   <li><b>Carburant :</b> payé par le membre, hors des comptes ${ORGd} ; montré à part.</li>
   <li><b>Grille et question à l'envers :</b> calcul complet refait pour chaque case (pas une règle de trois) ; l'équivalent en membres divise les heures par les heures par membre (${nfp.format(DEFAUT.hp)} h dans la fiche).</li>
   <li><b>Stratégies :</b> 1) − rabais × tarif × heures de référence des mois choisis ${REF.length ? `(moyenne ${REF.join("-")}, ${AN} en cours exclu)` : "(historique à obtenir)"} + heures en plus × (tarif × (1 − rabais) − coût variable) ; 2) et 3) pilotes × heures par pilote × marge sur coûts variables ; 4) tarif moyen = somme (part des heures × tarif du bloc), comparé à la grille d'aujourd'hui.</li>

@@ -20,7 +20,7 @@ Relevé sur la page de la fiche d'exemple : 943 textes, ≈ 12 000 mots visibles
 |---|---|---|
 | **Coût variable** | usure d'une heure : entretien, réserves moteur et hélice, huile, inspections | « coût dry », « prix plancher » |
 | **Coût d'exploitation** | coûts fixes ÷ heures facturées + coût variable | « coût de l'heure », « coût horaire » (au sens de coût de l'heure de vol) |
-| **Coût complet** | coût d'exploitation + coût du capital investi, par heure | « coût de revient capital compris » |
+| **Coût complet** | coût d'exploitation + coût de l'investissement, par heure | « coût de revient capital compris » |
 | **Taux horaire** | prix d'une heure de travail (atelier, gestion) | « coût horaire » (gestion) |
 
 ## 3. Les trois tarifs minimums (onglet 4)
@@ -28,7 +28,7 @@ Relevé sur la page de la fiche d'exemple : 943 textes, ≈ 12 000 mots visibles
 | Terme retenu | Sens | À remplacer |
 |---|---|---|
 | **Tarif minimum d'exploitation** | couvre coût variable + coûts fixes | « rentabilité d'exploitation » (comme nom de tarif) |
-| **Tarif minimum capital compris** | + coût du capital investi | « rentabilité capital compris » |
+| **Tarif minimum investissement compris** | + coût de l'investissement | « rentabilité capital compris », « capital compris » |
 | **Tarif minimum de trésorerie** | + remboursement du prêt : la caisse ne baisse pas | « cash-flow positif », « point mort de trésorerie » |
 | **Seuil de rentabilité** | toujours en **heures** par an (le pendant des tarifs minimums, qui sont en $/h) | — |
 
@@ -37,16 +37,18 @@ Relevé sur la page de la fiche d'exemple : 943 textes, ≈ 12 000 mots visibles
 | Terme retenu | Sens | À remplacer |
 |---|---|---|
 | **Marge sur coûts variables** | tarif − coût variable, par heure | « mcv » en clair (garder l'info-bulle) |
-| **Marge d'exploitation** | sur un an, sans le capital | « résultat » |
-| **Bénéfice** | marge d'exploitation − coût du capital investi | « profit », « résultat » |
-| **Taux de marge** | tarif ÷ coût d'exploitation − 1 ; capital compris : tarif ÷ coût complet − 1 | — |
+| **Marge d'exploitation** | sur un an, sans l'investissement | « résultat » |
+| **Bénéfice** | marge d'exploitation − coût de l'investissement | « profit », « résultat » |
+| **Taux de marge** | tarif ÷ coût d'exploitation − 1 ; investissement compris : tarif ÷ coût complet − 1 | — |
 | **Caisse** | marge d'exploitation − remboursements du prêt, par an | « cash-flow » |
 
-## 5. Capital
+## 5. Investissement (onglet « Achat et financement »)
 
 | Terme retenu | Sens | À remplacer |
 |---|---|---|
-| **Coût du capital investi** | dépréciation + intérêts + coût d'opportunité | « possession », « coût du capital » seul |
+| **Coût de l'investissement** | dépréciation + intérêts + coût d'opportunité | « coût du capital investi », « possession » |
+| **Argent immobilisé** | valeur marchande − solde du prêt (avion déjà acheté) | « capital immobilisé » |
+| **Remboursement** | part du paiement du prêt qui rembourse l'emprunt (trésorerie, pas un coût) | « capital » (du prêt) |
 | **Dépréciation** | valeur que l'avion perd par an | « amortissement économique », « perte de valeur » |
 | **Amortissement fiscal (DPA)** | seulement pour l'impôt | « amortissement » seul |
 | **Apport** | argent du club mis dans l'achat | « mise de fonds » |
@@ -74,6 +76,10 @@ Relevé sur la page de la fiche d'exemple : 943 textes, ≈ 12 000 mots visibles
 
 1. **« Exploitant » ou « club » : en attente.** La page garde « l'exploitant ».
 2. **Marges et tarifs minimums (06/12/2026)** : les trois tuiles du tarif minimum s'appellent « Couvrir l'exploitation »,
-   « Couvrir le capital », « Assurer la trésorerie », sans résultat dessous (le tarif se choisit juste après).
+   « Couvrir l'investissement », « Assurer la trésorerie », sans résultat dessous (le tarif se choisit juste après).
    Les cartes « Marge » et « Bénéfice » sont retirées ; les textes qui disaient le taux de marge « capital compris »
    sont corrigés.
+3. **« Capital » retiré de l'interface (06/12/2026)** : le mot avait quatre sens (l'onglet, un coût, l'argent
+   immobilisé, le remboursement du prêt) ; « Couvrir le capital » pouvait se lire « rembourser le prêt ».
+   Onglet « Achat et financement », coût de l'investissement, investissement compris, argent immobilisé,
+   remboursement. Les identifiants du code (p-capital, c.capital) ne changent pas.
