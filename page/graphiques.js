@@ -94,6 +94,14 @@ function niveaux(c, h = P.H){
 const carbH = () => 0;
 const carbSaisi = () => carbParH(P.galH, P.prixL);
 let HS = null, PSUG = null;      // H56 : heures choisies dans la bande du haut (null = heures prévues)
+// capacité de l'avion selon les heures demandées par an (07/12/2026) :
+// sous-capacité : l'avion a de la place même les fins de semaine ; optimale : fins de semaine pleines, la semaine absorbe ;
+// sur-capacité : au-delà de la capacité maximum. Sans calcul des fins de semaine, « optimale » = 80 % de la capacité et plus.
+const ETAT_CAP = {sous: ["Sous-capacité", "--st-warn"], opt: ["Capacité optimale", "--st-good"], sur: ["Sur-capacité", "--st-crit"]};
+function seuilsCap(){ const cap = capacite(); if (cap == null) return null; let we = null;
+  if (AVEC_PT) { for (let h = 10; h <= Math.ceil(cap); h += 10) if (volees(h).p >= 0.5) { we = h; break; } } else we = 0.8 * cap;
+  return {cap, we: we ?? cap}; }
+const etatCap = (h, S) => !S ? null : h > S.cap + 1e-9 ? "sur" : h >= S.we ? "opt" : "sous";
 function drawPrix(){
   const hPrev = Math.min(1000, Math.max(50, Math.round(P.H / 50) * 50)), HSel = HS ?? hPrev, Hr = HS ?? P.H;
   const c = calc(Hr, P.t);
@@ -147,12 +155,15 @@ function drawPrix(){
     rt.min = lo; rt.max = hi; rt.value = P.t;
     id("r-marks").innerHTML = pts.map(x => `<i style="left:${(x.p - lo) / (hi - lo) * 100}%;background:var(${x.col})" title="${esc(x.lab)} : ${nf0.format(x.p)} $"></i>`).join(""); }
   // H56 (06/12/2026) : en haut, coût variable puis coût d'exploitation 50 → 1 000 h ; un clic sur une case fixe les heures des prix minimum
-  const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50);
+  const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50), SC = seuilsCap();
+  const legCap = SC ? `<span class="cap-leg">${Object.values(ETAT_CAP).map(([l, col]) => `<span><i class="sw" style="background:var(${col})"></i>${l}</span>`).join("")}${I(
+    `Selon les heures demandées par an, avec les réglages de « capacité maximum » plus bas.\nSous-capacité : l'avion a de la place, même les fins de semaine${AVEC_PT ? ` (sous ≈ ${nf0.format(SC.we)} h)` : ""}.\nCapacité optimale : ${AVEC_PT ? "les fins de semaine sont pleines et la semaine prend le relais ; quelques heures se perdent déjà (membres refusés qui ne reportent pas)" : "80 % de la capacité et plus"}.\nSur-capacité : plus que la capacité maximum (${nf0.format(SC.cap)} h) ; les heures en trop sont perdues.`, "Capacité")}</span>` : "";
   id("cv-h").innerHTML = `<div class="lab">Coût variable${I(niveaux(c, Hr)[0].tipo, "Coût variable")}</div><div class="val">${nf1.format(c.varAP)} $<small>/h</small></div><div class="mise"><span>usure seule</span></div>`;
   id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
       calcul: "Coûts fixes ÷ heures facturées + coût variable.", exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $.`,
-      source: "Cliquer sur une case pour voir les tarifs minimums, la marge et le résultat après investissement à ce nombre d'heures ; recliquer pour revenir aux heures prévues (● prévu)."}, "Coût d'exploitation")}</div>
-    <div class="ph-sc strip">${hs.map(h => `<button type="button" data-hs="${h}" class="${h === HSel ? "on" : ""}${h === hPrev ? " pv" : ""}" aria-pressed="${h === HSel}"${h === hPrev ? ' title="Heures prévues"' : ""}><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH)} $</span></button>`).join("")}</div>`;
+      source: "Cliquer sur une case pour voir les tarifs minimums, la marge et le résultat après investissement à ce nombre d'heures ; recliquer pour revenir aux heures prévues (● prévu)."}, "Coût d'exploitation")}${legCap}</div>
+    <div class="ph-sc strip">${hs.map(h => { const e = etatCap(h, SC), t = [h === hPrev ? "Heures prévues" : "", e ? ETAT_CAP[e][0] : ""].filter(Boolean).join(" · ");
+      return `<button type="button" data-hs="${h}" class="${h === HSel ? "on" : ""}${h === hPrev ? " pv" : ""}${e ? " cap-" + e : ""}" aria-pressed="${h === HSel}"${t ? ` title="${t}"` : ""}><span class="h">${h} h</span><span class="x">${nf0.format(calc(h, P.t).coutH)} $</span></button>`; }).join("")}</div>`;
   id("t-niv").innerHTML = `<thead><tr><th></th><th>Atteint à partir de${I(`Heures par an à partir desquelles ce niveau est couvert, au tarif proposé (${nf0.format(P.t)} $).`, "Seuil")}</th><th>Tarif minimum ($/h)${I(`Le plus bas tarif qui couvre ce niveau, à ${nf0.format(Hr)} h par an${wet ? `, carburant compris (+ ${nf1.format(C)} $)` : ", sans carburant"}.`, "Tarif minimum")}</th><th></th></tr></thead><tbody>` +
     niveaux(c, Hr).map(r => { const d = P.t - r.p, st = Math.round(d) >= 0 ? status("ok", "Couvert") : status("bad", "Manque " + nf0.format(-d) + " $");
       const sTxt = r.k === "plancher" ? (isFinite(r.s) ? `<span class="sd">dès la 1re h</span><span class="sm">1re h</span>` : "jamais") : !isFinite(r.s) ? "jamais" : r.s < 1 ? `<span class="sd">dès la 1re h</span><span class="sm">1re h</span>` : nf0.format(r.s) + " h";

@@ -22,6 +22,11 @@ function drawCtl(){
     ii("i-r", PT.report_pct, `Quand la fin de semaine est pleine, une partie des membres refusés vole un autre jour ; les autres ne volent pas.`); }
   const nm = BUD.membres && BUD.membres.note, nh = BUD.heures_par_membre && BUD.heures_par_membre.note;
   id("cap-box").hidden = cap == null;
+  // onglet 4 : résumé de la capacité maximum, au-dessus de ses réglages
+  { const S = seuilsCap(); if (S) { const e = etatCap(P.Hd, S);
+    id("capa-res").innerHTML = `<span>Capacité maximum : <b>${nf0.format(S.cap)} h</b> facturées par an</span>` +
+      (AVEC_PT ? `<span>Fins de semaine pleines dès ≈ <b>${nf0.format(S.we)} h</b></span>` : "") +
+      `<span>Heures prévues : <b>${nf0.format(P.Hd)} h</b> <i class="sw" style="background:var(${ETAT_CAP[e][1]});width:14px;height:4px;vertical-align:middle"></i> ${ETAT_CAP[e][0].toLowerCase()}</span>`; } }
   const depasse = over ? `\nLe budget (${nf0.format(P.Hd)} h) dépasse la capacité : les heures en trop sont perdues, le calcul part des ${nf0.format(P.H)} h facturées.` : "";
   if (cap != null) {
     id("o-cap").textContent = nf0.format(cap) + " h/an";
@@ -36,6 +41,17 @@ function drawCharts(){ heures(); drawPointes(); drawJauge(calc(P.H, P.t)); drawC
 function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); }
 syncCtl(); buildStrats(); buildEditors(); draw();
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw());   // couleurs des graphiques
+// thème : automatique (système) → clair → sombre ; le choix est gardé dans le navigateur
+{ const b = id("theme"), H = document.documentElement, ORDRE = ["auto", "light", "dark"];
+  const NOM = {auto: "◐ Automatique", light: "☀ Clair", dark: "☾ Sombre"};
+  const montre = () => { const t = H.dataset.theme || "auto"; b.textContent = NOM[t];
+    b.title = "Thème de la page : " + NOM[t].slice(2).toLowerCase() + " (cliquer pour changer)"; b.setAttribute("aria-label", b.title); };
+  b.addEventListener("click", () => { const t = ORDRE[(ORDRE.indexOf(H.dataset.theme || "auto") + 1) % 3];
+    if (t === "auto") delete H.dataset.theme; else H.dataset.theme = t;
+    try { t === "auto" ? localStorage.removeItem("theme") : localStorage.setItem("theme", t); } catch (e) {}
+    montre(); draw(); });
+  montre(); }
+id("imprimer").addEventListener("click", () => print());
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
 // impression : tous les onglets s'affichent ; graphiques redessinés à la largeur du papier
 addEventListener("beforeprint", drawCharts);

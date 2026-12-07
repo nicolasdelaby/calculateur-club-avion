@@ -43,7 +43,13 @@ const borne = (r, x) => { if (+r.max < x) r.max = Math.ceil(x); if (+r.min > x) 
 document.addEventListener("change", e => { const t = e.target; if (!t.classList || !t.classList.contains("bad")) return;
   marque(t, false);
   if (t.dataset.k) syncRow(t.dataset.k); else if (t.dataset.l) t.value = P[t.dataset.l][+t.dataset.i][t.dataset.f]; else syncCtl(); });
-if (!CAPA) id("capd").hidden = true;
+if (!CAPA) id("capa-lk").hidden = true;
+// fenêtre « capacité maximum » : l'info-bulle passe dans la fenêtre pendant qu'elle est ouverte (sinon elle resterait dessous)
+{ const dl = id("dlg-capa"), ferme = () => dl.close();
+  id("capa-open").onclick = () => { dl.appendChild(id("tip")); dl.showModal(); };
+  id("capa-close").onclick = ferme; id("capa-ok").onclick = ferme;
+  dl.addEventListener("click", e => { if (e.target === dl) ferme(); });          // clic à côté de la fenêtre
+  dl.addEventListener("close", () => document.body.appendChild(id("tip"))); }
 if (!AVEC_PT) { id("pt-set").hidden = true; id("row-b").hidden = true; }
 function bind(n, r, key){
   id(n).oninput = () => { const x = lire(id(n), {strict: true}); if (x == null) return; P[key] = x; borne(id(r), x); id(r).value = x; draw(); };
@@ -52,8 +58,6 @@ function bind(n, r, key){
 bind("m-n", "m-r", "mb"); bind("hp-n", "hp-r", "hp");
 const LIM_C = {cm: {max: 99}, cx: {max: 364}, cj: {strict: true, max: 24}, bl: {strict: true}, pfs: {max: 100}, rep: {max: 100}};
 [["c-m","cm"],["c-x","cx"],["c-j","cj"],["c-b","bl"],["c-f","pfs"],["c-r","rep"]].forEach(([n, key]) => id(n).oninput = () => { const x = lire(id(n), LIM_C[key]); if (x == null) return; P[key] = x; draw(); });
-document.addEventListener("pointerdown", e => { const d = id("capd"); if (d.open && !d.contains(e.target) && matchMedia("(min-width:761px)").matches) d.open = false; });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && id("capd").open) { id("capd").open = false; id("capd").querySelector("summary").focus(); } });
 rt.oninput = () => { P.t = +rt.value; id("t-n").value = P.t; draw(); };
 id("t-n").oninput = () => { const x = lire(id("t-n"), {strict: true}); if (x == null) return; P.t = x; borne(rt, x); rt.value = x; draw(); };
 const setTm = (x, from) => { P.t = coutRevient() * (1 + x / 100); id("t-n").value = Math.round(P.t); borne(rt, P.t); rt.value = P.t; marque(id("t-n"), false); draw(from); };

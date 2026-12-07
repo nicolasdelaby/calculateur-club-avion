@@ -30,9 +30,9 @@ membres = { valeur = 25, note = "hypothèse : pilotes qui volent cet avion" }
 heures_par_membre = { valeur = 12, note = "hypothèse : heures par pilote et par an" }
 
 [utilisation.capacite]
-meteo_pct = { valeur = 30, fourchette = [0, 70], note = "hypothèse : part de l'année où la météo empêche le vol à vue" }
+meteo_pct = { valeur = 40, fourchette = [0, 70], note = "hypothèse : part de l'année où la météo empêche le vol à vue" }
 jours_maintenance = { valeur = 10, fourchette = [0, 60], note = "hypothèse : jours d'immobilisation (inspections)" }
-heures_par_jour = { valeur = 12, fourchette = [6, 24], note = "hypothèse : plage horaire où les pilotes volent" }
+heures_par_jour = { valeur = 8, fourchette = [6, 24], note = "hypothèse : plage horaire où les pilotes volent" }
 
 [utilisation.pointes]
 blocage = { valeur = 2.0, fourchette = [1.2, 3.5], note = "hypothèse : heures de calendrier réservées par heure facturée" }

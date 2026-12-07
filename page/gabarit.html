@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITRE__</title>
+<script>try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /*__STYLES__*/
 </style>
@@ -14,6 +15,7 @@
 
 <header class="hd">
   <h1><span id="soustitre"></span></h1>
+  <div class="hd-act no-print"><button id="theme" type="button"></button><button id="imprimer" type="button">⎙ Imprimer le rapport</button></div>
 </header>
 
 
@@ -123,7 +125,7 @@
 
 <!-- ======================= 4. Heures et prix ======================= -->
 <div role="tabpanel" id="p-heures-prix" aria-labelledby="tab-heures-prix" tabindex="0" hidden>
-  <section class="card" id="sec-cout-h"><div class="cvx"><div class="tile" id="cv-h"></div><div id="cout-h"></div></div></section>
+  <section class="card" id="sec-cout-h"><div class="cvx"><div class="tile" id="cv-h"></div><div id="cout-h"></div></div><div class="capa-lk no-print" id="capa-lk"><button type="button" class="lk" id="capa-open">Définir la capacité maximum de l'avion…</button></div></section>
   <section class="card" id="sec-min"><div class="lab-sec" id="min-titre"></div><div class="tiles mins" id="mins"></div></section>
   <section class="card" id="sec-tarif">
     <div class="prow">
@@ -157,16 +159,7 @@
     <div class="arr" aria-hidden="true">→</div>
     <div class="tot"><output id="o-H" aria-label="Heures demandées par an"></output></div>
     <div class="sep" aria-hidden="true"></div>
-    <div class="bk" id="cap-box"><div class="lab">Capacité<span id="cap-i"></span>
-        <details class="capd" id="capd"><summary>régler</summary><div class="capp">
-          <label for="c-m"><span>Jours de mauvaise météo (% de l'année)<span id="i-m"></span></span><span class="u"><input type="number" id="c-m" min="0" max="100" step="any" inputmode="decimal">%</span></label>
-          <small id="c-mj"></small>
-          <label for="c-x"><span>Jours au sol pour l'entretien (/an)<span id="i-x"></span></span><span class="u"><input type="number" id="c-x" min="0" max="365" step="any" inputmode="decimal">j</span></label>
-          <label for="c-b" id="row-b"><span>Temps réservé pour 1 h facturée (h)<span id="i-b"></span></span><span class="u"><input type="number" id="c-b" min="0.5" step="any" inputmode="decimal">h</span></label>
-          <label for="c-j"><span>Plage horaire où les membres volent (h par jour)<span id="i-j"></span></span><span class="u"><input type="number" id="c-j" min="0" max="24" step="any" inputmode="decimal">h</span></label>
-          <div class="pt-set" id="pt-set"><div class="pt-h">Fins de semaine chargées <small class="pt-note" id="pt-note"></small></div>
-          <label for="c-f"><span>Heures du vendredi au dimanche (%)<span id="i-f"></span></span><span class="u"><input type="number" id="c-f" min="0" max="100" step="any" inputmode="decimal">%</span></label>
-          <label for="c-r"><span>Membres refusés en fin de semaine qui volent en semaine (%)<span id="i-r"></span></span><span class="u"><input type="number" id="c-r" min="0" max="100" step="any" inputmode="decimal">%</span></label></div></div></details></div>
+    <div class="bk" id="cap-box"><div class="lab">Capacité<span id="cap-i"></span></div>
       <div class="v"><output id="o-cap"></output></div></div>
     <div class="sep" aria-hidden="true"></div>
     <div class="bk chk" id="chk" aria-live="polite"><div class="lab">Vérification<span id="chk-i"></span></div><div class="v"><span class="st" id="chk-s"></span><small id="chk-d"></small></div></div>
@@ -244,7 +237,22 @@
 </div>
 
 <p class="foot" id="foot"></p>
-</div></div>
+</div>
+<dialog class="dlg" id="dlg-capa" aria-labelledby="dlg-capa-t">
+  <div class="dlg-hd"><h2 id="dlg-capa-t">Capacité maximum de l'avion</h2><button type="button" class="dlg-x" id="capa-close" aria-label="Fermer">✕</button></div>
+    <div class="capa-res" id="capa-res" aria-live="polite"></div>
+    <div class="capa-set">
+          <label for="c-m"><span>Jours de mauvaise météo (% de l'année)<span id="i-m"></span></span><span class="u"><input type="number" id="c-m" min="0" max="100" step="any" inputmode="decimal">%</span></label>
+          <small id="c-mj"></small>
+          <label for="c-x"><span>Jours au sol pour l'entretien (/an)<span id="i-x"></span></span><span class="u"><input type="number" id="c-x" min="0" max="365" step="any" inputmode="decimal">j</span></label>
+          <label for="c-b" id="row-b"><span>Temps réservé pour 1 h facturée (h)<span id="i-b"></span></span><span class="u"><input type="number" id="c-b" min="0.5" step="any" inputmode="decimal">h</span></label>
+          <label for="c-j"><span>Plage horaire où les membres volent (h par jour)<span id="i-j"></span></span><span class="u"><input type="number" id="c-j" min="0" max="24" step="any" inputmode="decimal">h</span></label>
+          <div class="pt-set" id="pt-set"><div class="pt-h">Fins de semaine chargées <small class="pt-note" id="pt-note"></small></div>
+          <label for="c-f"><span>Heures du vendredi au dimanche (%)<span id="i-f"></span></span><span class="u"><input type="number" id="c-f" min="0" max="100" step="any" inputmode="decimal">%</span></label>
+          <label for="c-r"><span>Membres refusés en fin de semaine qui volent en semaine (%)<span id="i-r"></span></span><span class="u"><input type="number" id="c-r" min="0" max="100" step="any" inputmode="decimal">%</span></label></div></div>
+  <div class="dlg-ft"><button type="button" id="capa-ok">Fermer</button></div>
+</dialog>
+</div>
 <div id="tip" role="tooltip"></div>
 
 <script>
