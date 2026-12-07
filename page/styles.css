@@ -396,7 +396,8 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 .bhd .bsum{margin-left:auto;white-space:nowrap;color:var(--text-secondary);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
 .bhd .bsum b{color:var(--text-primary)}
 .bhd .bdet{font-weight:400;color:var(--text-secondary);font-size:14px}
-.acqb:not(.ferme) .bsum{display:none}
+.acqb:not(.ferme)>.bhd .bsum{display:none}
+#deja-blocs{margin-top:14px}#deja-blocs .acqb{margin-bottom:10px}#deja-blocs .acqb:last-child{margin-bottom:0}
 .bhd .badd{margin-left:auto;padding:4px 10px;font-size:13.5px;min-height:32px}
 .acqb.ferme .badd{display:none}
 .acqb[data-b]:not(.ferme){border-color:color-mix(in srgb,var(--series-1) 60%,var(--border));background:color-mix(in srgb,var(--series-1) 6%,transparent)}
@@ -543,7 +544,8 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;gap:4px 10px}
   .erow .el{grid-column:1/-1}
   .erow .ev{grid-column:1}
-  .erow .ev input{min-width:88px}
+  .erow .ev input{min-width:88px;padding-left:4px;padding-right:6px}
+  #usure-deja .lhead{display:none}#usure-deja .lrow.rev .ev input{width:96px;flex:none}#usure-deja .lrow.rev .ev::before{content:"Coût d'une révision";font-size:13.5px;color:var(--text-secondary);white-space:nowrap}
   .bhd .bt{display:block;position:relative;padding-left:34px}.bhd .bt::before{position:absolute;left:0;top:calc(50% - 13px)}.bhd .bdet{display:block}
   #t-pret td{white-space:nowrap}
   .erow .re{grid-column:2;grid-row:2}

@@ -22,7 +22,7 @@
 
 
 <div class="tabs" role="tablist" aria-label="Étapes du calcul">
-  <button role="tab" id="tab-capital" data-slug="capital" data-step aria-controls="p-capital" aria-selected="true" tabindex="0">Achat et financement</button>
+  <button role="tab" id="tab-capital" data-slug="capital" data-step aria-controls="p-capital" aria-selected="true" tabindex="0">Avion et financement</button>
   <button role="tab" id="tab-couts-fixes" data-slug="couts-fixes" data-step aria-controls="p-couts-fixes" aria-selected="false" tabindex="-1">Coûts fixes</button>
   <button role="tab" id="tab-couts-variables" data-slug="couts-variables" data-step aria-controls="p-couts-variables" aria-selected="false" tabindex="-1">Coûts variables</button>
   <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
@@ -108,7 +108,14 @@
           <div class="ev"><b id="empnec-v"></b><span class="u">$</span></div><div class="er"></div><div class="re"></div><div class="eb"></div></div>
       </div>
       <div id="capi-rows"></div>
-      <div id="usure-deja" hidden><div class="lhead sub" aria-hidden="true"><div>Révisions à prévoir</div><div>Montant</div><div></div><div>Compté</div><div></div><div></div><div></div></div></div>
+      <div id="deja-blocs" hidden>
+        <div class="acqb" data-b="pret"><div class="bhd"><button type="button" class="bt" data-b="pret" aria-expanded="true">Prêt en cours<span class="bdet" id="det-pret"></span></button><span class="bsum" id="sum-pret"></span></div>
+          <div class="bbody" id="capi-pret"></div></div>
+        <div class="acqb" data-b="rev" id="usure-deja"><div class="bhd"><button type="button" class="bt" data-b="rev" aria-expanded="true">Révisions et réserve</button><span class="bsum" id="sum-rev"></span></div>
+          <div class="bbody" id="usure-deja-b"><div class="lhead sub" aria-hidden="true"><div></div><div>Coût d'une révision</div><div></div><div>Part usée</div><div></div><div></div><div></div></div></div></div>
+        <div class="acqb" data-b="hyp"><div class="bhd"><button type="button" class="bt" data-b="hyp" aria-expanded="true">Hypothèses<span class="bdet" id="det-hyp"></span></button></div>
+          <div class="bbody" id="capi-hyp"></div></div>
+      </div>
       </div>
     </div>
     <div class="kline" id="fin-mise"></div>
@@ -117,7 +124,7 @@
     <div class="tiles" id="cap-res"></div>
   </section>
   <section class="card" id="sec-pret">
-    <details id="pret-det"><summary>Solde du prêt</summary>
+    <details id="pret-det"><summary>Échéancier du prêt</summary>
       <div class="chart"><svg class="c" id="ch-pret" role="img"></svg></div>
       <div class="scroll"><table id="t-pret"></table></div></details>
   </section>

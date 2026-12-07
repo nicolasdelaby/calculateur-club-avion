@@ -56,7 +56,7 @@ function rapport(){
     <header class="r-hd"><h1>Coût de l'heure de vol et tarif horaire <small>à titre indicatif</small></h1><p>${(() => { const x = id("soustitre").cloneNode(true); x.querySelectorAll(".i,.indic").forEach(e => e.remove()); return esc(x.textContent.trim()); })()} · ${date}</p></header>
     <div class="r-kpi">${kpi.map(([l, x, s]) => `<div><span>${l}</span><b>${x}</b><small>${s}</small></div>`).join("")}</div>
     <div class="r-cols">
-      ${table("Achat et financement", capL)}
+      ${table("Avion et financement", capL)}
       ${table("Heures et capacité", hL)}
       ${table("Coûts fixes", fixL)}
       ${table("Coûts variables", varL)}
