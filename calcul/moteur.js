@@ -124,9 +124,11 @@ function creerMoteur(F){
   const REGIME = F.conventions.regime;
   const carb = F.variables.carburant;
   // carburant : payé par le membre, hors des comptes ; affiché seulement (tarif carburant compris), saisi dans l'onglet 4
-  const carbParH = (conso, prixL) => (conso || 0) * (prixL || 0) / (carb.prix_ttc ? TAXES : 1);
-  DEFAUT.conso = v(carb.consommation_l_h) || 0; DEFAUT.prixL = v(carb.prix_l) || 0;
-  const CARB_H = carbParH(DEFAUT.conso, DEFAUT.prixL);
+  // saisie en gallons US (usage aviation) ; la fiche reste en litres
+  const GAL = 3.785411784;
+  const carbParH = (galH, prixGal) => (galH || 0) * (prixGal || 0) / (carb.prix_ttc ? TAXES : 1);
+  DEFAUT.galH = Math.round((v(carb.consommation_l_h) || 0) / GAL * 10) / 10; DEFAUT.prixGal = Math.round((v(carb.prix_l) || 0) * GAL * 100) / 100;
+  const CARB_H = v(carb.consommation_l_h) * v(carb.prix_l) / (carb.prix_ttc ? TAXES : 1);
   const HUILE = !!F.variables.huile;
   const EXIGE100 = !!F.inspections.exigee_100h, LISSER = !!F.inspections.lisser;
   const I50 = !!F.inspections.i50;
@@ -271,6 +273,6 @@ function creerMoteur(F){
     DEFAUT.empSup = fa != null ? 0 : Math.max(0, brut - a0.cout); }
 
   return {DEFAUT, avec, v, TAXES, LIGNES, get, lib, PHK, FXK, MOT_CAD, HEL_CAD, ANN_ANCIENNE, HORS_ACHAT, ACHAT_OK, AVEC_PT, BUD, CAPA, PT,
-    CARB_H, carbParH, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME};
+    CARB_H, carbParH, GAL, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME};
 }
 if (typeof module !== "undefined") module.exports = {creerMoteur};

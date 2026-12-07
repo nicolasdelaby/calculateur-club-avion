@@ -318,7 +318,8 @@ input.bad{border-color:var(--bad-ink)!important;box-shadow:0 0 0 2px color-mix(i
 .erow .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--text-secondary);margin-top:2px}
 .carb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 .carb label{gap:8px}
-.carb-res{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary)}.carb-res b{font-size:18px;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.carb-lab{flex-basis:100%;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--text-muted)}
+.carb-res{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--text-secondary)}.carb-res b.k{font-size:inherit}.carb-res b{font-size:18px;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .teq{display:block;font-size:13px;color:var(--text-secondary);margin-top:2px;font-variant-numeric:tabular-nums}
 .erow .er input{margin:0;height:28px}
 .erow .re{display:flex;align-items:center;gap:8px}
@@ -689,8 +690,8 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
       <div class="tile sug" id="prix-sug"></div>
       <div class="ctl" id="t-ctl"><label for="t-n"><span id="tarif-titre"></span><input type="number" class="nb" id="t-n" min="0" step="any" inputmode="decimal"></label>
         <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div><small class="teq" id="t-eq" hidden></small><div class="tres" id="t-res" aria-live="polite"></div>
-        <div class="carb" id="carb"><label for="c-conso"><span>Consommation (L/h)</span><input type="number" class="nb" id="c-conso" min="0" step="any" inputmode="decimal"></label>
-          <label for="c-prixl"><span>Carburant ($/L)</span><input type="number" class="nb" id="c-prixl" min="0" step="any" inputmode="decimal"></label>
+        <div class="carb" id="carb"><span class="carb-lab" id="carb-lab"></span><label for="c-conso"><span>Consommation (gal US/h)</span><input type="number" class="nb" id="c-conso" min="0" step="any" inputmode="decimal"></label>
+          <label for="c-prixl"><span>Prix du carburant ($/gal)</span><input type="number" class="nb" id="c-prixl" min="0" step="any" inputmode="decimal"></label>
           <span class="carb-res" id="carb-res" aria-live="polite"></span></div></div>
       <div class="ctl" id="tm-ctl" hidden><label for="tm-n"><span id="tm-titre"></span><input type="number" class="nb" id="tm-n" step="any" inputmode="decimal"></label>
         <input type="range" id="tm-r" min="-30" max="80" step="0.5" aria-label="Taux de marge (curseur)"></div>
@@ -1049,9 +1050,11 @@ function creerMoteur(F){
   const REGIME = F.conventions.regime;
   const carb = F.variables.carburant;
   // carburant : payé par le membre, hors des comptes ; affiché seulement (tarif carburant compris), saisi dans l'onglet 4
-  const carbParH = (conso, prixL) => (conso || 0) * (prixL || 0) / (carb.prix_ttc ? TAXES : 1);
-  DEFAUT.conso = v(carb.consommation_l_h) || 0; DEFAUT.prixL = v(carb.prix_l) || 0;
-  const CARB_H = carbParH(DEFAUT.conso, DEFAUT.prixL);
+  // saisie en gallons US (usage aviation) ; la fiche reste en litres
+  const GAL = 3.785411784;
+  const carbParH = (galH, prixGal) => (galH || 0) * (prixGal || 0) / (carb.prix_ttc ? TAXES : 1);
+  DEFAUT.galH = Math.round((v(carb.consommation_l_h) || 0) / GAL * 10) / 10; DEFAUT.prixGal = Math.round((v(carb.prix_l) || 0) * GAL * 100) / 100;
+  const CARB_H = v(carb.consommation_l_h) * v(carb.prix_l) / (carb.prix_ttc ? TAXES : 1);
   const HUILE = !!F.variables.huile;
   const EXIGE100 = !!F.inspections.exigee_100h, LISSER = !!F.inspections.lisser;
   const I50 = !!F.inspections.i50;
@@ -1196,13 +1199,13 @@ function creerMoteur(F){
     DEFAUT.empSup = fa != null ? 0 : Math.max(0, brut - a0.cout); }
 
   return {DEFAUT, avec, v, TAXES, LIGNES, get, lib, PHK, FXK, MOT_CAD, HEL_CAD, ANN_ANCIENNE, HORS_ACHAT, ACHAT_OK, AVEC_PT, BUD, CAPA, PT,
-    CARB_H, carbParH, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME};
+    CARB_H, carbParH, GAL, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME};
 }
 if (typeof module !== "undefined") module.exports = {creerMoteur};
 
 const M = creerMoteur(F);
 const {DEFAUT, LIGNES, get, lib, PHK, FXK, MOT_CAD, HEL_CAD, ANN_ANCIENNE, HORS_ACHAT, ACHAT_OK, AVEC_PT, BUD, CAPA, PT,
-  CARB_H, carbParH, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME} = M;
+  CARB_H, carbParH, GAL, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME} = M;
 // les fonctions de calcul, appliquées aux paramètres en cours (P)
 const volees = (...a) => M.avec(P).volees(...a);
 const joursVol = (...a) => M.avec(P).joursVol(...a);
@@ -1305,7 +1308,7 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
   const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
     `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
   id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
-id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.57`;
+id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.58`;
 
 // ---------- curseurs ----------
 const rt = id("r-t");
@@ -1313,7 +1316,7 @@ function syncCtl(){ [["m-n","m-r","mb"],["hp-n","hp-r","hp"]].forEach(([n, r, ke
     id(n).value = +P[key].toFixed(2); if (+id(r).max < P[key]) id(r).max = P[key]; id(r).value = P[key]; });
   if (CAPA) [["c-m","cm"],["c-x","cx"],["c-j","cj"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
   if (AVEC_PT) [["c-b","bl"],["c-f","pfs"],["c-r","rep"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
-  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); id("c-conso").value = P.conso; id("c-prixl").value = P.prixL; document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
+  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); id("c-conso").value = P.galH; id("c-prixl").value = P.prixGal; document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
 // taux de marge (% des coûts fixes + variables, hors investissement ; H54) et tarif : deux poignées pour un même prix
 const coutRevient = () => calc(P.H, P.t).coutH;     // H54 (06/12/2026) : marge sur coûts fixes + variables, hors investissement
 function syncTm(from){ const tm = (P.t / coutRevient() - 1) * 100;
@@ -1528,7 +1531,7 @@ function niveaux(c, h = P.H){
 }
 // le modèle reste à sec (H58) ; le carburant ne sert qu'à afficher le tarif carburant compris, sous le curseur
 const carbH = () => 0;
-const carbSaisi = () => carbParH(P.conso, P.prixL);
+const carbSaisi = () => carbParH(P.galH, P.prixGal);
 let HS = null, PSUG = null;      // H56 : heures choisies dans la bande du haut (null = heures prévues)
 function drawPrix(){
   const hPrev = Math.min(1000, Math.max(50, Math.round(P.H / 50) * 50)), HSel = HS ?? hPrev, Hr = HS ?? P.H;
@@ -1536,9 +1539,10 @@ function drawPrix(){
   // carburant inclus : + carburant par heure HT au prix coûtant ; seuils, statuts et taux de marge inchangés
   const C = carbH(), wet = C > 0;
   { const k = carbSaisi(), src = [carb.consommation_l_h, carb.prix_l].map(x => x && typeof x === "object" ? x.source || x.note : "").filter(Boolean);
-    id("carb-res").innerHTML = k > 0 ? `<span>Tarif carburant compris</span> <b>${nf0.format(P.t + k)} $</b><small>/h</small>${I({titre: "Tarif carburant compris", quoi: "Le tarif proposé, plus le carburant de l'heure au prix coûtant. Pour comparer avec les tarifs « wet » ; les calculs de la page restent à sec.",
-      calcul: `Carburant = consommation × prix du litre${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) + " (prix taxes comprises, ramené hors taxes)" : ""}.`,
-      exemple: `${nf0.format(P.t)} $ + ${nfp.format(P.conso)} L/h × ${nf2.format(P.prixL)} $/L${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
+    id("carb-lab").innerHTML = `À titre indicatif${I("Le carburant est payé par le membre : il n'entre dans aucun calcul de la page, qui reste à sec. Ces champs servent seulement à comparer avec les tarifs « carburant compris » (wet).", "À titre indicatif")}`;
+    id("carb-res").innerHTML = k > 0 ? `<span>carburant <b class="k">${nf1.format(k)} $</b>/h</span><span>tarif carburant compris <b>${nf0.format(P.t + k)} $</b>/h</span>${I({titre: "Tarif carburant compris", quoi: "Le tarif proposé, plus le carburant de l'heure au prix coûtant.",
+      calcul: `Carburant = gallons par heure × prix du gallon${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) + " (prix taxes comprises, ramené hors taxes)" : ""}. 1 gal US = ${nfp.format(GAL)} L : ${nf2.format(P.prixGal / GAL)} $ le litre.`,
+      exemple: `${nfp.format(P.galH)} gal/h × ${nf2.format(P.prixGal)} $/gal${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf1.format(k)} $ ; ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
       ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}` : ""; }
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
   id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par niveau (couleurs des tuiles du dessus) et le marché en gris.`, "Tarif proposé")}`;
@@ -2469,7 +2473,7 @@ function drawCapital(){
   }
 }
 id("pret-det").addEventListener("toggle", () => drawCapital());
-[["c-conso", "conso"], ["c-prixl", "prixL"]].forEach(([i, k]) => { const e = id(i); e.value = P[k];
+[["c-conso", "galH"], ["c-prixl", "prixGal"]].forEach(([i, k]) => { const e = id(i); e.value = P[k];
   e.addEventListener("input", () => { const x = lire(e); if (x == null) return; P[k] = x; draw(); });
   e.addEventListener("change", () => { if (!e.classList.contains("bad")) return; marque(e, false); e.value = P[k]; }); });
 document.querySelectorAll("#mode-btn button").forEach(b => b.onclick = () => { P.mode = b.dataset.m; buildEditors(); draw(); });
