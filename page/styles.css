@@ -309,9 +309,9 @@ details>summary:hover{color:var(--text-primary)}
 .erow .ev input{flex:1 1 0;min-width:56px}
 input.bad{border-color:var(--bad-ink)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad-ink) 30%,transparent)}
 .erow .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--text-secondary);margin-top:2px}
-.carb{display:flex;align-items:center;gap:6px;margin:0 0 10px}
-.carb .seg-btn{margin:0}
-.carb .seg-btn button{padding:4px 10px;font-size:13.5px}
+.carb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.carb label{gap:8px}
+.carb-res{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary)}.carb-res b{font-size:18px;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .teq{display:block;font-size:13px;color:var(--text-secondary);margin-top:2px;font-variant-numeric:tabular-nums}
 .erow .er input{margin:0;height:28px}
 .erow .re{display:flex;align-items:center;gap:8px}

@@ -120,7 +120,7 @@ const SRCd = SRC ? (/^[aeiouyhAEIOUYHÉ]/.test(SRC) ? "d'" : "de ") + SRC_T : "d
 /*__MOTEUR__*/
 const M = creerMoteur(F);
 const {DEFAUT, LIGNES, get, lib, PHK, FXK, MOT_CAD, HEL_CAD, ANN_ANCIENNE, HORS_ACHAT, ACHAT_OK, AVEC_PT, BUD, CAPA, PT,
-  CARB_H, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME} = M;
+  CARB_H, carbParH, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME} = M;
 // les fonctions de calcul, appliquées aux paramètres en cours (P)
 const volees = (...a) => M.avec(P).volees(...a);
 const joursVol = (...a) => M.avec(P).joursVol(...a);

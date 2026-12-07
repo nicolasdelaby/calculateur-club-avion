@@ -452,7 +452,9 @@ function drawCapital(){
   }
 }
 id("pret-det").addEventListener("toggle", () => drawCapital());
-document.querySelectorAll("#carb-btn button").forEach(b => b.onclick = () => { P.carb = b.dataset.c === "1"; draw(); });
+[["c-conso", "conso"], ["c-prixl", "prixL"]].forEach(([i, k]) => { const e = id(i); e.value = P[k];
+  e.addEventListener("input", () => { const x = lire(e); if (x == null) return; P[k] = x; draw(); });
+  e.addEventListener("change", () => { if (!e.classList.contains("bad")) return; marque(e, false); e.value = P[k]; }); });
 document.querySelectorAll("#mode-btn button").forEach(b => b.onclick = () => { P.mode = b.dataset.m; buildEditors(); draw(); });
 
 id("methode").innerHTML = `<ul>

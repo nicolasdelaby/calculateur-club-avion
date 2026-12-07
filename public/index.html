@@ -316,9 +316,9 @@ details>summary:hover{color:var(--text-primary)}
 .erow .ev input{flex:1 1 0;min-width:56px}
 input.bad{border-color:var(--bad-ink)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad-ink) 30%,transparent)}
 .erow .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--text-secondary);margin-top:2px}
-.carb{display:flex;align-items:center;gap:6px;margin:0 0 10px}
-.carb .seg-btn{margin:0}
-.carb .seg-btn button{padding:4px 10px;font-size:13.5px}
+.carb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.carb label{gap:8px}
+.carb-res{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary)}.carb-res b{font-size:18px;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .teq{display:block;font-size:13px;color:var(--text-secondary);margin-top:2px;font-variant-numeric:tabular-nums}
 .erow .er input{margin:0;height:28px}
 .erow .re{display:flex;align-items:center;gap:8px}
@@ -685,12 +685,13 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   <section class="card" id="sec-cout-h"><div class="cvx"><div class="tile" id="cv-h"></div><div id="cout-h"></div></div></section>
   <section class="card" id="sec-min"><div class="lab-sec" id="min-titre"></div><div class="tiles mins" id="mins"></div></section>
   <section class="card" id="sec-tarif">
-    <div class="carb" id="carb"><div class="seg-btn" id="carb-btn" role="group" aria-label="Carburant dans le tarif">
-      <button type="button" data-c="0" aria-pressed="true">Sans carburant</button><button type="button" data-c="1" aria-pressed="false">Carburant compris</button></div><span id="carb-i"></span></div>
     <div class="prow">
       <div class="tile sug" id="prix-sug"></div>
       <div class="ctl" id="t-ctl"><label for="t-n"><span id="tarif-titre"></span><input type="number" class="nb" id="t-n" min="0" step="any" inputmode="decimal"></label>
-        <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div><small class="teq" id="t-eq" hidden></small><div class="tres" id="t-res" aria-live="polite"></div></div>
+        <input type="range" id="r-t" min="100" max="260" step="1" aria-label="Tarif (curseur)"><div class="rmarks" id="r-marks" aria-hidden="true"></div><small class="teq" id="t-eq" hidden></small><div class="tres" id="t-res" aria-live="polite"></div>
+        <div class="carb" id="carb"><label for="c-conso"><span>Consommation (L/h)</span><input type="number" class="nb" id="c-conso" min="0" step="any" inputmode="decimal"></label>
+          <label for="c-prixl"><span>Carburant ($/L)</span><input type="number" class="nb" id="c-prixl" min="0" step="any" inputmode="decimal"></label>
+          <span class="carb-res" id="carb-res" aria-live="polite"></span></div></div>
       <div class="ctl" id="tm-ctl" hidden><label for="tm-n"><span id="tm-titre"></span><input type="number" class="nb" id="tm-n" step="any" inputmode="decimal"></label>
         <input type="range" id="tm-r" min="-30" max="80" step="0.5" aria-label="Taux de marge (curseur)"></div>
     </div>
@@ -1019,8 +1020,8 @@ function creerMoteur(F){
   DEFAUT.H = DEFAUT.mb * DEFAUT.hp;
   if (CAPA) { DEFAUT.cm = CAPA.meteo_pct != null ? v(CAPA.meteo_pct) : (v(CAPA.jours_meteo) || 0) / 365 * 100;
     DEFAUT.cx = v(CAPA.jours_maintenance) || 0; DEFAUT.cj = v(CAPA.heures_par_jour) || 0; }
-  DEFAUT.Hd = DEFAUT.H; DEFAUT.carb = false; DEFAUT.vu = "vol";   // H47 : coûts variables par heure de vol (Hobbs) ou heure moteur (tach)
-              // prix affichés sans carburant (défaut) ou carburant inclus DEFAUT.HP = {v: DEFAUT.H, p: 0, det: []};
+  DEFAUT.Hd = DEFAUT.H; DEFAUT.vu = "vol";   // H47 : coûts variables par heure de vol (Hobbs) ou heure moteur (tach)
+  DEFAUT.HP = {v: DEFAUT.H, p: 0, det: []};
   if (PT) { DEFAUT.bl = v(PT.blocage); DEFAUT.pfs = v(PT.part_fin_semaine_pct); DEFAUT.rep = v(PT.report_pct); }
   // v5 — capital : déjà acheté (valeur marchande, comportement v4) ou à acheter (coût d'acquisition, [acquisition])
   const ACQ = F.acquisition || {};
@@ -1047,7 +1048,10 @@ function creerMoteur(F){
   const HEL_H = v(F.variables.reserve_helice.intervalle_heures), HEL_ANS = v(F.variables.reserve_helice.intervalle_annees);
   const REGIME = F.conventions.regime;
   const carb = F.variables.carburant;
-  const CARB_H = v(carb.consommation_l_h) * v(carb.prix_l) / (carb.prix_ttc ? TAXES : 1);
+  // carburant : payé par le membre, hors des comptes ; affiché seulement (tarif carburant compris), saisi dans l'onglet 4
+  const carbParH = (conso, prixL) => (conso || 0) * (prixL || 0) / (carb.prix_ttc ? TAXES : 1);
+  DEFAUT.conso = v(carb.consommation_l_h) || 0; DEFAUT.prixL = v(carb.prix_l) || 0;
+  const CARB_H = carbParH(DEFAUT.conso, DEFAUT.prixL);
   const HUILE = !!F.variables.huile;
   const EXIGE100 = !!F.inspections.exigee_100h, LISSER = !!F.inspections.lisser;
   const I50 = !!F.inspections.i50;
@@ -1192,13 +1196,13 @@ function creerMoteur(F){
     DEFAUT.empSup = fa != null ? 0 : Math.max(0, brut - a0.cout); }
 
   return {DEFAUT, avec, v, TAXES, LIGNES, get, lib, PHK, FXK, MOT_CAD, HEL_CAD, ANN_ANCIENNE, HORS_ACHAT, ACHAT_OK, AVEC_PT, BUD, CAPA, PT,
-    CARB_H, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME};
+    CARB_H, carbParH, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME};
 }
 if (typeof module !== "undefined") module.exports = {creerMoteur};
 
 const M = creerMoteur(F);
 const {DEFAUT, LIGNES, get, lib, PHK, FXK, MOT_CAD, HEL_CAD, ANN_ANCIENNE, HORS_ACHAT, ACHAT_OK, AVEC_PT, BUD, CAPA, PT,
-  CARB_H, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME} = M;
+  CARB_H, carbParH, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME} = M;
 // les fonctions de calcul, appliquées aux paramètres en cours (P)
 const volees = (...a) => M.avec(P).volees(...a);
 const joursVol = (...a) => M.avec(P).joursVol(...a);
@@ -1301,7 +1305,7 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
   const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
     `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
   id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
-id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.56`;
+id("foot").textContent = `${immat ? "Fiche " + immat : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin & de Decker · calculateur-club-avion v5.57`;
 
 // ---------- curseurs ----------
 const rt = id("r-t");
@@ -1309,7 +1313,7 @@ function syncCtl(){ [["m-n","m-r","mb"],["hp-n","hp-r","hp"]].forEach(([n, r, ke
     id(n).value = +P[key].toFixed(2); if (+id(r).max < P[key]) id(r).max = P[key]; id(r).value = P[key]; });
   if (CAPA) [["c-m","cm"],["c-x","cx"],["c-j","cj"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
   if (AVEC_PT) [["c-b","bl"],["c-f","pfs"],["c-r","rep"]].forEach(([n, key]) => id(n).value = +P[key].toFixed(2));
-  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
+  borne(rt, P.t); rt.value = P.t; id("t-n").value = Math.round(P.t); syncTm(); id("c-conso").value = P.conso; id("c-prixl").value = P.prixL; document.querySelectorAll("input.bad").forEach(x => marque(x, false)); }
 // taux de marge (% des coûts fixes + variables, hors investissement ; H54) et tarif : deux poignées pour un même prix
 const coutRevient = () => calc(P.H, P.t).coutH;     // H54 (06/12/2026) : marge sur coûts fixes + variables, hors investissement
 function syncTm(from){ const tm = (P.t / coutRevient() - 1) * 100;
@@ -1522,17 +1526,20 @@ function niveaux(c, h = P.H){
     tip:`${GL.seuilTreso}\n${nf1.format(c.varAP)} $ + (${nf0.format(c.fixes)} $ + ${nf0.format(f.paiement_annuel)} $ de sortie de caisse pour le prêt) ÷ ${nf0.format(h)} h = ${nf1.format(c.prixTreso)} $.\nDont remboursement de l'emprunt : ${nf0.format(c.rembours)} $ par an en moyenne.\nReste en caisse au tarif : ${sg(r100(c.marge - f.paiement_annuel))} par an.`});
   return L;
 }
-const CARB_UI = false;     // H58 (06/12/2026) : modèle sans carburant pour l'instant ; true remet le bouton « Carburant inclus »
-const carbH = () => CARB_UI && P.carb && CARB_H ? CARB_H : 0;        // carburant inclus : décalage des prix affichés
+// le modèle reste à sec (H58) ; le carburant ne sert qu'à afficher le tarif carburant compris, sous le curseur
+const carbH = () => 0;
+const carbSaisi = () => carbParH(P.conso, P.prixL);
 let HS = null, PSUG = null;      // H56 : heures choisies dans la bande du haut (null = heures prévues)
 function drawPrix(){
   const hPrev = Math.min(1000, Math.max(50, Math.round(P.H / 50) * 50)), HSel = HS ?? hPrev, Hr = HS ?? P.H;
   const c = calc(Hr, P.t);
   // carburant inclus : + carburant par heure HT au prix coûtant ; seuils, statuts et taux de marge inchangés
   const C = carbH(), wet = C > 0;
-  id("carb").hidden = !CARB_UI || !CARB_H;
-  document.querySelectorAll("#carb-btn button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.c === "1") === wet)));
-  id("carb-i").innerHTML = I(`Carburant : ${nfp.format(v(carb.consommation_l_h))} L/h × ${nf2.format(v(carb.prix_l))} $/L${carb.prix_ttc ? " (taxes comprises, ramené hors taxes)" : ""} = ${nf1.format(CARB_H)} $ par heure, hors taxes.\nRefacturé au prix coûtant : seuils et taux de marge ne bougent pas. Le tarif saisi reste sans carburant.${(() => { const src = [carb.consommation_l_h, carb.prix_l].map(x => x && typeof x === "object" ? x.source || x.note : "").filter(Boolean); return src.length ? "\nSource (fiche) : " + src.join(" ; ") + "." : ""; })()}`, "Carburant");
+  { const k = carbSaisi(), src = [carb.consommation_l_h, carb.prix_l].map(x => x && typeof x === "object" ? x.source || x.note : "").filter(Boolean);
+    id("carb-res").innerHTML = k > 0 ? `<span>Tarif carburant compris</span> <b>${nf0.format(P.t + k)} $</b><small>/h</small>${I({titre: "Tarif carburant compris", quoi: "Le tarif proposé, plus le carburant de l'heure au prix coûtant. Pour comparer avec les tarifs « wet » ; les calculs de la page restent à sec.",
+      calcul: `Carburant = consommation × prix du litre${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) + " (prix taxes comprises, ramené hors taxes)" : ""}.`,
+      exemple: `${nf0.format(P.t)} $ + ${nfp.format(P.conso)} L/h × ${nf2.format(P.prixL)} $/L${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
+      ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}` : ""; }
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
   id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par niveau (couleurs des tuiles du dessus) et le marché en gris.`, "Tarif proposé")}`;
   const tm = (P.t / c.coutH - 1) * 100;
@@ -2462,7 +2469,9 @@ function drawCapital(){
   }
 }
 id("pret-det").addEventListener("toggle", () => drawCapital());
-document.querySelectorAll("#carb-btn button").forEach(b => b.onclick = () => { P.carb = b.dataset.c === "1"; draw(); });
+[["c-conso", "conso"], ["c-prixl", "prixL"]].forEach(([i, k]) => { const e = id(i); e.value = P[k];
+  e.addEventListener("input", () => { const x = lire(e); if (x == null) return; P[k] = x; draw(); });
+  e.addEventListener("change", () => { if (!e.classList.contains("bad")) return; marque(e, false); e.value = P[k]; }); });
 document.querySelectorAll("#mode-btn button").forEach(b => b.onclick = () => { P.mode = b.dataset.m; buildEditors(); draw(); });
 
 id("methode").innerHTML = `<ul>

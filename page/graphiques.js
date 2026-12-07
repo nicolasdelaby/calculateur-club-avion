@@ -90,17 +90,20 @@ function niveaux(c, h = P.H){
     tip:`${GL.seuilTreso}\n${nf1.format(c.varAP)} $ + (${nf0.format(c.fixes)} $ + ${nf0.format(f.paiement_annuel)} $ de sortie de caisse pour le prêt) ÷ ${nf0.format(h)} h = ${nf1.format(c.prixTreso)} $.\nDont remboursement de l'emprunt : ${nf0.format(c.rembours)} $ par an en moyenne.\nReste en caisse au tarif : ${sg(r100(c.marge - f.paiement_annuel))} par an.`});
   return L;
 }
-const CARB_UI = false;     // H58 (06/12/2026) : modèle sans carburant pour l'instant ; true remet le bouton « Carburant inclus »
-const carbH = () => CARB_UI && P.carb && CARB_H ? CARB_H : 0;        // carburant inclus : décalage des prix affichés
+// le modèle reste à sec (H58) ; le carburant ne sert qu'à afficher le tarif carburant compris, sous le curseur
+const carbH = () => 0;
+const carbSaisi = () => carbParH(P.conso, P.prixL);
 let HS = null, PSUG = null;      // H56 : heures choisies dans la bande du haut (null = heures prévues)
 function drawPrix(){
   const hPrev = Math.min(1000, Math.max(50, Math.round(P.H / 50) * 50)), HSel = HS ?? hPrev, Hr = HS ?? P.H;
   const c = calc(Hr, P.t);
   // carburant inclus : + carburant par heure HT au prix coûtant ; seuils, statuts et taux de marge inchangés
   const C = carbH(), wet = C > 0;
-  id("carb").hidden = !CARB_UI || !CARB_H;
-  document.querySelectorAll("#carb-btn button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.c === "1") === wet)));
-  id("carb-i").innerHTML = I(`Carburant : ${nfp.format(v(carb.consommation_l_h))} L/h × ${nf2.format(v(carb.prix_l))} $/L${carb.prix_ttc ? " (taxes comprises, ramené hors taxes)" : ""} = ${nf1.format(CARB_H)} $ par heure, hors taxes.\nRefacturé au prix coûtant : seuils et taux de marge ne bougent pas. Le tarif saisi reste sans carburant.${(() => { const src = [carb.consommation_l_h, carb.prix_l].map(x => x && typeof x === "object" ? x.source || x.note : "").filter(Boolean); return src.length ? "\nSource (fiche) : " + src.join(" ; ") + "." : ""; })()}`, "Carburant");
+  { const k = carbSaisi(), src = [carb.consommation_l_h, carb.prix_l].map(x => x && typeof x === "object" ? x.source || x.note : "").filter(Boolean);
+    id("carb-res").innerHTML = k > 0 ? `<span>Tarif carburant compris</span> <b>${nf0.format(P.t + k)} $</b><small>/h</small>${I({titre: "Tarif carburant compris", quoi: "Le tarif proposé, plus le carburant de l'heure au prix coûtant. Pour comparer avec les tarifs « wet » ; les calculs de la page restent à sec.",
+      calcul: `Carburant = consommation × prix du litre${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) + " (prix taxes comprises, ramené hors taxes)" : ""}.`,
+      exemple: `${nf0.format(P.t)} $ + ${nfp.format(P.conso)} L/h × ${nf2.format(P.prixL)} $/L${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
+      ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}` : ""; }
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
   id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par niveau (couleurs des tuiles du dessus) et le marché en gris.`, "Tarif proposé")}`;
   const tm = (P.t / c.coutH - 1) * 100;

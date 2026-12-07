@@ -95,8 +95,8 @@ function creerMoteur(F){
   DEFAUT.H = DEFAUT.mb * DEFAUT.hp;
   if (CAPA) { DEFAUT.cm = CAPA.meteo_pct != null ? v(CAPA.meteo_pct) : (v(CAPA.jours_meteo) || 0) / 365 * 100;
     DEFAUT.cx = v(CAPA.jours_maintenance) || 0; DEFAUT.cj = v(CAPA.heures_par_jour) || 0; }
-  DEFAUT.Hd = DEFAUT.H; DEFAUT.carb = false; DEFAUT.vu = "vol";   // H47 : coûts variables par heure de vol (Hobbs) ou heure moteur (tach)
-              // prix affichés sans carburant (défaut) ou carburant inclus DEFAUT.HP = {v: DEFAUT.H, p: 0, det: []};
+  DEFAUT.Hd = DEFAUT.H; DEFAUT.vu = "vol";   // H47 : coûts variables par heure de vol (Hobbs) ou heure moteur (tach)
+  DEFAUT.HP = {v: DEFAUT.H, p: 0, det: []};
   if (PT) { DEFAUT.bl = v(PT.blocage); DEFAUT.pfs = v(PT.part_fin_semaine_pct); DEFAUT.rep = v(PT.report_pct); }
   // v5 — capital : déjà acheté (valeur marchande, comportement v4) ou à acheter (coût d'acquisition, [acquisition])
   const ACQ = F.acquisition || {};
@@ -123,7 +123,10 @@ function creerMoteur(F){
   const HEL_H = v(F.variables.reserve_helice.intervalle_heures), HEL_ANS = v(F.variables.reserve_helice.intervalle_annees);
   const REGIME = F.conventions.regime;
   const carb = F.variables.carburant;
-  const CARB_H = v(carb.consommation_l_h) * v(carb.prix_l) / (carb.prix_ttc ? TAXES : 1);
+  // carburant : payé par le membre, hors des comptes ; affiché seulement (tarif carburant compris), saisi dans l'onglet 4
+  const carbParH = (conso, prixL) => (conso || 0) * (prixL || 0) / (carb.prix_ttc ? TAXES : 1);
+  DEFAUT.conso = v(carb.consommation_l_h) || 0; DEFAUT.prixL = v(carb.prix_l) || 0;
+  const CARB_H = carbParH(DEFAUT.conso, DEFAUT.prixL);
   const HUILE = !!F.variables.huile;
   const EXIGE100 = !!F.inspections.exigee_100h, LISSER = !!F.inspections.lisser;
   const I50 = !!F.inspections.i50;
@@ -268,6 +271,6 @@ function creerMoteur(F){
     DEFAUT.empSup = fa != null ? 0 : Math.max(0, brut - a0.cout); }
 
   return {DEFAUT, avec, v, TAXES, LIGNES, get, lib, PHK, FXK, MOT_CAD, HEL_CAD, ANN_ANCIENNE, HORS_ACHAT, ACHAT_OK, AVEC_PT, BUD, CAPA, PT,
-    CARB_H, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME};
+    CARB_H, carbParH, HEL_H, HM_INSP, LISSER, PROV, TXK, REGIME};
 }
 if (typeof module !== "undefined") module.exports = {creerMoteur};
