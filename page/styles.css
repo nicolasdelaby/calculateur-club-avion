@@ -309,10 +309,12 @@ details>summary:hover{color:var(--text-primary)}
 .erow .ev input{flex:1 1 0;min-width:56px}
 input.bad{border-color:var(--bad-ink)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad-ink) 30%,transparent)}
 .erow .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--text-secondary);margin-top:2px}
-.carb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
-.carb label{gap:8px}
-.carb-lab{flex-basis:100%;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--text-muted)}
-.carb-res{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--text-secondary)}.carb-res b.k{font-size:inherit}.carb-res b{font-size:18px;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.carb{display:grid;grid-template-columns:minmax(240px,1.2fr) 1fr 1fr;gap:12px;align-items:stretch;margin-top:12px}
+.carb-in{display:flex;flex-direction:column;justify-content:center;gap:10px;padding-right:12px}
+.carb .ctl label{align-items:center}
+.carb .tile .val{font-size:26px}
+@media (max-width:760px){.carb{grid-template-columns:1fr 1fr}.carb-in{grid-column:1/-1;padding:0}}
+
 .teq{display:block;font-size:13px;color:var(--text-secondary);margin-top:2px;font-variant-numeric:tabular-nums}
 .erow .er input{margin:0;height:28px}
 .erow .re{display:flex;align-items:center;gap:8px}
@@ -445,7 +447,7 @@ abbr[data-tip]{text-decoration:underline dotted;text-decoration-color:var(--text
 
 #acq-total,#fin-mise{margin-bottom:6px}
 #capi-rows{margin-top:10px}
-.prow{display:grid;grid-template-columns:minmax(190px,1fr) 2fr;gap:14px 24px;align-items:end}
+.prow{display:grid;grid-template-columns:minmax(190px,1fr) 2fr;gap:14px 24px;align-items:center}
 .tile.sug{border-top:4px solid var(--series-3)}
 table.mbr{width:100%;margin-top:10px;border-collapse:collapse}table.mbr th,table.mbr td{vertical-align:middle;padding:3px 10px;font-size:14px;text-align:right;border-bottom:1px solid var(--grid)}
 table.mbr th:first-child{text-align:left}table.mbr thead th{font-size:13px;font-weight:600;color:var(--text-muted)}
@@ -556,6 +558,6 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
   .months button[aria-pressed=false]{display:none}
 }
 /* résultats au tarif proposé, sous le curseur */
-.tres{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:12px;font-size:14px;color:var(--text-secondary)}
-.tres-lab{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--text-primary)}
+.tres{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;align-items:center;gap:6px 20px;margin-top:12px;font-size:14px;color:var(--text-secondary)}
+.tres-lab{grid-column:1/-1;display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--text-primary)}
 .tres-it{display:inline-flex;align-items:center;gap:6px}.tres-it b{font-variant-numeric:tabular-nums}.tres-it b.pos{color:var(--good-ink)}.tres-it b.neg{color:var(--bad-ink)}

@@ -100,11 +100,12 @@ function drawPrix(){
   // carburant inclus : + carburant par heure HT au prix coûtant ; seuils, statuts et taux de marge inchangés
   const C = carbH(), wet = C > 0;
   { const k = carbSaisi(), src = [carb.consommation_l_h, carb.prix_l].map(x => x && typeof x === "object" ? x.source || x.note : "").filter(Boolean);
-    id("carb-lab").innerHTML = `À titre indicatif${I("Le carburant est payé par le membre : il n'entre dans aucun calcul de la page, qui reste à sec. Ces champs servent seulement à comparer avec les tarifs « carburant compris » (wet).", "À titre indicatif")}`;
-    id("carb-res").innerHTML = k > 0 ? `<span>carburant <b class="k">${nf1.format(k)} $</b>/h</span><span>tarif carburant compris <b>${nf0.format(P.t + k)} $</b>/h</span>${I({titre: "Tarif carburant compris", quoi: "Le tarif proposé, plus le carburant de l'heure au prix coûtant.",
+    id("carb-lab").innerHTML = `Carburant <span class="sub">à titre indicatif</span>${I("Le carburant est payé par le membre : il n'entre dans aucun calcul de la page, qui reste à sec. Ces champs servent seulement à comparer avec les tarifs « carburant compris » (wet).", "À titre indicatif")}`;
+    id("carb-h").innerHTML = `<div class="lab">Carburant par heure</div><div class="val">${nf1.format(k)} $<small>/h</small></div>`;
+    id("carb-res").innerHTML = `<div class="lab">Tarif carburant compris${I({titre: "Tarif carburant compris", quoi: "Le tarif proposé, plus le carburant de l'heure au prix coûtant.",
       calcul: `Carburant = gallons par heure × ${nfp.format(GAL)} L × prix du litre${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) + " (prix taxes comprises, ramené hors taxes)" : ""}. ${nfp.format(P.galH)} gal/h = ${nf1.format(P.galH * GAL)} L/h.`,
       exemple: `${nf1.format(P.galH * GAL)} L/h × ${nf2.format(P.prixL)} $/L${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf1.format(k)} $ ; ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
-      ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}` : ""; }
+      ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}</div><div class="val">${nf0.format(P.t + k)} $<small>/h</small></div><div class="mise"><span>au tarif proposé de ${nf0.format(P.t)} $</span></div>`; }
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
   id("tarif-titre").innerHTML = `Tarif proposé ($/h, hors taxes)${I(`Tarif de l'heure aux membres, hors taxes, sans carburant. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par niveau (couleurs des tuiles du dessus) et le marché en gris.`, "Tarif proposé")}`;
   const tm = (P.t / c.coutH - 1) * 100;
