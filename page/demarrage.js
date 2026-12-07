@@ -38,8 +38,9 @@ function drawCtl(){
 }
 const heures = heuresRetenues;
 function drawCharts(){ heures(); drawPointes(); drawJauge(calc(P.H, P.t)); drawCout(); drawGrid(); drawCapital(); drawStrats(); drawHist(); drawMarche(); drawRecap(); }
-function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); }
+function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); sauver(); }
 syncCtl(); buildStrats(); buildEditors(); draw();
+if (REPRIS) bandeau("Vos valeurs de la dernière visite sont reprises.", "Repartir de la fiche", () => id("reset").click(), 10000);
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw());   // couleurs des graphiques
 // thème : automatique (système) → clair → sombre ; le choix est gardé dans le navigateur
 { const b = id("theme"), H = document.documentElement, ORDRE = ["auto", "light", "dark"];

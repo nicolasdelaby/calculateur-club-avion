@@ -123,7 +123,7 @@ function drawPrix(){
       exemple: `${nf1.format(P.galH * GAL)} L/h × ${nf2.format(P.prixL)} $/L${carb.prix_ttc ? " ÷ " + nfp.format(TAXES) : ""} = ${nf1.format(k)} $ ; ${nf0.format(P.t)} $ + ${nf1.format(k)} $ = ${nf0.format(P.t + k)} $ de l'heure, hors taxes.`,
       ...(src.length ? {source: "Fiche : " + src.join(" ; ") + "."} : {})}, "Tarif carburant compris")}</div><div class="val">${nf0.format(P.t + k)} $<small>/h</small></div><div class="mise"><span>au tarif retenu de ${nf0.format(P.t)} $</span></div>`; }
   id("t-eq").hidden = !wet; id("t-eq").textContent = wet ? `Carburant compris : ${nf0.format(P.t + C)} $` : "";
-  id("tarif-titre").innerHTML = `Tarif retenu pour les calculs ci-dessous ($/h, HT)${I(`Le tarif que vous choisissez de facturer aux membres, hors taxes, sans carburant. Le tarif suggéré, lui, est calculé : le plus bas qui protège la caisse. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par tarif minimum, dans la couleur de l'échelle.`, "Tarif retenu")}`;
+  id("tarif-titre").innerHTML = `Tarif retenu ($/h, HT)${I(`Le tarif que vous choisissez de facturer aux membres, hors taxes, sans carburant. Le tarif suggéré, lui, est calculé : le plus bas qui protège la caisse. Fiche : ${nf0.format(DEFAUT.t)} $ (tarif moyen facturé).\nSous le curseur, un trait par tarif minimum, dans la couleur de l'échelle.`, "Tarif retenu")}`;
   const tm = (P.t / c.coutH - 1) * 100;
   id("tm-titre").innerHTML = `Taux de marge souhaité (%)${I({titre: "Taux de marge souhaité", quoi: "Ce qu'on ajoute aux coûts fixes + variables (hors coût de l'investissement) pour fixer le tarif.",
     calcul: "Tarif retenu = coûts fixes + variables à l'heure × (1 + taux), aux heures prévues.",

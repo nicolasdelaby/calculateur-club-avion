@@ -537,6 +537,12 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .bhd .bt{font-weight:600}
 .acqb.ferme .bhd{padding:4px 0 2px}
 #acq-total.acq-tot.tiles{margin-top:14px}
+/* bandeau d'annulation / de reprise (07/12/2026) */
+.bandeau{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;
+  padding:8px 8px 8px 16px;border-radius:10px;background:var(--text-primary);color:var(--surface-1);font-size:14px;box-shadow:0 6px 24px rgb(0 0 0 / .22)}
+.bandeau[hidden]{display:none}
+.bandeau button{flex:none;border:1px solid currentColor;background:none;color:inherit;border-radius:7px;padding:4px 12px;font:inherit;font-weight:650;cursor:pointer;min-height:34px}
+@media (prefers-reduced-motion:no-preference){.bandeau{transition:opacity .2s var(--ease-out),translate .2s var(--ease-out)}@starting-style{.bandeau{opacity:0;translate:0 8px}}}
 /* ---------- téléphone ---------- */
 @media (max-width:760px){
   .viz-root{padding:16px 12px 40px}

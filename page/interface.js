@@ -1,4 +1,21 @@
 // page/interface.js : info-bulles, en-tête, curseurs et onglets.
+// ---------- sauvegarde dans le navigateur (07/12/2026) ----------
+// P et R gardés dans ce navigateur seulement, une clé par fiche ; si la fiche change (autres valeurs de départ), on repart de la fiche.
+const empreinte = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const CLE = "calculateur-avion:" + (immat || "exemple") + ":" + empreinte(JSON.stringify([DEFAUT, R0]));
+let REPRIS = false;
+try { const x = JSON.parse(localStorage.getItem(CLE) || "null");
+  if (x && x.P) { P = Object.assign(structuredClone(DEFAUT), x.P); R = Object.assign(structuredClone(R0), x.R || {}); REPRIS = true; } } catch (e) {}
+let tSauve = 0;
+const CALCULE = new Set(["H", "Hd", "HP"]);      // recalculés par heures(), pas saisis
+const commeFiche = () => Object.keys(DEFAUT).every(k => CALCULE.has(k) || JSON.stringify(P[k]) === JSON.stringify(DEFAUT[k])) && JSON.stringify(R) === JSON.stringify(R0);
+function sauver(){ clearTimeout(tSauve); tSauve = setTimeout(() => { try {      // rien de changé : rien à garder
+  if (commeFiche()) localStorage.removeItem(CLE); else localStorage.setItem(CLE, JSON.stringify({P, R})); } catch (e) {} }, 300); }
+// bandeau en bas de l'écran, avec une action (Annuler, Repartir de la fiche) ; disparaît seul
+let tBandeau = 0;
+function bandeau(texte, action, faire, ms = 8000){ const b = id("bandeau"), bt = id("bandeau-b");
+  id("bandeau-t").textContent = texte; bt.textContent = action; bt.onclick = () => { b.hidden = true; faire(); };
+  b.hidden = false; clearTimeout(tBandeau); tBandeau = setTimeout(() => b.hidden = true, ms); }
 // ---------- v4 : icône d'info-bulle, texte brut, point de qualité ----------
 // I(tip) : petite icône « i » ; le détail (définition, source, formule, hypothèse) vit dans l'info-bulle, pas en clair.
 const I = (tip, lab = "Explication") => !tip ? "" : typeof tip === "object" ? `<button type="button" class="i" ${tipAttrs(tip)}>i</button>`
@@ -76,9 +93,11 @@ id("h-back").onclick = () => { P.mb = DEFAUT.mb; P.hp = DEFAUT.hp; syncCtl(); dr
 id("sec-cout-h").addEventListener("click", e => { const b = e.target.closest("[data-hs]"); if (!b) return; id("h-n").value = +b.dataset.hs; setH(+b.dataset.hs); });
 document.querySelectorAll("details.pli").forEach(d => d.addEventListener("toggle", () => { if (d.open) draw(); }));
 id("t-stat").addEventListener("click", e => { if (e.target.id !== "sug-ok" || PSUG == null) return; P.t = PSUG; id("t-n").value = PSUG; marque(id("t-n"), false); draw(); });
-// À venir (pas encore implémenté) : sauvegarde dans le navigateur. Brancher ici : lire localStorage au chargement
-// (avant syncCtl/buildEditors, en fusionnant sur DEFAUT dans P et R), écrire P et R à la fin de draw() ; « Valeurs de départ » efface la clé.
-id("reset").onclick = () => { P = structuredClone(DEFAUT); R = structuredClone(R0); syncCtl(); buildStrats(); buildEditors(); draw(); };
+// « Valeurs de départ » : tout revient à la fiche, avec « Annuler » pendant quelques secondes
+const reconstruire = () => { syncCtl(); buildStrats(); buildEditors(); draw(); };
+id("reset").onclick = () => { const avant = {P: structuredClone(P), R: structuredClone(R)};
+  P = structuredClone(DEFAUT); R = structuredClone(R0); reconstruire();
+  bandeau("Valeurs de la fiche remises partout.", "Annuler", () => { P = avant.P; R = avant.R; reconstruire(); }); };
 
 // ---------- onglets (clavier : flèches, Début, Fin ; adresse #slug pour un lien direct) ----------
 // v5 : Capital → Coûts fixes → Coûts variables → Heures et prix ; les adresses v3 et v4 mènent à la bonne section.

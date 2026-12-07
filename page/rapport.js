@@ -15,7 +15,7 @@ function rapport(){
   const kpi = [["Coût variable", k$(c.varAP, 1) + "/h", "usure seule"],
     ["Coût d'exploitation", k$(c.coutH) + "/h", `à ${nf0.format(H)} h par an`],
     ["Tarif suggéré par le calculateur", k$(sug) + "/h", "couvre la trésorerie, arrondi"],
-    ["Tarif retenu pour les calculs ci-dessous", k$(P.t) + "/h", carb > 0 ? `${k$(P.t + carb)} carburant compris` : "à sec"]];
+    ["Tarif retenu", k$(P.t) + "/h", carb > 0 ? `${k$(P.t + carb)} carburant compris` : "à sec"]];
 
   // achat et financement
   const f = c.fin, achat_ = P.mode === "achat";
