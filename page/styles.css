@@ -71,6 +71,14 @@ p{margin:0 0 10px;max-width:68ch}
 .recap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:-8px 0 16px;font-size:14px;color:var(--text-secondary)}
 .recap b{color:var(--text-primary);font-variant-numeric:tabular-nums}
 .recap .sp{flex:1}
+.fichier{position:relative}
+.fichier>summary{list-style:none;border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;color:var(--text-primary);cursor:pointer;min-height:30px;display:flex;align-items:center}
+.fichier>summary::-webkit-details-marker{display:none}
+.fichier>summary::after{content:" ▾";margin-left:4px;font-size:12px}
+.fichier .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;min-width:210px;padding:4px;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.fichier .menu button{border:0;background:none;font:inherit;color:var(--text-primary);text-align:left;padding:7px 10px;border-radius:6px;cursor:pointer}
+.fichier .menu button:hover{background:var(--surface-2)}
+.fichier .menu button[hidden]{display:none}
 .recap #imprimer,.hd-act button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:30px}
 .hrow .ctl .mj{display:inline;margin:0 0 0 6px;font-weight:500}
 .tabs .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);color:var(--text-secondary);font-size:12px;font-weight:700;margin-right:7px;vertical-align:1px}
@@ -759,7 +767,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   body:not(.m-edit) .mres{display:block}
   body:not(.m-edit) .tabs,body:not(.m-edit) .recap,body:not(.m-edit) [role=tabpanel],body:not(.m-edit) .hd-act{display:none!important}
   body.m-edit .m-retour{display:inline-flex}
-  .recap .go-tarif,.recap #imprimer{display:none!important}   /* le Résultat fait office de tarif ; pas d'impression depuis un téléphone */
+  .recap .go-tarif,.recap #imprimer,.recap .fichier{display:none!important}   /* le Résultat fait office de tarif ; pas d'impression depuis un téléphone */
   .recap .m-retour{border:none;background:none;padding:0;font:inherit;font-weight:600;color:var(--series-1);cursor:pointer;min-height:30px}
 }
 .mres{padding:18px 18px 16px;margin-top:14px}

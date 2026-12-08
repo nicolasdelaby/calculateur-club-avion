@@ -35,7 +35,10 @@
   <div id="mres-body"></div>
   <button type="button" class="mres-mod" id="mres-mod">Modifier les hypothèses</button>
 </section>
-<div class="recap"><button type="button" class="m-retour no-print" id="m-retour">← Résultat</button><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
+<div class="recap"><button type="button" class="m-retour no-print" id="m-retour">← Résultat</button><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><details class="fichier no-print" id="fichier"><summary>Fichier</summary><div class="menu">
+  <button type="button" id="f-enr">Enregistrer le fichier</button>
+  <button type="button" id="f-ouv">Ouvrir un fichier…</button><input type="file" id="f-in" accept=".json,application/json" hidden>
+  <button type="button" id="f-csv">Exporter pour Excel</button></div></details><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
 
 <!-- ======================= 1. Capital ======================= -->
 <div role="tabpanel" id="p-capital" aria-labelledby="tab-capital" tabindex="0">

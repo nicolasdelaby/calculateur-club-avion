@@ -60,6 +60,22 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw(
     montre(); draw(); });
   montre(); }
 id("imprimer").addEventListener("click", () => print());
+// ---------- fichier : enregistrer, ouvrir (sans compte), exporter pour Excel (08/12/2026) ----------
+const telecharger = (nom, contenu, type) => { const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenu], {type})); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  id("fichier").open = false; };
+id("f-enr").onclick = () => telecharger(nomFichier(F), versFichier({fiche: F, P: commeFiche() ? null : P, R, version: VERSION}), "application/json");
+document.addEventListener("click", e => { if (!e.target.closest("#fichier")) id("fichier").open = false; });   // menu fermé par un clic ailleurs
+document.addEventListener("keydown", e => { if (e.key === "Escape" && id("fichier").open) { id("fichier").open = false; id("fichier").querySelector("summary").focus(); } });
+if (DATA.stockage) id("f-ouv").hidden = true;          // dans Wingchum, un fichier s'importe depuis la liste des avions
+id("f-ouv").onclick = () => id("f-in").click();
+id("f-in").onchange = async () => { const f = id("f-in").files[0]; id("f-in").value = ""; if (!f) return;
+  try { const o = lireFichier(await f.text());
+    try { const M2 = creerMoteur(o.fiche); M2.avec(Object.assign(structuredClone(M2.DEFAUT), o.P || {})).heures(); }   // le moteur doit pouvoir le lire
+    catch (e) { throw new Error("Fichier illisible par le calculateur."); }
+    sessionStorage.setItem("calculateur-avion:ouvrir", JSON.stringify(o)); location.reload();
+  } catch (e) { id("fichier").open = false; bandeau(e.message, "OK", () => {}); } };
+if (OUVERT) bandeau(immat ? "Fichier ouvert : " + immat + "." : "Fichier ouvert.", "Fermer le fichier", () => location.reload(), 10000);
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
 // impression : tous les onglets s'affichent ; graphiques redessinés à la largeur du papier
 // impression : le rapport d'une ou deux pages (page/rapport.js) remplace les onglets

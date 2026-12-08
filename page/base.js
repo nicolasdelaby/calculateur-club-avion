@@ -1,7 +1,10 @@
 // page/base.js : la fiche, les formats de nombres, le glossaire, le calcul (calcul/moteur.js) et l'historique.
 "use strict";
 const DATA = /*__DATA__*/null;
-const F = DATA.fiche, MT = DATA.marche || [];
+// fichier ouvert (page/fichier.js) : posé dans sessionStorage puis page rechargée ; il remplace la fiche de la page, une fois
+const OUVERT = (() => { try { const s = sessionStorage.getItem("calculateur-avion:ouvrir");
+  if (s) { sessionStorage.removeItem("calculateur-avion:ouvrir"); return JSON.parse(s); } } catch (e) {} return null; })();
+const F = (OUVERT && OUVERT.fiche) || DATA.fiche, MT = DATA.marche || [];
 const VERSION = "5.81";                                        // version de la page : pied de page, envoi au compte Wingchum
 // les notes de la fiche gardent la trace des décisions, ex. « (H41, 06/12/2026) » : utile au projet, pas au lecteur
 (function sansTrace(o){ if (!o || typeof o !== "object") return;

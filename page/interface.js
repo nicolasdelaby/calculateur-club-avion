@@ -10,8 +10,8 @@ const envoyer = (url, etat) => fetch(url, {method: "PUT", credentials: "same-ori
 const STOCK = creerStockage({distant: DATA.stockage, cle: CLE, envoyer,
   local: (() => { try { return localStorage; } catch (e) { return null; } })()});
 let REPRIS = false;
-{ const x = STOCK.charger();
-  if (x && x.P) { P = Object.assign(structuredClone(DEFAUT), x.P); R = Object.assign(structuredClone(R0), x.R || {}); REPRIS = !STOCK.distant; } }
+{ const x = OUVERT ? OUVERT : STOCK.charger();          // un fichier ouvert l'emporte sur ce qui était gardé
+  if (x && x.P) { P = Object.assign(structuredClone(DEFAUT), x.P); R = Object.assign(structuredClone(R0), x.R || {}); REPRIS = !STOCK.distant && !OUVERT; } }
 let tSauve = 0;
 const CALCULE = new Set(["H", "Hd", "HP"]);      // recalculés par heures(), pas saisis
 const commeFiche = () => Object.keys(DEFAUT).every(k => CALCULE.has(k) || JSON.stringify(P[k]) === JSON.stringify(DEFAUT[k])) && JSON.stringify(R) === JSON.stringify(R0);
