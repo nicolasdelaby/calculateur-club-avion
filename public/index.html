@@ -793,10 +793,11 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   .hd-act button{min-width:36px;min-height:36px;padding:0;font-size:16px;display:inline-grid;place-items:center}
   /* onglets : une barre d'étapes ; l'étape en cours porte son nom court, les autres leur numéro */
   .tabs{mask-image:none;-webkit-mask-image:none;overflow:visible;gap:2px;margin-bottom:12px}
-  .tabs [role=tab]{font-size:0;padding:6px 8px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  /* 07/12 : chaque étape garde son numéro et un nom très court dessous */
+  .tabs [role=tab]{font-size:0;flex:1 1 0;min-width:0;padding:4px 2px 6px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px}
   .tabs [role=tab] .num{font-size:12px;margin:0;width:24px;height:24px}
-  .tabs [role=tab][aria-selected=true]{flex:1 1 auto;justify-content:flex-start}
-  .tabs [role=tab][aria-selected=true]::after{content:attr(data-court) / "";font-size:15px;margin-left:8px;color:var(--text-primary)}
+  .tabs [role=tab]::after{content:attr(data-court) / "";font-size:12px;line-height:1.1;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+  .tabs [role=tab][aria-selected=true]::after{color:var(--text-primary);font-weight:650}
   .card{padding:14px 12px}
   /* une ligne de saisie : nom au-dessus, case et curseur côte à côte */
   .erow{grid-template-columns:auto minmax(0,1fr) 36px;gap:2px 12px}
@@ -829,8 +830,8 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 
 <div class="tabs" role="tablist" aria-label="Étapes du calcul">
   <button role="tab" id="tab-capital" data-slug="capital" data-court="Avion" data-step aria-controls="p-capital" aria-selected="true" tabindex="0">Avion et financement</button>
-  <button role="tab" id="tab-couts-fixes" data-slug="couts-fixes" data-court="Coûts fixes" data-step aria-controls="p-couts-fixes" aria-selected="false" tabindex="-1">Coûts fixes</button>
-  <button role="tab" id="tab-couts-variables" data-slug="couts-variables" data-court="Coûts variables" data-step aria-controls="p-couts-variables" aria-selected="false" tabindex="-1">Coûts variables</button>
+  <button role="tab" id="tab-couts-fixes" data-slug="couts-fixes" data-court="Fixes" data-step aria-controls="p-couts-fixes" aria-selected="false" tabindex="-1">Coûts fixes</button>
+  <button role="tab" id="tab-couts-variables" data-slug="couts-variables" data-court="Variables" data-step aria-controls="p-couts-variables" aria-selected="false" tabindex="-1">Coûts variables</button>
   <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-court="Tarifs" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
   <button role="tab" id="tab-recap" data-slug="recap" data-court="Récap" data-step aria-controls="p-recap" aria-selected="false" tabindex="-1">Récap</button>
   <button role="tab" id="tab-marche" data-slug="marche" aria-controls="p-marche" aria-selected="false" tabindex="-1">Marché</button>
