@@ -25,6 +25,12 @@ function numerise(el){
   Object.defineProperty(el, "value", {configurable: true, get(){ return brut(VAL.get.call(el)); }, set(v){ VAL.set.call(el, v); affiche(); }});
   el.addEventListener("focus", () => VAL.set.call(el, brut(VAL.get.call(el)).replace(".", ",")));
   el.addEventListener("blur", affiche);
+  // flèches ↑/↓ comme dans une case numérique : ±1 (Maj : ±10), sans passer sous le minimum
+  el.addEventListener("keydown", e => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown" || e.altKey || e.metaKey || e.ctrlKey) return;
+    const x = Number(brut(VAL.get.call(el))); if (!isFinite(x)) return; e.preventDefault();
+    const d = (e.key === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 10 : 1), mn = el.getAttribute("min"), mx = el.getAttribute("max");
+    let y = Math.round((x + d) * 1e6) / 1e6; if (mn !== null && y < +mn) y = +mn; if (mx !== null && y > +mx) y = +mx;
+    VAL.set.call(el, String(y).replace(".", ",")); el.dispatchEvent(new Event("input", {bubbles: true})); });
   affiche(); }
 const numeriseTout = r => r.querySelectorAll && r.querySelectorAll('input[type=number][inputmode=decimal]').forEach(numerise);
 numeriseTout(document);

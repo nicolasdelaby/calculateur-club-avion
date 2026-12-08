@@ -649,6 +649,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 table.mbr td b{white-space:nowrap}table.mbr td .ic-st{font-size:12px;margin-right:4px}
 .cap-leg{display:inline-flex;flex-wrap:wrap;gap:4px 12px;margin-left:auto;font-size:13px;font-weight:500;color:var(--text-secondary)}
 .cap-leg span{display:inline-flex;align-items:center;gap:5px}
+@media (max-width:600px){#cout-h>.lab{flex-wrap:wrap}#cout-h .cap-leg{flex-basis:100%;margin-left:0;margin-top:4px}}   /* 07/12 : légende sous le titre sur téléphone */
 .cap-leg .sw{width:14px;height:4px;border-radius:2px}
 @media print{.hd-act{display:none}}
 /* fenêtre « capacité maximum » */
@@ -741,3 +742,28 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   .dlg[open]{transform:none}
   @starting-style{.dlg[open]{transform:none}}
 }
+
+/* ---------- téléphone : écran « Résultat » (07/12/2026) ---------- */
+.mres,.m-retour{display:none}
+@media (max-width:600px){
+  body:not(.m-edit) .mres{display:block}
+  body:not(.m-edit) .tabs,body:not(.m-edit) .recap,body:not(.m-edit) [role=tabpanel],body:not(.m-edit) .hd-act{display:none!important}
+  body.m-edit .m-retour{display:inline-flex}
+  .recap .go-tarif,.recap #imprimer{display:none!important}   /* le Résultat fait office de tarif ; pas d'impression depuis un téléphone */
+  .recap .m-retour{border:none;background:none;padding:0;font:inherit;font-weight:600;color:var(--series-1);cursor:pointer;min-height:30px}
+}
+.mres{padding:18px 18px 16px;margin-top:14px}
+.mres-l{font-size:14px;color:var(--text-secondary)}
+.mres-v{font-size:44px;font-weight:700;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.mres-v small{font-size:18px;font-weight:600;color:var(--text-secondary);margin-left:2px}
+.mres-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px}
+.mres-sug{color:var(--text-secondary)}.mres-sug b{color:var(--text-primary)}
+.mres-h{font-size:13px;font-weight:600;color:var(--text-secondary);margin:20px 0 2px}
+.mres-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--grid);font-size:15px}
+.mres-row>span:first-child{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.mres-row>span:last-child{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mres-row .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.mres-row .tsc-st{min-width:14px;text-align:center}
+.mres-row.tot{border-bottom:none;font-weight:600}
+.mres-mod{display:block;width:100%;margin-top:18px;min-height:44px;border-radius:10px;border:1px solid var(--series-1);background:var(--series-1);color:#fff;font:inherit;font-weight:650;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

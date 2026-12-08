@@ -659,6 +659,7 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 table.mbr td b{white-space:nowrap}table.mbr td .ic-st{font-size:12px;margin-right:4px}
 .cap-leg{display:inline-flex;flex-wrap:wrap;gap:4px 12px;margin-left:auto;font-size:13px;font-weight:500;color:var(--text-secondary)}
 .cap-leg span{display:inline-flex;align-items:center;gap:5px}
+@media (max-width:600px){#cout-h>.lab{flex-wrap:wrap}#cout-h .cap-leg{flex-basis:100%;margin-left:0;margin-top:4px}}   /* 07/12 : légende sous le titre sur téléphone */
 .cap-leg .sw{width:14px;height:4px;border-radius:2px}
 @media print{.hd-act{display:none}}
 /* fenêtre « capacité maximum » */
@@ -751,6 +752,31 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   .dlg[open]{transform:none}
   @starting-style{.dlg[open]{transform:none}}
 }
+
+/* ---------- téléphone : écran « Résultat » (07/12/2026) ---------- */
+.mres,.m-retour{display:none}
+@media (max-width:600px){
+  body:not(.m-edit) .mres{display:block}
+  body:not(.m-edit) .tabs,body:not(.m-edit) .recap,body:not(.m-edit) [role=tabpanel],body:not(.m-edit) .hd-act{display:none!important}
+  body.m-edit .m-retour{display:inline-flex}
+  .recap .go-tarif,.recap #imprimer{display:none!important}   /* le Résultat fait office de tarif ; pas d'impression depuis un téléphone */
+  .recap .m-retour{border:none;background:none;padding:0;font:inherit;font-weight:600;color:var(--series-1);cursor:pointer;min-height:30px}
+}
+.mres{padding:18px 18px 16px;margin-top:14px}
+.mres-l{font-size:14px;color:var(--text-secondary)}
+.mres-v{font-size:44px;font-weight:700;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.mres-v small{font-size:18px;font-weight:600;color:var(--text-secondary);margin-left:2px}
+.mres-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px}
+.mres-sug{color:var(--text-secondary)}.mres-sug b{color:var(--text-primary)}
+.mres-h{font-size:13px;font-weight:600;color:var(--text-secondary);margin:20px 0 2px}
+.mres-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--grid);font-size:15px}
+.mres-row>span:first-child{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.mres-row>span:last-child{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mres-row .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.mres-row .tsc-st{min-width:14px;text-align:center}
+.mres-row.tot{border-bottom:none;font-weight:600}
+.mres-mod{display:block;width:100%;margin-top:18px;min-height:44px;border-radius:10px;border:1px solid var(--series-1);background:var(--series-1);color:#fff;font:inherit;font-weight:650;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -772,7 +798,12 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   <button role="tab" id="tab-marche" data-slug="marche" aria-controls="p-marche" aria-selected="false" tabindex="-1">Marché</button>
   <button role="tab" id="tab-suivi" data-slug="suivi" aria-controls="p-suivi" aria-selected="false" tabindex="-1">Suivi</button>
 </div>
-<div class="recap"><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
+<!-- 07/12/2026 : sur téléphone, un écran « Résultat » à l'ouverture ; les étapes derrière « Modifier les hypothèses » -->
+<section class="card mres no-print" id="mres" aria-label="Résultat">
+  <div id="mres-body"></div>
+  <button type="button" class="mres-mod" id="mres-mod">Modifier les hypothèses</button>
+</section>
+<div class="recap"><button type="button" class="m-retour no-print" id="m-retour">← Résultat</button><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
 
 <!-- ======================= 1. Capital ======================= -->
 <div role="tabpanel" id="p-capital" aria-labelledby="tab-capital" tabindex="0">
@@ -1573,6 +1604,12 @@ function numerise(el){
   Object.defineProperty(el, "value", {configurable: true, get(){ return brut(VAL.get.call(el)); }, set(v){ VAL.set.call(el, v); affiche(); }});
   el.addEventListener("focus", () => VAL.set.call(el, brut(VAL.get.call(el)).replace(".", ",")));
   el.addEventListener("blur", affiche);
+  // flèches ↑/↓ comme dans une case numérique : ±1 (Maj : ±10), sans passer sous le minimum
+  el.addEventListener("keydown", e => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown" || e.altKey || e.metaKey || e.ctrlKey) return;
+    const x = Number(brut(VAL.get.call(el))); if (!isFinite(x)) return; e.preventDefault();
+    const d = (e.key === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 10 : 1), mn = el.getAttribute("min"), mx = el.getAttribute("max");
+    let y = Math.round((x + d) * 1e6) / 1e6; if (mn !== null && y < +mn) y = +mn; if (mx !== null && y > +mx) y = +mx;
+    VAL.set.call(el, String(y).replace(".", ",")); el.dispatchEvent(new Event("input", {bubbles: true})); });
   affiche(); }
 const numeriseTout = r => r.querySelectorAll && r.querySelectorAll('input[type=number][inputmode=decimal]').forEach(numerise);
 numeriseTout(document);
@@ -2967,6 +3004,37 @@ function rapport(){
 }
 // onglet 5 « Récap » (07/12/2026) : le même rapport, à l'écran, redessiné quand l'onglet est ouvert
 function drawRecap(){ const p = id("p-recap"); if (!p || p.hidden) return; id("recap-body").innerHTML = rapport(); }
+
+// ---------- téléphone : écran « Résultat » (07/12/2026) ----------
+// Le téléphone sert à vérifier ou montrer un chiffre : à l'ouverture, le tarif, son statut, les minimums et le coût de l'heure.
+// Les chiffres viennent des mêmes fonctions que l'onglet 4 (calc, niveaux).
+function drawMobile(){
+  const m = id("mres"); if (!m || getComputedStyle(m).display === "none") return;
+  const H = P.H, c = calc(H, P.t), nv = niveaux(c, H), ref = nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap");
+  const sug = Math.ceil(ref.p / 5) * 5, ok = Math.round(P.t - ref.p) >= 0, tr = ref.k === "treso";
+  const st = ok ? status("ok", tr ? "Trésorerie couverte" : "Investissement couvert") : status("bad", `Manque ${nf0.format(Math.round(ref.p) - Math.round(P.t))} $ pour ${tr ? "la trésorerie" : "l'investissement"}`);
+  // parts du coût de l'heure arrondies au dollar, de façon que leur somme tombe sur le total affiché (plus grands restes)
+  const parts = [c.fixes / H, c.varAP, c.capital / H], tot = Math.round(c.coutHcap), bas = parts.map(Math.floor);
+  parts.map((x, i) => [x - bas[i], i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(0, tot - bas.reduce((a, b) => a + b, 0))).forEach(([, i]) => bas[i]++);
+  const ligne = (lab, v, extra = "") => `<div class="mres-row"><span>${lab}</span><span><b>${v}</b>${extra}</span></div>`;
+  id("mres-body").innerHTML = `
+    <div class="mres-l">Tarif retenu, à ${nf0.format(H)} h par an</div>
+    <div class="mres-v">${nf0.format(P.t)} $<small>/h</small></div>
+    <div class="mres-st">${st}${Math.round(P.t) === sug ? "" : `<span class="mres-sug">tarif suggéré : <b>${nf0.format(sug)} $</b></span>`}</div>
+    <h2 class="mres-h">Tarif minimum</h2>
+    ${nv.filter(r => r.k !== "plancher").map(r => { const k = Math.round(P.t - r.p) >= 0;
+      return ligne(`<i class="sw" style="background:var(${r.col})"></i>${r.lab}`, `${nf0.format(r.p)} $`, `<span class="tsc-st ${k ? "ok" : "ko"}">${k ? "✓" : "✕"}<span class="sr"> ${k ? "couvert" : "non couvert"}</span></span>`); }).join("")}
+    <h2 class="mres-h">Coût de l'heure</h2>
+    ${ligne("Coûts fixes", `${nf0.format(bas[0])} $`)}${ligne("Coûts variables", `${nf0.format(bas[1])} $`)}${ligne("Investissement", `${nf0.format(bas[2])} $`)}
+    <div class="mres-row tot"><span>Coût complet</span><span><b>${nf0.format(tot)} $</b></span></div>
+    <h2 class="mres-h">Par an, au tarif retenu</h2>
+    ${nv.filter(r => r.res).map(r => ligne(`<i class="sw" style="background:var(${r.col})"></i>${r.res.lab[0].toUpperCase() + r.res.lab.slice(1)}`, `<span class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</span>`)).join("")}`;
+}
+{ const edit = on => { document.body.classList.toggle("m-edit", on); window.scrollTo(0, 0);
+    if (!on) { history.replaceState(null, "", location.pathname + location.search); drawMobile(); } };
+  id("mres-mod").addEventListener("click", () => { edit(true); selectTab(tabSlug("capital"), false); });
+  id("m-retour").addEventListener("click", () => edit(false));
+  if (location.hash.length > 1) document.body.classList.add("m-edit"); }   // un lien vers une étape ouvre l'étape
 // page/demarrage.js : tableau de bord des heures, redessin de la page et démarrage.
 // =====================================================================
 function drawCtl(){
@@ -3006,8 +3074,8 @@ function drawCtl(){
   id("reset").title = "Revenir aux valeurs de la fiche"; id("reset").setAttribute("aria-label", "Revenir aux valeurs de la fiche");
 }
 const heures = heuresRetenues;
-function drawCharts(){ heures(); drawPointes(); drawJauge(calc(P.H, P.t)); drawCout(); drawGrid(); drawCapital(); drawStrats(); drawHist(); drawMarche(); drawRecap(); }
-function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); sauver(); }
+function drawCharts(){ heures(); drawPointes(); drawJauge(calc(P.H, P.t)); drawCout(); drawGrid(); drawCapital(); drawStrats(); drawHist(); drawMarche(); drawRecap(); drawMobile(); }
+function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); drawMobile(); sauver(); }
 syncCtl(); buildStrats(); buildEditors(); draw();
 if (REPRIS) bandeau("Vos valeurs de la dernière visite sont reprises.", "Repartir de la fiche", () => id("reset").click(), 10000);
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw());   // couleurs des graphiques

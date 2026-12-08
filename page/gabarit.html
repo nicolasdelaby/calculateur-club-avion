@@ -30,7 +30,12 @@
   <button role="tab" id="tab-marche" data-slug="marche" aria-controls="p-marche" aria-selected="false" tabindex="-1">Marché</button>
   <button role="tab" id="tab-suivi" data-slug="suivi" aria-controls="p-suivi" aria-selected="false" tabindex="-1">Suivi</button>
 </div>
-<div class="recap"><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
+<!-- 07/12/2026 : sur téléphone, un écran « Résultat » à l'ouverture ; les étapes derrière « Modifier les hypothèses » -->
+<section class="card mres no-print" id="mres" aria-label="Résultat">
+  <div id="mres-body"></div>
+  <button type="button" class="mres-mod" id="mres-mod">Modifier les hypothèses</button>
+</section>
+<div class="recap"><button type="button" class="m-retour no-print" id="m-retour">← Résultat</button><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
 
 <!-- ======================= 1. Capital ======================= -->
 <div role="tabpanel" id="p-capital" aria-labelledby="tab-capital" tabindex="0">

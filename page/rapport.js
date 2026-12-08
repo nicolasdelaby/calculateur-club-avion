@@ -76,3 +76,34 @@ function rapport(){
 }
 // onglet 5 « Récap » (07/12/2026) : le même rapport, à l'écran, redessiné quand l'onglet est ouvert
 function drawRecap(){ const p = id("p-recap"); if (!p || p.hidden) return; id("recap-body").innerHTML = rapport(); }
+
+// ---------- téléphone : écran « Résultat » (07/12/2026) ----------
+// Le téléphone sert à vérifier ou montrer un chiffre : à l'ouverture, le tarif, son statut, les minimums et le coût de l'heure.
+// Les chiffres viennent des mêmes fonctions que l'onglet 4 (calc, niveaux).
+function drawMobile(){
+  const m = id("mres"); if (!m || getComputedStyle(m).display === "none") return;
+  const H = P.H, c = calc(H, P.t), nv = niveaux(c, H), ref = nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap");
+  const sug = Math.ceil(ref.p / 5) * 5, ok = Math.round(P.t - ref.p) >= 0, tr = ref.k === "treso";
+  const st = ok ? status("ok", tr ? "Trésorerie couverte" : "Investissement couvert") : status("bad", `Manque ${nf0.format(Math.round(ref.p) - Math.round(P.t))} $ pour ${tr ? "la trésorerie" : "l'investissement"}`);
+  // parts du coût de l'heure arrondies au dollar, de façon que leur somme tombe sur le total affiché (plus grands restes)
+  const parts = [c.fixes / H, c.varAP, c.capital / H], tot = Math.round(c.coutHcap), bas = parts.map(Math.floor);
+  parts.map((x, i) => [x - bas[i], i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(0, tot - bas.reduce((a, b) => a + b, 0))).forEach(([, i]) => bas[i]++);
+  const ligne = (lab, v, extra = "") => `<div class="mres-row"><span>${lab}</span><span><b>${v}</b>${extra}</span></div>`;
+  id("mres-body").innerHTML = `
+    <div class="mres-l">Tarif retenu, à ${nf0.format(H)} h par an</div>
+    <div class="mres-v">${nf0.format(P.t)} $<small>/h</small></div>
+    <div class="mres-st">${st}${Math.round(P.t) === sug ? "" : `<span class="mres-sug">tarif suggéré : <b>${nf0.format(sug)} $</b></span>`}</div>
+    <h2 class="mres-h">Tarif minimum</h2>
+    ${nv.filter(r => r.k !== "plancher").map(r => { const k = Math.round(P.t - r.p) >= 0;
+      return ligne(`<i class="sw" style="background:var(${r.col})"></i>${r.lab}`, `${nf0.format(r.p)} $`, `<span class="tsc-st ${k ? "ok" : "ko"}">${k ? "✓" : "✕"}<span class="sr"> ${k ? "couvert" : "non couvert"}</span></span>`); }).join("")}
+    <h2 class="mres-h">Coût de l'heure</h2>
+    ${ligne("Coûts fixes", `${nf0.format(bas[0])} $`)}${ligne("Coûts variables", `${nf0.format(bas[1])} $`)}${ligne("Investissement", `${nf0.format(bas[2])} $`)}
+    <div class="mres-row tot"><span>Coût complet</span><span><b>${nf0.format(tot)} $</b></span></div>
+    <h2 class="mres-h">Par an, au tarif retenu</h2>
+    ${nv.filter(r => r.res).map(r => ligne(`<i class="sw" style="background:var(${r.col})"></i>${r.res.lab[0].toUpperCase() + r.res.lab.slice(1)}`, `<span class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</span>`)).join("")}`;
+}
+{ const edit = on => { document.body.classList.toggle("m-edit", on); window.scrollTo(0, 0);
+    if (!on) { history.replaceState(null, "", location.pathname + location.search); drawMobile(); } };
+  id("mres-mod").addEventListener("click", () => { edit(true); selectTab(tabSlug("capital"), false); });
+  id("m-retour").addEventListener("click", () => edit(false));
+  if (location.hash.length > 1) document.body.classList.add("m-edit"); }   // un lien vers une étape ouvre l'étape
