@@ -766,6 +766,8 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 .mres-row>span:first-child{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .mres-row>span:last-child{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mres-row .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.mres-row.de,.mres-row.de>span:first-child{align-items:flex-start}.mres-row.de .sw{margin-top:6px}.mres-row.de>span:last-child{padding-top:1px}
+.mres-lb{display:flex;flex-direction:column;min-width:0}.mres-de{font-size:13px;color:var(--text-secondary);margin-top:1px}
 .mres-row .tsc-st{min-width:14px;text-align:center}
 .mres-row.tot{border-bottom:none;font-weight:600}
 .mres-mod{display:block;width:100%;margin-top:18px;min-height:44px;border-radius:10px;border:1px solid var(--series-1);background:var(--series-1);color:#fff;font:inherit;font-weight:650;cursor:pointer}

@@ -85,20 +85,21 @@ function drawMobile(){
   const H = P.H, c = calc(H, P.t), nv = niveaux(c, H), ref = nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap");
   const sug = Math.ceil(ref.p / 5) * 5, ok = Math.round(P.t - ref.p) >= 0, tr = ref.k === "treso";
   const st = ok ? status("ok", tr ? "Trésorerie couverte" : "Investissement couvert") : status("bad", `Manque ${nf0.format(Math.round(ref.p) - Math.round(P.t))} $ pour ${tr ? "la trésorerie" : "l'investissement"}`);
-  // parts du coût de l'heure arrondies au dollar, de façon que leur somme tombe sur le total affiché (plus grands restes)
-  const parts = [c.fixes / H, c.varAP, c.capital / H], tot = Math.round(c.coutHcap), bas = parts.map(Math.floor);
-  parts.map((x, i) => [x - bas[i], i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(0, tot - bas.reduce((a, b) => a + b, 0))).forEach(([, i]) => bas[i]++);
-  const ligne = (lab, v, extra = "") => `<div class="mres-row"><span>${lab}</span><span><b>${v}</b>${extra}</span></div>`;
+  // 07/12 : un seul bloc en escalier, chaque minimum dit de quoi il est fait (un chiffre n'apparaît qu'une fois).
+  // Fixes + variables arrondis au dollar de façon que leur somme tombe sur le minimum d'exploitation affiché (plus grands restes).
+  const ex = Math.round(c.coutH), parts = [c.fixes / H, c.varAP], bas = parts.map(Math.floor);
+  parts.map((x, i) => [x - bas[i], i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(0, ex - bas[0] - bas[1])).forEach(([, i]) => bas[i]++);
+  const DE = {expl: `fixes ${nf0.format(bas[0])} $ + variables ${nf0.format(bas[1])} $`,
+    cap: `exploitation + investissement ${nf0.format(Math.round(c.coutHcap) - ex)} $`,
+    treso: `exploitation + prêt ${nf0.format(Math.round(c.prixTreso) - ex)} $`};
+  const ligne = (lab, v, extra = "", de = "") => `<div class="mres-row${de ? " de" : ""}"><span>${de ? lab.replace(/(<\/i>)(.*)$/, `$1<span class="mres-lb">$2<small class="mres-de">${de}</small></span>`) : lab}</span><span><b>${v}</b>${extra}</span></div>`;
   id("mres-body").innerHTML = `
     <div class="mres-l">Tarif retenu, à ${nf0.format(H)} h par an</div>
     <div class="mres-t"><button type="button" class="mres-pm" data-dt="-5" aria-label="Baisser le tarif de 5 $">−</button><div class="mres-v" aria-live="polite">${nf0.format(P.t)} $<small>/h</small></div><button type="button" class="mres-pm" data-dt="5" aria-label="Monter le tarif de 5 $">+</button></div>
     <div class="mres-st">${st}${Math.round(P.t) === sug ? "" : `<span class="mres-sug">tarif suggéré : <b>${nf0.format(sug)} $</b></span>`}</div>
     <h2 class="mres-h">Tarif minimum</h2>
     ${nv.filter(r => r.k !== "plancher").map(r => { const k = Math.round(P.t - r.p) >= 0;
-      return ligne(`<i class="sw" style="background:var(${r.col})"></i>${r.lab}`, `${nf0.format(r.p)} $`, `<span class="tsc-st ${k ? "ok" : "ko"}">${k ? "✓" : "✕"}<span class="sr"> ${k ? "couvert" : "non couvert"}</span></span>`); }).join("")}
-    <h2 class="mres-h">Coût de l'heure</h2>
-    ${ligne("Coûts fixes", `${nf0.format(bas[0])} $`)}${ligne("Coûts variables", `${nf0.format(bas[1])} $`)}${ligne("Investissement", `${nf0.format(bas[2])} $`)}
-    <div class="mres-row tot"><span>Coût complet</span><span><b>${nf0.format(tot)} $</b></span></div>
+      return ligne(`<i class="sw" style="background:var(${r.col})"></i>${r.lab}`, `${nf0.format(r.p)} $`, `<span class="tsc-st ${k ? "ok" : "ko"}">${k ? "✓" : "✕"}<span class="sr"> ${k ? "couvert" : "non couvert"}</span></span>`, DE[r.k]); }).join("")}
     <h2 class="mres-h">Par an, au tarif retenu</h2>
     ${nv.filter(r => r.res).map(r => ligne(`<i class="sw" style="background:var(${r.col})"></i>${r.res.lab[0].toUpperCase() + r.res.lab.slice(1)}`, `<span class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</span>`)).join("")}`;
 }
