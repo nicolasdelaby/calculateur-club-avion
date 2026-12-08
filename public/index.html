@@ -679,14 +679,17 @@ table.mbr td b{white-space:nowrap}table.mbr td .ic-st{font-size:12px;margin-righ
 /* rapport imprimé (page/rapport.js) : une ou deux pages, à la place des onglets ; toujours en thème clair */
 .rapport{display:none}
 @media print{
-  @page{size:letter;margin:9mm 12mm}
+  /* 07/12 : marge portée par le rapport, pas par la page : même rendu si Chrome est réglé sur « Marges : aucune » ;
+     sans marge de page, le navigateur n'imprime pas non plus la date et l'adresse */
+  @page{size:letter;margin:0}
+  html,body,#wrap{margin:0!important;padding:0!important;max-width:none!important}
   :root .viz-root,:root[data-theme] .viz-root{color-scheme:light;
     --surface-0:#f6f6f4;--surface-1:#ffffff;--surface-2:#efefec;--border:#e2e2de;--text-primary:#191919;--text-secondary:#4a4a46;--text-muted:#66665f;
     --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--neutral:#a3a39e;--good-ink:#006c10;--bad-ink:#b3261e;
     --st-good:#0aac23;--st-warn:#fbb315;--st-crit:#dc3c3d}
   .viz-root{min-height:0}
   #wrap>:not(#rapport){display:none!important}
-  .rapport{display:block;font-size:10.5px;line-height:1.35;color:#191919}
+  .rapport{display:block;font-size:10.5px;line-height:1.35;color:#191919;padding:9mm 12mm;box-sizing:border-box}
 }
 
 /* rapport (impression et onglet Récap) : mêmes règles ; toujours en thème clair, comme une feuille */
