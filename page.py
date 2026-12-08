@@ -6,6 +6,7 @@ Usage : python3 page.py <fiche.toml> [-o sortie.html]
 Assemble une page autonome (un seul fichier HTML, sans dépendance) à partir de :
   page/gabarit.html   la structure de la page
   page/styles.css     l'apparence
+  page/theme-wingchum.css  l'apparence dans Wingchum (<html data-hote="wingchum">)
   calcul/moteur.js    le calcul (le même code passe la recette, tests/moteur.js)
   page/*.js           l'interface, dans l'ordre de SCRIPTS
 et de la fiche, embarquée dans la page.
@@ -34,7 +35,7 @@ def remplace(html, repere, contenu):
 def assembler():
     """La page sans sa fiche : gabarit + styles + scripts + moteur de calcul."""
     html = (ICI / "page/gabarit.html").read_text(encoding="utf-8")
-    html = remplace(html, "/*__STYLES__*/", lire("page/styles.css"))
+    html = remplace(html, "/*__STYLES__*/", lire("page/styles.css") + "\n" + lire("page/theme-wingchum.css"))
     html = remplace(html, "/*__SCRIPTS__*/", "\n".join(lire("page/" + n) for n in SCRIPTS))
     moteur = (ICI / "calcul/moteur.js").read_text(encoding="utf-8")
     return remplace(html, "/*__MOTEUR__*/", moteur.replace('"use strict";\n', ""))

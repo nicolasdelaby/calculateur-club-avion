@@ -1,0 +1,30 @@
+/* page/theme-wingchum.css : la page ouverte dans Wingchum (<html data-hote="wingchum">), aux couleurs de Wingchum
+   (skill wingchum-design). Textes ≥ 4,5:1 sur les trois surfaces (vérifié le 08/12/2026) : d'où un rouge et un gris
+   secondaire un peu plus marqués que la palette de base. Mêmes jetons que styles.css:1-23 ; inséré après styles.css par page.py.
+   Le sombre est limité à l'écran. À l'impression, ces jetons clairs passent après ceux de styles.css (@media print, même
+   spécificité) : le rapport imprimé depuis Wingchum sort aux couleurs claires de Wingchum. */
+@font-face{font-family:Outfit;src:url("/fonts/Outfit-variable.ttf") format("truetype");font-weight:100 900;font-display:swap}
+:root[data-hote="wingchum"] body{font-family:Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-hote="wingchum"] .viz-root{
+  --surface-0:#f0f3f7;--surface-1:#ffffff;--surface-2:#e6ebf1;--border:#dce2ea;--grid:#e6ebf1;--axis:#b4bdcb;
+  --text-primary:#1b2a4a;--text-secondary:#5a6a82;--text-muted:#5a6a82;
+  --series-1:#2d4470;--series-2:#e8910a;--series-3:#1a9a5a;--neutral:#8a95a8;--neutral-2:#c9d1dc;
+  --ink-ref:#1b2a4a;--good-ink:#13744a;--bad-ink:#b42d27;
+  --st-good:#1a9a5a;--st-warn:#e8910a;--st-crit:#c8352e;--st-missing:#8a95a8;
+  --pos-cell:#2d4470;--neg-cell:#c8352e;--warn-bg:#fdf1dc;--warn-ink:#6e4a00;}
+@media screen and (prefers-color-scheme:dark){:root[data-hote="wingchum"]:where(:not([data-theme="light"])) .viz-root{
+  --surface-0:#0e1625;--surface-1:#1b2a4a;--surface-2:#24375c;--border:#2d4470;--grid:#22345a;--axis:#4a5f86;
+  --text-primary:#ffffff;--text-secondary:#9ba6b8;--text-muted:#9ba6b8;
+  --series-1:#6f8fd0;--series-2:#e8910a;--series-3:#1a9a5a;--neutral:#5a6a82;--neutral-2:#2d4470;
+  --ink-ref:#ffffff;--good-ink:#4cc98a;--bad-ink:#ff8a7e;
+  --st-good:#1a9a5a;--st-warn:#e8910a;--st-crit:#e04a42;--st-missing:#5a6a82;
+  --pos-cell:#6f8fd0;--neg-cell:#e04a42;--warn-bg:#3a2e12;--warn-ink:#f2c86b;}}
+@media screen{:root[data-hote="wingchum"][data-theme="dark"] .viz-root{
+  --surface-0:#0e1625;--surface-1:#1b2a4a;--surface-2:#24375c;--border:#2d4470;--grid:#22345a;--axis:#4a5f86;
+  --text-primary:#ffffff;--text-secondary:#9ba6b8;--text-muted:#9ba6b8;
+  --series-1:#6f8fd0;--series-2:#e8910a;--series-3:#1a9a5a;--neutral:#5a6a82;--neutral-2:#2d4470;
+  --ink-ref:#ffffff;--good-ink:#4cc98a;--bad-ink:#ff8a7e;
+  --st-good:#1a9a5a;--st-warn:#e8910a;--st-crit:#e04a42;--st-missing:#5a6a82;
+  --pos-cell:#6f8fd0;--neg-cell:#e04a42;--warn-bg:#3a2e12;--warn-ink:#f2c86b;}}
+/* seule couleur écrite en dur dans styles.css (bouton à bascule actif) : Steel, bouton principal Wingchum */
+:root[data-hote="wingchum"] .seg-btn button[aria-pressed=true]{background:#2d4470}
