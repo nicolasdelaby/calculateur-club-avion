@@ -382,7 +382,7 @@ function drawCapital(){
     exemple: a.tx.filter(t => t.recup).map(t => `${t.lib} : ${String(t.taux).replace(".", ",")} % de ${nf0.format(t.b)} $ = ${nf0.format(t.mt)} $`).join("\n"),
     source: "Récupérables si l'acheteur est inscrit aux taxes : à valider avec le comptable."}, "Taxes à avancer")}</div>
       <div class="val">${nf0.format(a.taxesAvance)} $</div>
-      <div class="mise"><span class="txr">remboursées ensuite · ${a.tx.filter(t => t.recup && t.mt).map(t => `${t.lib} <b>${nf0.format(t.mt)} $</b>`).join(" · ")}</span></div></div>` : "");
+      <div class="mise"><span class="txr">remboursées ensuite · ${a.tx.filter(t => t.recup && t.mt).map(t => `<span class="nw">${t.lib} <b>${nf0.format(t.mt)} $</b></span>`).join(" · ")}</span></div></div>` : "");
   }
   drawUsure(c, ach);
   id("apport-bloc").hidden = !ach; id("fin-head").hidden = !ach;

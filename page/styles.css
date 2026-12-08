@@ -744,6 +744,8 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 }
 
 /* ---------- téléphone : écran « Résultat » (07/12/2026) ---------- */
+.nw{white-space:nowrap}
+.vst{white-space:nowrap}
 .mres,.m-retour,.m-seul{display:none}
 .tx-note{font-size:13px;color:var(--text-secondary);margin:4px 0 6px}
 .mres-ex{color:var(--text-primary);font-weight:600}
@@ -805,4 +807,10 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   /* zone d'appui des « i » (38 px) : ne déborde pas sur la case placée juste dessous */
   .erow .el .i::before{inset:-10px -10px -4px}
   .m-seul{display:block}
+  /* taxes : taux en case courte, montant de la taxe à droite, base dessous (« sur … ») */
+  #tax-bloc .lrow[data-row^="taxes-"] .ev{flex:0 0 auto}#tax-bloc .lrow[data-row^="taxes-"] .ev input{width:84px}
+  #tax-bloc .lrow[data-row^="taxes-"] .mt:not(.sur){flex:1 1 auto;text-align:right;justify-content:flex-end}
+  #tax-bloc .lrow[data-row^="taxes-"] .mt.sur{order:9;flex:1 1 100%;font-size:13px;font-weight:400;color:var(--text-secondary);text-align:left;justify-content:flex-start;margin-top:-4px}
+  #tax-bloc .lrow[data-row^="taxes-"] .mt.sur *{font-weight:400}
+  #tax-bloc .lrow[data-row^="taxes-"] .mt.sur::before{content:"sur "}
 }

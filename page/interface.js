@@ -61,12 +61,12 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
 { const type = F.avion.type || "", court = type.split(/[,(]/)[0].trim();
   const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
     `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
-  id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
+  id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · <span class="nw">$ CA HT${I(tip, "L'avion et les unités")}</span></span>`; }
 // avertissement (07/12/2026) : en haut (mention courte), en bas de chaque onglet et dans le rapport imprimé
 const AVERT = "Les résultats de ce calculateur sont fournis à titre indicatif seulement. Ils reposent sur des hypothèses et des valeurs à vérifier, et peuvent contenir des erreurs de calcul, de formulation ou de méthode. Ils ne constituent pas un conseil financier, fiscal, comptable ou juridique, ni une recommandation d'achat, de financement ou de tarification. Avant toute décision, vérifiez les chiffres et consultez un professionnel qualifié. L'auteur ne peut être tenu responsable de l'usage qui en est fait ni des décisions prises sur cette base.";
 id("avert").innerHTML = `Résultats à titre indicatif, pas un conseil financier${I(AVERT, "Avertissement")}`;   // une ligne (07/12/2026) ; texte complet en info-bulle et dans le rapport imprimé
 id("soustitre").insertAdjacentHTML("beforeend", `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`);
-id("foot").innerHTML = `${immat ? "Fiche " + esc(immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v5.70<br>` +
+id("foot").innerHTML = `${immat ? "Fiche " + esc(immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v5.80<br>` +
   `<a href="#methode" data-tab="methode">Méthode et sources</a> · Un outil proposé par <a href="https://wingchum.ca" rel="noopener">Wingchum</a> · <a href="https://github.com/nicolasdelaby/calculateur-club-avion" rel="noopener">code source sur GitHub</a> (licence CC BY-NC 4.0)`;
 
 // ---------- curseurs ----------

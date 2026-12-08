@@ -754,6 +754,8 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 }
 
 /* ---------- téléphone : écran « Résultat » (07/12/2026) ---------- */
+.nw{white-space:nowrap}
+.vst{white-space:nowrap}
 .mres,.m-retour,.m-seul{display:none}
 .tx-note{font-size:13px;color:var(--text-secondary);margin:4px 0 6px}
 .mres-ex{color:var(--text-primary);font-weight:600}
@@ -815,6 +817,12 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   /* zone d'appui des « i » (38 px) : ne déborde pas sur la case placée juste dessous */
   .erow .el .i::before{inset:-10px -10px -4px}
   .m-seul{display:block}
+  /* taxes : taux en case courte, montant de la taxe à droite, base dessous (« sur … ») */
+  #tax-bloc .lrow[data-row^="taxes-"] .ev{flex:0 0 auto}#tax-bloc .lrow[data-row^="taxes-"] .ev input{width:84px}
+  #tax-bloc .lrow[data-row^="taxes-"] .mt:not(.sur){flex:1 1 auto;text-align:right;justify-content:flex-end}
+  #tax-bloc .lrow[data-row^="taxes-"] .mt.sur{order:9;flex:1 1 100%;font-size:13px;font-weight:400;color:var(--text-secondary);text-align:left;justify-content:flex-start;margin-top:-4px}
+  #tax-bloc .lrow[data-row^="taxes-"] .mt.sur *{font-weight:400}
+  #tax-bloc .lrow[data-row^="taxes-"] .mt.sur::before{content:"sur "}
 }
 </style>
 </head>
@@ -1680,12 +1688,12 @@ document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentab
 { const type = F.avion.type || "", court = type.split(/[,(]/)[0].trim();
   const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
     `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
-  id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · $ CA HT${I(tip, "L'avion et les unités")}</span>`; }
+  id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · <span class="nw">$ CA HT${I(tip, "L'avion et les unités")}</span></span>`; }
 // avertissement (07/12/2026) : en haut (mention courte), en bas de chaque onglet et dans le rapport imprimé
 const AVERT = "Les résultats de ce calculateur sont fournis à titre indicatif seulement. Ils reposent sur des hypothèses et des valeurs à vérifier, et peuvent contenir des erreurs de calcul, de formulation ou de méthode. Ils ne constituent pas un conseil financier, fiscal, comptable ou juridique, ni une recommandation d'achat, de financement ou de tarification. Avant toute décision, vérifiez les chiffres et consultez un professionnel qualifié. L'auteur ne peut être tenu responsable de l'usage qui en est fait ni des décisions prises sur cette base.";
 id("avert").innerHTML = `Résultats à titre indicatif, pas un conseil financier${I(AVERT, "Avertissement")}`;   // une ligne (07/12/2026) ; texte complet en info-bulle et dans le rapport imprimé
 id("soustitre").insertAdjacentHTML("beforeend", `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`);
-id("foot").innerHTML = `${immat ? "Fiche " + esc(immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v5.70<br>` +
+id("foot").innerHTML = `${immat ? "Fiche " + esc(immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v5.80<br>` +
   `<a href="#methode" data-tab="methode">Méthode et sources</a> · Un outil proposé par <a href="https://wingchum.ca" rel="noopener">Wingchum</a> · <a href="https://github.com/nicolasdelaby/calculateur-club-avion" rel="noopener">code source sur GitHub</a> (licence CC BY-NC 4.0)`;
 
 // ---------- curseurs ----------
@@ -2823,7 +2831,7 @@ function drawCapital(){
     exemple: a.tx.filter(t => t.recup).map(t => `${t.lib} : ${String(t.taux).replace(".", ",")} % de ${nf0.format(t.b)} $ = ${nf0.format(t.mt)} $`).join("\n"),
     source: "Récupérables si l'acheteur est inscrit aux taxes : à valider avec le comptable."}, "Taxes à avancer")}</div>
       <div class="val">${nf0.format(a.taxesAvance)} $</div>
-      <div class="mise"><span class="txr">remboursées ensuite · ${a.tx.filter(t => t.recup && t.mt).map(t => `${t.lib} <b>${nf0.format(t.mt)} $</b>`).join(" · ")}</span></div></div>` : "");
+      <div class="mise"><span class="txr">remboursées ensuite · ${a.tx.filter(t => t.recup && t.mt).map(t => `<span class="nw">${t.lib} <b>${nf0.format(t.mt)} $</b></span>`).join(" · ")}</span></div></div>` : "");
   }
   drawUsure(c, ach);
   id("apport-bloc").hidden = !ach; id("fin-head").hidden = !ach;
