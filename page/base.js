@@ -2,6 +2,7 @@
 "use strict";
 const DATA = /*__DATA__*/null;
 const F = DATA.fiche, MT = DATA.marche || [];
+const VERSION = "5.81";                                        // version de la page : pied de page, envoi au compte Wingchum
 // les notes de la fiche gardent la trace des décisions, ex. « (H41, 06/12/2026) » : utile au projet, pas au lecteur
 (function sansTrace(o){ if (!o || typeof o !== "object") return;
   for (const k in o) { if (k === "note" && typeof o[k] === "string") o[k] = o[k].replace(/\s*\(H\d+[^)]*\)/g, ""); else sansTrace(o[k]); } })(F);
