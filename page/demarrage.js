@@ -75,6 +75,7 @@ id("f-in").onchange = async () => { const f = id("f-in").files[0]; id("f-in").va
     catch (e) { throw new Error("Fichier illisible par le calculateur."); }
     sessionStorage.setItem("calculateur-avion:ouvrir", JSON.stringify(o)); location.reload();
   } catch (e) { id("fichier").open = false; bandeau(e.message, "OK", () => {}); } };
+id("f-csv").onclick = () => telecharger(nomFichier(F).replace(".calcul.json", ".csv"), versCsv(lignesExcel()), "text/csv;charset=utf-8");
 if (OUVERT) bandeau(immat ? "Fichier ouvert : " + immat + "." : "Fichier ouvert.", "Fermer le fichier", () => location.reload(), 10000);
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
 // impression : tous les onglets s'affichent ; graphiques redessinés à la largeur du papier

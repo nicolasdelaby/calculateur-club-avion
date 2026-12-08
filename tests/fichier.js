@@ -2,7 +2,7 @@
 // Recette du fichier d'un calcul (page/fichier.js) : enregistrer puis rouvrir rend exactement la même chose.
 "use strict";
 const assert = require("assert");
-const {versFichier, lireFichier, nomFichier} = require("../page/fichier.js");
+const {versFichier, lireFichier, nomFichier, versCsv} = require("../page/fichier.js");
 const {creerMoteur} = require("../calcul/moteur.js");
 const fs = require("fs"), path = require("path"), {execFileSync} = require("child_process");
 const lireToml = f => JSON.parse(execFileSync("python3", ["-c",
@@ -29,6 +29,14 @@ t("fiche incomplète → message clair", () =>
 t("nom de fichier : immatriculation, sinon générique", () => {
   assert.strictEqual(nomFichier({avion: {immatriculation: "C-GBJG"}}), "C-GBJG.calcul.json");
   assert.strictEqual(nomFichier({avion: {}}), "avion.calcul.json"); });
+t("CSV pour Excel québécois : BOM, point-virgule, virgule décimale, guillemets", () => {
+  const s = versCsv([["Poste", "Valeur", "Unité"], ["Huile; filtres", 12.5, "$/h"], ['Dit "fixe"', 1234567.891, "$"], ["Vide", null, ""]]);
+  assert.ok(s.startsWith("﻿"));
+  const l = s.slice(1).split("\r\n");
+  assert.strictEqual(l[0], "Poste;Valeur;Unité");
+  assert.strictEqual(l[1], '"Huile; filtres";12,5;$/h');
+  assert.strictEqual(l[2], '"Dit ""fixe""";1234567,89;$');
+  assert.strictEqual(l[3], "Vide;;"); });
 
 let ko = 0;
 for (const [nom, f] of cas) { try { f(); console.log("ok   " + nom); } catch (e) { ko++; console.log("ÉCHEC " + nom + " : " + e.message); } }

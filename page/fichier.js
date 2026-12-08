@@ -12,4 +12,10 @@ function lireFichier(texte){
   const r = obj(o.reglages) && obj(o.reglages.P) ? o.reglages : null;
   return {fiche: f, P: r ? r.P : null, R: r ? (r.R || {}) : null, version: o.version || ""}; }
 const nomFichier = fiche => ((fiche.avion && fiche.avion.immatriculation) || "avion").replace(/[^\w.-]+/g, "-") + ".calcul.json";
-if (typeof module !== "undefined") module.exports = {versFichier, lireFichier, nomFichier};
+// Export pour Excel (fr-CA) : BOM UTF-8 (accents), « ; » entre colonnes, virgule décimale, 2 décimales au plus, sans séparateur de milliers.
+// Un seul sens : Excel réécrit nombres, dates et encodage à sa façon ; pour rouvrir un calcul, c'est le fichier ci-dessus.
+function versCsv(lignes){
+  const cel = x => x == null ? "" : typeof x === "number" ? (Math.round(x * 100) / 100).toString().replace(".", ",")
+    : /[;"\r\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x);
+  return "\ufeff" + lignes.map(l => l.map(cel).join(";")).join("\r\n") + "\r\n"; }
+if (typeof module !== "undefined") module.exports = {versFichier, lireFichier, nomFichier, versCsv};

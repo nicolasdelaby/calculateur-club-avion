@@ -74,6 +74,35 @@ function rapport(){
     <p class="r-avert"><b>Avertissement.</b> ${esc(AVERT)}</p>`;
   id("rapport").innerHTML = html; return html;
 }
+
+// ---------- export pour Excel (08/12/2026) ----------
+// Le contenu du rapport imprimé, en lignes de tableur (page/fichier.js, versCsv) : mêmes calculs, mêmes libellés,
+// plus le coût selon les heures pour chaque minimum. Montants bruts, sans arrondi d'affichage. Pas les hypothèses : sorties de
+// leur onglet, plusieurs libellés deviennent ambigus (« Taux de l'atelier » ×4) ; elles sont dans le fichier .calcul.json.
+function lignesExcel(){
+  const H = P.H, c = calc(H, P.t), nv = niveaux(c, H).filter(r => r.k !== "plancher");
+  const sug = PSUG ?? Math.ceil((nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap")).p / 5) * 5;
+  const f = c.fin, achat_ = P.mode === "achat", vide = [];
+  const libF = k => k.startsWith("autre:") ? (P.autres[+k.slice(6)].lib || "Autre") : lib(k);
+  const sous = (() => { const x = id("soustitre").cloneNode(true); x.querySelectorAll(".i,.indic").forEach(e => e.remove()); return x.textContent.trim(); })();
+  const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50);
+  return [
+    ["Coût de l'heure de vol et tarif horaire (à titre indicatif)"], [sous, new Date().toLocaleDateString("fr-CA")],
+    ["Montants en dollars canadiens hors taxes, à sec (carburant payé par le membre). calculateur-club-avion v" + VERSION], vide,
+    ["Chiffres clés", "Valeur", "Unité"],
+    ["Coût variable", c.varAP, "$/h"], ["Coût d'exploitation", c.coutH, "$/h"],
+    ["Tarif suggéré par le calculateur", sug, "$/h"], ["Tarif retenu", P.t, "$/h"], ["Heures facturées", H, "h par an"], vide,
+    ["Avion et financement", "Montant ($)"],
+    [achat_ ? "Coût d'acquisition" : "Valeur de l'avion", c.base], ...(f.emprunt ? [["Emprunt", f.emprunt]] : []), ["Apport", c.mise],
+    ...(f.emprunt ? [["Paiement du prêt (par an)", f.paiement_annuel]] : []), ["Coût de l'investissement (par an)", c.capital], vide,
+    ["Coûts fixes", "Par an ($)"], ...Object.entries(c.LF).filter(([, x]) => x).map(([k, x]) => [libF(k), x]), ["Total par an", c.fixes], vide,
+    ["Coûts variables", "Par heure ($)"], ...Object.entries(c.L).filter(([, x]) => x > 0.005).map(([k, x]) => [LIB_R[k] || lib(k), x]),
+    ["Total par heure", c.varAP], vide,
+    [`Tarifs à ${nf0.format(H)} h par an`, "Tarif minimum ($/h)", "Au tarif retenu", "Montant ($ par an)"],
+    ...nv.map(r => [r.lab, r.p, r.res.lab, r.res.v]), vide,
+    ["Heures facturées par an", ...nv.map(r => r.lab + " ($/h)")],
+    ...hs.map(h => { const ch = calc(h, P.t); return [h, ...niveaux(ch, h).filter(r => r.k !== "plancher").map(r => r.p)]; })];
+}
 // onglet 5 « Récap » (07/12/2026) : le même rapport, à l'écran, redessiné quand l'onglet est ouvert
 function drawRecap(){ const p = id("p-recap"); if (!p || p.hidden) return; id("recap-body").innerHTML = rapport(); }
 
