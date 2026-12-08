@@ -116,7 +116,8 @@ const setH = h => { if (!(P.mb > 0)) P.mb = 1; P.hp = h / P.mb; draw(); };
 id("h-n").oninput = () => { const x = lire(id("h-n"), {strict: true}); if (x == null) return; setH(x); };
 id("h-r").oninput = () => { id("h-n").value = +id("h-r").value; setH(+id("h-r").value); };
 id("h-back").onclick = () => { P.mb = DEFAUT.mb; P.hp = DEFAUT.hp; syncCtl(); draw(); };
-id("sec-cout-h").addEventListener("click", e => { const b = e.target.closest("[data-hs]"); if (!b) return; id("h-n").value = +b.dataset.hs; setH(+b.dataset.hs); });
+id("sec-cout-h").addEventListener("click", e => { if (e.target.closest(".bande-pli")) { BANDE_OUV = !BANDE_OUV; id("sec-cout-h").classList.toggle("ouvert", BANDE_OUV); drawPrix(); id("cout-h").querySelector(".bande-pli")?.focus(); return; }
+  const b = e.target.closest("[data-hs]"); if (!b) return; id("h-n").value = +b.dataset.hs; setH(+b.dataset.hs); });
 document.querySelectorAll("details.pli").forEach(d => d.addEventListener("toggle", () => { if (d.open) draw(); }));
 id("t-stat").addEventListener("click", e => { if (e.target.id !== "sug-ok" || PSUG == null) return; P.t = PSUG; id("t-n").value = PSUG; marque(id("t-n"), false); draw(); });
 // « Valeurs de départ » : tout revient à la fiche, avec « Annuler » pendant quelques secondes

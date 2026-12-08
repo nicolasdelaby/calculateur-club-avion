@@ -94,7 +94,7 @@ function niveaux(c, h = P.H){
 const carbH = () => 0;
 const carbSaisi = () => carbParH(P.galH, P.prixL);
 let PSUG = null;
-let BANDE_TOUT = false, BANDE_H0 = null;   // bande des coûts : 10 cases (false) ou 50 → 1 000 h (true)      // tarif suggéré, repris par le rapport imprimé
+let BANDE_TOUT = false, BANDE_H0 = null, BANDE_OUV = false;   // BANDE_OUV : bande dépliée au téléphone (07/12)   // bande des coûts : 10 cases (false) ou 50 → 1 000 h (true)      // tarif suggéré, repris par le rapport imprimé
 // capacité de l'avion selon les heures demandées par an (07/12/2026) :
 // sous-capacité : l'avion a de la place même les fins de semaine ; optimale : fins de semaine pleines, la semaine absorbe ;
 // sur-capacité : au-delà de la capacité maximum. Sans calcul des fins de semaine, « optimale » = 80 % de la capacité et plus.
@@ -170,7 +170,8 @@ function drawPrix(){
   const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50).filter(h => BANDE_TOUT || (h >= BANDE_H0 && h < BANDE_H0 + 500)), SC = seuilsCap();
   const legCap = SC ? `<span class="cap-leg">${Object.entries(ETAT_CAP).map(([k, [l]]) => `<span><i class="sw cap-${k}" aria-hidden="true"></i>${l}</span>`).join("")}${I(
     `Selon les heures demandées par an, avec les réglages de « capacité maximum » plus bas.\nSous-capacité : l'avion a de la place, même les fins de semaine${AVEC_PT ? ` (sous ≈ ${nf0.format(SC.we)} h)` : ""}.\nCapacité optimale : ${AVEC_PT ? "les fins de semaine sont pleines et la semaine prend le relais ; quelques heures se perdent déjà (membres refusés qui ne reportent pas)" : "80 % de la capacité et plus"}.\nSur-capacité : plus que la capacité maximum (${nf0.format(SC.cap)} h) ; les heures en trop sont perdues.`, "Capacité")}</span>` : "";
-  id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
+  const MOB = matchMedia("(max-width:600px)").matches, titreB = `Coût d'exploitation ($/h)`;
+  id("cout-h").innerHTML = `<div class="lab">${MOB ? `<button type="button" class="bande-pli" aria-expanded="${BANDE_OUV}"><span>Coût d'exploitation${BANDE_OUV ? " ($/h)" : `<span class="bande-res"> : ${nf0.format(calc(hPrev, P.t).coutH)} $/h</span>`}</span></button>` : titreB}${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
       calcul: "Coûts fixes ÷ heures facturées + coût variable.", exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $.`,
       source: "Cliquer sur une case pour fixer les heures prévues à ce nombre (● prévu)."}, "Coût d'exploitation")}${legCap}</div>
     <div class="ph-sc strip">${hs.map(h => { const e = etatCap(h, SC), t = [h === hPrev ? "Heures prévues" : "", e ? ETAT_CAP[e][0] : ""].filter(Boolean).join(" · ");

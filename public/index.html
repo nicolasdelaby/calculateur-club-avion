@@ -774,7 +774,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 .mres-pm:focus-visible{outline:2px solid var(--series-1);outline-offset:2px}
 .mres-v small{font-size:18px;font-weight:600;color:var(--text-secondary);margin-left:2px}
 .mres-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px}
-.mres-sug{color:var(--text-secondary)}.mres-sug b{color:var(--text-primary)}
+.mres-sug{margin-left:0;font-size:14px;display:inline-block;padding:6px 0}.mres-sug b{color:inherit}
 .mres-h{font-size:13px;font-weight:600;color:var(--text-secondary);margin:20px 0 2px}
 .mres-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--grid);font-size:15px}
 .mres-row>span:first-child{display:inline-flex;align-items:center;gap:8px;min-width:0}
@@ -817,6 +817,17 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   /* zone d'appui des « i » (38 px) : ne déborde pas sur la case placée juste dessous */
   .erow .el .i::before{inset:-10px -10px -4px}
   .m-seul{display:block}
+  /* pas d'étape Récap au téléphone : l'écran Résultat la remplace (07/12) */
+  .tabs [role=tab][data-slug=recap],#p-heures-prix .next{display:none}
+  /* étape ④ : la bande des coûts se replie derrière son titre */
+  .bande-pli{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:36px;font:inherit;font-weight:inherit}
+  .bande-pli::before{content:"▶";display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;font-size:11px;line-height:1;color:var(--series-1);background:color-mix(in srgb,var(--series-1) 16%,transparent);border:1px solid color-mix(in srgb,var(--series-1) 45%,transparent);transition:transform .15s var(--ease-out)}
+  .bande-pli[aria-expanded=true]::before{transform:rotate(90deg)}
+  .bande-pli>span{white-space:nowrap}
+  .bande-pli:focus-visible{outline:2px solid var(--series-1);outline-offset:2px;border-radius:4px}
+  .bande-res{font-weight:400;color:var(--text-secondary)}
+  #sec-cout-h:not(.ouvert) #cout-h>.lab>.i{display:none}
+  #sec-cout-h:not(.ouvert) #cout-h>:not(.lab),#sec-cout-h:not(.ouvert) #cout-h .cap-leg,#sec-cout-h:not(.ouvert) #capa-lk{display:none}
   /* taxes : taux en case courte, montant de la taxe à droite, base dessous (« sur … ») */
   #tax-bloc .lrow[data-row^="taxes-"] .ev{flex:0 0 auto}#tax-bloc .lrow[data-row^="taxes-"] .ev input{width:84px}
   #tax-bloc .lrow[data-row^="taxes-"] .mt:not(.sur){flex:1 1 auto;text-align:right;justify-content:flex-end}
@@ -1743,7 +1754,8 @@ const setH = h => { if (!(P.mb > 0)) P.mb = 1; P.hp = h / P.mb; draw(); };
 id("h-n").oninput = () => { const x = lire(id("h-n"), {strict: true}); if (x == null) return; setH(x); };
 id("h-r").oninput = () => { id("h-n").value = +id("h-r").value; setH(+id("h-r").value); };
 id("h-back").onclick = () => { P.mb = DEFAUT.mb; P.hp = DEFAUT.hp; syncCtl(); draw(); };
-id("sec-cout-h").addEventListener("click", e => { const b = e.target.closest("[data-hs]"); if (!b) return; id("h-n").value = +b.dataset.hs; setH(+b.dataset.hs); });
+id("sec-cout-h").addEventListener("click", e => { if (e.target.closest(".bande-pli")) { BANDE_OUV = !BANDE_OUV; id("sec-cout-h").classList.toggle("ouvert", BANDE_OUV); drawPrix(); id("cout-h").querySelector(".bande-pli")?.focus(); return; }
+  const b = e.target.closest("[data-hs]"); if (!b) return; id("h-n").value = +b.dataset.hs; setH(+b.dataset.hs); });
 document.querySelectorAll("details.pli").forEach(d => d.addEventListener("toggle", () => { if (d.open) draw(); }));
 id("t-stat").addEventListener("click", e => { if (e.target.id !== "sug-ok" || PSUG == null) return; P.t = PSUG; id("t-n").value = PSUG; marque(id("t-n"), false); draw(); });
 // « Valeurs de départ » : tout revient à la fiche, avec « Annuler » pendant quelques secondes
@@ -1936,7 +1948,7 @@ function niveaux(c, h = P.H){
 const carbH = () => 0;
 const carbSaisi = () => carbParH(P.galH, P.prixL);
 let PSUG = null;
-let BANDE_TOUT = false, BANDE_H0 = null;   // bande des coûts : 10 cases (false) ou 50 → 1 000 h (true)      // tarif suggéré, repris par le rapport imprimé
+let BANDE_TOUT = false, BANDE_H0 = null, BANDE_OUV = false;   // BANDE_OUV : bande dépliée au téléphone (07/12)   // bande des coûts : 10 cases (false) ou 50 → 1 000 h (true)      // tarif suggéré, repris par le rapport imprimé
 // capacité de l'avion selon les heures demandées par an (07/12/2026) :
 // sous-capacité : l'avion a de la place même les fins de semaine ; optimale : fins de semaine pleines, la semaine absorbe ;
 // sur-capacité : au-delà de la capacité maximum. Sans calcul des fins de semaine, « optimale » = 80 % de la capacité et plus.
@@ -2012,7 +2024,8 @@ function drawPrix(){
   const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50).filter(h => BANDE_TOUT || (h >= BANDE_H0 && h < BANDE_H0 + 500)), SC = seuilsCap();
   const legCap = SC ? `<span class="cap-leg">${Object.entries(ETAT_CAP).map(([k, [l]]) => `<span><i class="sw cap-${k}" aria-hidden="true"></i>${l}</span>`).join("")}${I(
     `Selon les heures demandées par an, avec les réglages de « capacité maximum » plus bas.\nSous-capacité : l'avion a de la place, même les fins de semaine${AVEC_PT ? ` (sous ≈ ${nf0.format(SC.we)} h)` : ""}.\nCapacité optimale : ${AVEC_PT ? "les fins de semaine sont pleines et la semaine prend le relais ; quelques heures se perdent déjà (membres refusés qui ne reportent pas)" : "80 % de la capacité et plus"}.\nSur-capacité : plus que la capacité maximum (${nf0.format(SC.cap)} h) ; les heures en trop sont perdues.`, "Capacité")}</span>` : "";
-  id("cout-h").innerHTML = `<div class="lab">Coût d'exploitation ($/h)${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
+  const MOB = matchMedia("(max-width:600px)").matches, titreB = `Coût d'exploitation ($/h)`;
+  id("cout-h").innerHTML = `<div class="lab">${MOB ? `<button type="button" class="bande-pli" aria-expanded="${BANDE_OUV}"><span>Coût d'exploitation${BANDE_OUV ? " ($/h)" : `<span class="bande-res"> : ${nf0.format(calc(hPrev, P.t).coutH)} $/h</span>`}</span></button>` : titreB}${I({titre: "Coût d'exploitation", quoi: "Coûts fixes + coûts variables, hors coût de l'investissement (ceux-là sont dans « investissement compris »). Les fixes se répartissent sur les heures : plus l'avion vole, plus l'heure coûte moins.",
       calcul: "Coûts fixes ÷ heures facturées + coût variable.", exemple: `À 300 h : ${nf0.format(c.fixes)} $ ÷ 300 + ${nf1.format(calc(300, P.t).varAP)} $ = ${nf0.format(calc(300, P.t).coutH)} $.`,
       source: "Cliquer sur une case pour fixer les heures prévues à ce nombre (● prévu)."}, "Coût d'exploitation")}${legCap}</div>
     <div class="ph-sc strip">${hs.map(h => { const e = etatCap(h, SC), t = [h === hPrev ? "Heures prévues" : "", e ? ETAT_CAP[e][0] : ""].filter(Boolean).join(" · ");
@@ -3073,7 +3086,7 @@ function drawMobile(){
   id("mres-body").innerHTML = `
     <div class="mres-l">Tarif retenu, à ${nf0.format(H)} h par an${immat ? "" : `<span class="mres-ex"> · fiche d'exemple</span>`}</div>
     <div class="mres-t"><button type="button" class="mres-pm" data-dt="-5" aria-label="Baisser le tarif de 5 $">−</button><div class="mres-v" aria-live="polite">${nf0.format(P.t)} $<small>/h</small></div><button type="button" class="mres-pm" data-dt="5" aria-label="Monter le tarif de 5 $">+</button></div>
-    <div class="mres-st">${st}${Math.round(P.t) === sug ? "" : `<span class="mres-sug">tarif suggéré : <b>${nf0.format(sug)} $</b></span>`}</div>
+    <div class="mres-st">${st}${Math.round(P.t) === sug ? "" : `<button type="button" class="lk mres-sug" data-sug="${sug}">tarif suggéré : <b>${nf0.format(sug)} $</b></button>`}</div>
     <h2 class="mres-h">Tarif minimum</h2>
     ${nv.filter(r => r.k !== "plancher").map(r => { const k = Math.round(P.t - r.p) >= 0;
       return ligne(`<i class="sw" style="background:var(${r.col})"></i>${r.lab}`, `${nf0.format(r.p)} $`, `<span class="tsc-st ${k ? "ok" : "ko"}">${k ? "✓" : "✕"}<span class="sr"> ${k ? "couvert" : "non couvert"}</span></span>`, DE[r.k]); }).join("")}
@@ -3081,13 +3094,13 @@ function drawMobile(){
     ${nv.filter(r => r.res).map(r => ligne(`<i class="sw" style="background:var(${r.col})"></i>${r.res.lab[0].toUpperCase() + r.res.lab.slice(1)}`, `<span class="${r.res.v >= 0 ? "pos" : "neg"}">${sg(r100(r.res.v))}</span>`)).join("")}`;
 }
 { const edit = on => { document.body.classList.toggle("m-edit", on); window.scrollTo(0, 0);
-    if (!on) { history.replaceState(null, "", location.pathname + location.search); drawMobile(); } };
+    if (!on) { history.replaceState(null, "", location.pathname + location.search); id("avert").hidden = false; drawMobile(); } };   // le Récap masque l'avertissement : il revient ici
   id("mres-mod").addEventListener("click", () => { edit(true); selectTab(tabSlug("heures-prix"), false); });
   // tarif réglable ici par pas de 5 $ (07/12) : même effet qu'à l'étape ④
-  id("mres-body").addEventListener("click", e => { const b = e.target.closest("[data-dt]"); if (!b) return;
-    const d = +b.dataset.dt, t = Math.max(0, d > 0 ? Math.floor(P.t / 5 + 1e-9) * 5 + 5 : Math.ceil(P.t / 5 - 1e-9) * 5 - 5);
+  id("mres-body").addEventListener("click", e => { const b = e.target.closest("[data-dt],[data-sug]"); if (!b) return;
+    const d = +b.dataset.dt || 0, t = b.dataset.sug ? +b.dataset.sug : Math.max(0, d > 0 ? Math.floor(P.t / 5 + 1e-9) * 5 + 5 : Math.ceil(P.t / 5 - 1e-9) * 5 - 5);
     P.t = t; id("t-n").value = t; borne(rt, t); rt.value = t; marque(id("t-n"), false); draw();
-    id("mres-body").querySelector(`[data-dt="${d}"]`)?.focus(); });
+    (id("mres-body").querySelector(`[data-dt="${d || 5}"]`))?.focus(); });
   id("m-retour").addEventListener("click", () => edit(false));
   if (location.hash.length > 1) document.body.classList.add("m-edit"); }   // un lien vers une étape ouvre l'étape
 // page/demarrage.js : tableau de bord des heures, redessin de la page et démarrage.

@@ -764,7 +764,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 .mres-pm:focus-visible{outline:2px solid var(--series-1);outline-offset:2px}
 .mres-v small{font-size:18px;font-weight:600;color:var(--text-secondary);margin-left:2px}
 .mres-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px}
-.mres-sug{color:var(--text-secondary)}.mres-sug b{color:var(--text-primary)}
+.mres-sug{margin-left:0;font-size:14px;display:inline-block;padding:6px 0}.mres-sug b{color:inherit}
 .mres-h{font-size:13px;font-weight:600;color:var(--text-secondary);margin:20px 0 2px}
 .mres-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--grid);font-size:15px}
 .mres-row>span:first-child{display:inline-flex;align-items:center;gap:8px;min-width:0}
@@ -807,6 +807,17 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   /* zone d'appui des « i » (38 px) : ne déborde pas sur la case placée juste dessous */
   .erow .el .i::before{inset:-10px -10px -4px}
   .m-seul{display:block}
+  /* pas d'étape Récap au téléphone : l'écran Résultat la remplace (07/12) */
+  .tabs [role=tab][data-slug=recap],#p-heures-prix .next{display:none}
+  /* étape ④ : la bande des coûts se replie derrière son titre */
+  .bande-pli{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:36px;font:inherit;font-weight:inherit}
+  .bande-pli::before{content:"▶";display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;font-size:11px;line-height:1;color:var(--series-1);background:color-mix(in srgb,var(--series-1) 16%,transparent);border:1px solid color-mix(in srgb,var(--series-1) 45%,transparent);transition:transform .15s var(--ease-out)}
+  .bande-pli[aria-expanded=true]::before{transform:rotate(90deg)}
+  .bande-pli>span{white-space:nowrap}
+  .bande-pli:focus-visible{outline:2px solid var(--series-1);outline-offset:2px;border-radius:4px}
+  .bande-res{font-weight:400;color:var(--text-secondary)}
+  #sec-cout-h:not(.ouvert) #cout-h>.lab>.i{display:none}
+  #sec-cout-h:not(.ouvert) #cout-h>:not(.lab),#sec-cout-h:not(.ouvert) #cout-h .cap-leg,#sec-cout-h:not(.ouvert) #capa-lk{display:none}
   /* taxes : taux en case courte, montant de la taxe à droite, base dessous (« sur … ») */
   #tax-bloc .lrow[data-row^="taxes-"] .ev{flex:0 0 auto}#tax-bloc .lrow[data-row^="taxes-"] .ev input{width:84px}
   #tax-bloc .lrow[data-row^="taxes-"] .mt:not(.sur){flex:1 1 auto;text-align:right;justify-content:flex-end}
