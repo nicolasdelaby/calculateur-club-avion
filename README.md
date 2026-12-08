@@ -58,9 +58,11 @@ Dans la page, tout se règle aussi à la main ; « Valeurs de départ » revient
 | `calcul/moteur.js` | Le calcul, sans interface : `page.py` l'insère dans la page, la recette le vérifie |
 | `page/gabarit.html` | La structure de la page |
 | `page/styles.css` | L'apparence |
-| `page/*.js` | L'interface : `base.js` (fiche, formats, glossaire), `interface.js` (info-bulles, curseurs, onglets), `graphiques.js`, `editeurs.js` (saisie des valeurs), `rapport.js` (rapport imprimé d'une page), `demarrage.js` |
+| `page/theme-wingchum.css` | L'apparence dans Wingchum : couleurs et police de Wingchum, actives seulement quand Wingchum ouvre la page |
+| `page/*.js` | L'interface : `stockage.js` (où garder vos valeurs : ce navigateur ou votre compte Wingchum), `base.js` (fiche, formats, glossaire), `interface.js` (info-bulles, curseurs, onglets), `graphiques.js`, `editeurs.js` (saisie des valeurs), `rapport.js` (rapport imprimé d'une page), `demarrage.js` |
 | `public/index.html` | La page de la fiche d'exemple |
 | `tests/` | Recette : un oracle écrit indépendamment refait chaque calcul et le compare à `calcul/moteur.js` |
+| `tests/stockage.js`, `tests/contrat.js` | Recettes du stockage des valeurs et du contrat avec Wingchum (voir « Dans Wingchum ») |
 | `tests/limites/` | Deux fiches de cas limites (montants énormes, libellés longs, listes vides) pour vérifier la mise en page |
 
 ## Tests
@@ -73,6 +75,29 @@ python3 oracle.py && python3 variantes.py && node moteur.js
 `oracle.py` calcule les valeurs attendues de 20 cas (variantes de la fiche d'exemple : comptant, taux 0 %,
 améliorations, 50 h, sur capacité…), `variantes.py` fabrique les fiches de ces cas, `moteur.js` les calcule
 avec le moteur de la page et rapproche les deux. Attendu : 0 écart.
+
+`node stockage.js` vérifie où la page garde vos valeurs ; `node contrat.js` fabrique la coquille (ci-dessous) et
+vérifie ce dont Wingchum dépend. À lancer avant chaque mise en ligne.
+
+## Dans Wingchum
+
+Connecté à un compte [Wingchum](https://wingchum.ca), on garde plusieurs calculs, rangés par avion. Wingchum ne copie
+pas la page : il lit en direct la **coquille** mise en ligne à côté de la page publique (gardée 5 minutes en mémoire),
+y injecte la fiche et les réglages d'un calcul, et l'ouvre à ses couleurs.
+
+```bash
+python3 page.py --coquille        # dist/coquille.html (la page sans fiche) et dist/exemple.json (la fiche d'exemple)
+```
+
+Le contrat, court, que `tests/contrat.js` vérifie :
+
+- la page contient une fois le repère `/*__DATA__*/null`, où Wingchum injecte
+  `DATA = {fiche, marche, stockage: {url, etat, retour}}`, et le repère `__TITRE__` ;
+- une seule balise `<html`, où Wingchum pose `data-hote="wingchum"` (thème) ;
+- la page envoie ses réglages par `PUT url` avec `{etat, version}`.
+
+Tout le reste (calcul, onglets, textes, apparence) évolue librement : Wingchum suit à la mise en ligne suivante.
+La mise en ligne envoie trois fichiers : `public/index.html`, `dist/coquille.html` et `dist/exemple.json`.
 
 ## Licence
 

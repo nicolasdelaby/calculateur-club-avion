@@ -6,12 +6,13 @@ Usage : python3 page.py <fiche.toml> [-o sortie.html]
 Assemble une page autonome (un seul fichier HTML, sans dépendance) à partir de :
   page/gabarit.html   la structure de la page
   page/styles.css     l'apparence
-  page/theme-wingchum.css  l'apparence dans Wingchum (<html data-hote="wingchum">)
+  page/theme-wingchum.css  l'apparence dans Wingchum (data-hote="wingchum" sur la racine)
   calcul/moteur.js    le calcul (le même code passe la recette, tests/moteur.js)
   page/*.js           l'interface, dans l'ordre de SCRIPTS
 et de la fiche, embarquée dans la page.
 
 Exemple : python3 page.py fiches/exemple.toml -o public/index.html
+Pour Wingchum : python3 page.py --coquille [dist/]   la page sans fiche (mise en ligne avec index.html)
 """
 import json
 import sys
@@ -41,10 +42,21 @@ def assembler():
     return remplace(html, "/*__MOTEUR__*/", moteur.replace('"use strict";\n', ""))
 
 
+def coquille(dossier):
+    """La page sans fiche, pour une page hôte (Wingchum) qui injecte la fiche, les réglages et DATA.stockage."""
+    dossier.mkdir(parents=True, exist_ok=True)
+    (dossier / "coquille.html").write_text(assembler(), encoding="utf-8")
+    fiche = tomllib.load(open(ICI / "fiches/exemple.toml", "rb"))
+    (dossier / "exemple.json").write_text(json.dumps(fiche, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"→ {dossier}/coquille.html, exemple.json")
+
+
 def main():
     a = sys.argv[1:]
     if not a:
         sys.exit(__doc__)
+    if a[0] == "--coquille":
+        return coquille(Path(a[1]) if len(a) > 1 else ICI / "dist")
     fiche = tomllib.load(open(a[0], "rb"))
     data = {"fiche": fiche, "marche": []}
     sortie = Path(a[a.index("-o") + 1]) if "-o" in a else Path(a[0]).with_suffix(".html")

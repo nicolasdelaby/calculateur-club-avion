@@ -1,4 +1,4 @@
-/* page/theme-wingchum.css : la page ouverte dans Wingchum (<html data-hote="wingchum">), aux couleurs de Wingchum
+/* page/theme-wingchum.css : la page ouverte dans Wingchum (attribut data-hote="wingchum" posé par Wingchum sur la racine), aux couleurs de Wingchum
    (skill wingchum-design). Textes ≥ 4,5:1 sur les trois surfaces (vérifié le 08/12/2026) : d'où un rouge et un gris
    secondaire un peu plus marqués que la palette de base. Mêmes jetons que styles.css:1-23 ; inséré après styles.css par page.py.
    Le sombre est limité à l'écran. À l'impression, ces jetons clairs passent après ceux de styles.css (@media print, même

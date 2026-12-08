@@ -15,4 +15,6 @@ fiches/*.toml
 *.html
 !page/gabarit.html
 !public/index.html
+# coquille pour Wingchum : fabriquée à chaque mise en ligne (python3 page.py --coquille)
+dist/
 .playwright-mcp/
