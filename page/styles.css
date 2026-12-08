@@ -744,7 +744,9 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 }
 
 /* ---------- téléphone : écran « Résultat » (07/12/2026) ---------- */
-.mres,.m-retour{display:none}
+.mres,.m-retour,.m-seul{display:none}
+.tx-note{font-size:13px;color:var(--text-secondary);margin:4px 0 6px}
+.mres-ex{color:var(--text-primary);font-weight:600}
 @media (max-width:600px){
   body:not(.m-edit) .mres{display:block}
   body:not(.m-edit) .tabs,body:not(.m-edit) .recap,body:not(.m-edit) [role=tabpanel],body:not(.m-edit) .hd-act{display:none!important}
@@ -799,4 +801,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   .tile>*{grid-column:1/-1}.tile>.lab{grid-column:1;grid-row:1}.tile>.val{grid-column:2;grid-row:1;font-size:22px;margin:0;white-space:nowrap}
   /* TPS / TVQ par ligne : réglables sur ordinateur ; le bloc « Taxes » reste */
   .lrow label.cb.tx,.lrow .tx{display:none!important}
+  /* zone d'appui des « i » (38 px) : ne déborde pas sur la case placée juste dessous */
+  .erow .el .i::before{inset:-10px -10px -4px}
+  .m-seul{display:block}
 }

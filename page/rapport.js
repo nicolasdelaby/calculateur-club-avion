@@ -94,7 +94,7 @@ function drawMobile(){
     treso: `exploitation + prêt ${nf0.format(Math.round(c.prixTreso) - ex)} $`};
   const ligne = (lab, v, extra = "", de = "") => `<div class="mres-row${de ? " de" : ""}"><span>${de ? lab.replace(/(<\/i>)(.*)$/, `$1<span class="mres-lb">$2<small class="mres-de">${de}</small></span>`) : lab}</span><span><b>${v}</b>${extra}</span></div>`;
   id("mres-body").innerHTML = `
-    <div class="mres-l">Tarif retenu, à ${nf0.format(H)} h par an</div>
+    <div class="mres-l">Tarif retenu, à ${nf0.format(H)} h par an${immat ? "" : `<span class="mres-ex"> · fiche d'exemple</span>`}</div>
     <div class="mres-t"><button type="button" class="mres-pm" data-dt="-5" aria-label="Baisser le tarif de 5 $">−</button><div class="mres-v" aria-live="polite">${nf0.format(P.t)} $<small>/h</small></div><button type="button" class="mres-pm" data-dt="5" aria-label="Monter le tarif de 5 $">+</button></div>
     <div class="mres-st">${st}${Math.round(P.t) === sug ? "" : `<span class="mres-sug">tarif suggéré : <b>${nf0.format(sug)} $</b></span>`}</div>
     <h2 class="mres-h">Tarif minimum</h2>
