@@ -15,3 +15,4 @@ fiches/*.toml
 *.html
 !page/gabarit.html
 !public/index.html
+.playwright-mcp/
