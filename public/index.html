@@ -48,6 +48,9 @@ p{margin:0 0 10px;max-width:68ch}
 
 /* en-tête */
 .hd .sub{color:var(--text-secondary);font-size:15px;margin:0;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;max-width:none}
+.hd .retour{font-size:.85rem;color:var(--text-secondary);text-decoration:none;margin-right:.75rem}
+.hd .retour:hover{text-decoration:underline}
+@media print{.hd .retour{display:none}}
 .conv{display:inline-flex;gap:14px;align-items:center}
 .conv>span{display:inline-flex;align-items:center;gap:6px}
 .sw{display:inline-block;width:18px;height:11px;border-radius:3px;flex:none}
@@ -78,6 +81,18 @@ p{margin:0 0 10px;max-width:68ch}
 .recap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:-8px 0 16px;font-size:14px;color:var(--text-secondary)}
 .recap b{color:var(--text-primary);font-variant-numeric:tabular-nums}
 .recap .sp{flex:1}
+.immat{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text-secondary)}
+.immat input{width:8.5em;font:inherit;font-weight:650;letter-spacing:.02em;color:var(--text-primary);text-transform:uppercase;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1)}
+.immat input::placeholder{color:var(--text-muted);font-weight:400;text-transform:none}
+.immat input[readonly]{background:var(--surface-2);cursor:default}
+.fichier{position:relative}
+.fichier>summary{list-style:none;border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;color:var(--text-primary);cursor:pointer;min-height:30px;display:flex;align-items:center}
+.fichier>summary::-webkit-details-marker{display:none}
+.fichier>summary::after{content:" ▾";margin-left:4px;font-size:12px}
+.fichier .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;min-width:210px;padding:4px;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.fichier .menu button{border:0;background:none;font:inherit;color:var(--text-primary);text-align:left;padding:7px 10px;border-radius:6px;cursor:pointer}
+.fichier .menu button:hover{background:var(--surface-2)}
+.fichier .menu button[hidden]{display:none}
 .recap #imprimer,.hd-act button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:30px}
 .hrow .ctl .mj{display:inline;margin:0 0 0 6px;font-weight:500}
 .tabs .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);color:var(--text-secondary);font-size:12px;font-weight:700;margin-right:7px;vertical-align:1px}
@@ -766,7 +781,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   body:not(.m-edit) .mres{display:block}
   body:not(.m-edit) .tabs,body:not(.m-edit) .recap,body:not(.m-edit) [role=tabpanel],body:not(.m-edit) .hd-act{display:none!important}
   body.m-edit .m-retour{display:inline-flex}
-  .recap .go-tarif,.recap #imprimer{display:none!important}   /* le Résultat fait office de tarif ; pas d'impression depuis un téléphone */
+  .recap .go-tarif,.recap #imprimer,.recap .fichier{display:none!important}   /* le Résultat fait office de tarif ; pas d'impression depuis un téléphone */
   .recap .m-retour{border:none;background:none;padding:0;font:inherit;font-weight:600;color:var(--series-1);cursor:pointer;min-height:30px}
 }
 .mres{padding:18px 18px 16px;margin-top:14px}
@@ -838,6 +853,36 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   #tax-bloc .lrow[data-row^="taxes-"] .mt.sur *{font-weight:400}
   #tax-bloc .lrow[data-row^="taxes-"] .mt.sur::before{content:"sur "}
 }
+/* page/theme-wingchum.css : la page ouverte dans Wingchum (attribut data-hote="wingchum" posé par Wingchum sur la racine), aux couleurs de Wingchum
+   (skill wingchum-design). Textes ≥ 4,5:1 sur les trois surfaces (vérifié le 08/12/2026) : d'où un rouge et un gris
+   secondaire un peu plus marqués que la palette de base. Mêmes jetons que styles.css:1-23 ; inséré après styles.css par page.py.
+   Le sombre est limité à l'écran. À l'impression, ces jetons clairs passent après ceux de styles.css (@media print, même
+   spécificité) : le rapport imprimé depuis Wingchum sort aux couleurs claires de Wingchum. */
+@font-face{font-family:Outfit;src:url("/fonts/Outfit-variable.ttf") format("truetype");font-weight:100 900;font-display:swap}
+:root[data-hote="wingchum"] body{font-family:Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-hote="wingchum"] .viz-root{
+  --surface-0:#f0f3f7;--surface-1:#ffffff;--surface-2:#e6ebf1;--border:#dce2ea;--grid:#e6ebf1;--axis:#b4bdcb;
+  --text-primary:#1b2a4a;--text-secondary:#5a6a82;--text-muted:#5a6a82;
+  --series-1:#2d4470;--series-2:#e8910a;--series-3:#1a9a5a;--neutral:#8a95a8;--neutral-2:#c9d1dc;
+  --ink-ref:#1b2a4a;--good-ink:#13744a;--bad-ink:#b42d27;
+  --st-good:#1a9a5a;--st-warn:#e8910a;--st-crit:#c8352e;--st-missing:#8a95a8;
+  --pos-cell:#2d4470;--neg-cell:#c8352e;--warn-bg:#fdf1dc;--warn-ink:#6e4a00;}
+@media screen and (prefers-color-scheme:dark){:root[data-hote="wingchum"]:where(:not([data-theme="light"])) .viz-root{
+  --surface-0:#0e1625;--surface-1:#1b2a4a;--surface-2:#24375c;--border:#2d4470;--grid:#22345a;--axis:#4a5f86;
+  --text-primary:#ffffff;--text-secondary:#9ba6b8;--text-muted:#9ba6b8;
+  --series-1:#6f8fd0;--series-2:#e8910a;--series-3:#1a9a5a;--neutral:#5a6a82;--neutral-2:#2d4470;
+  --ink-ref:#ffffff;--good-ink:#4cc98a;--bad-ink:#ff8a7e;
+  --st-good:#1a9a5a;--st-warn:#e8910a;--st-crit:#e04a42;--st-missing:#5a6a82;
+  --pos-cell:#6f8fd0;--neg-cell:#e04a42;--warn-bg:#3a2e12;--warn-ink:#f2c86b;}}
+@media screen{:root[data-hote="wingchum"][data-theme="dark"] .viz-root{
+  --surface-0:#0e1625;--surface-1:#1b2a4a;--surface-2:#24375c;--border:#2d4470;--grid:#22345a;--axis:#4a5f86;
+  --text-primary:#ffffff;--text-secondary:#9ba6b8;--text-muted:#9ba6b8;
+  --series-1:#6f8fd0;--series-2:#e8910a;--series-3:#1a9a5a;--neutral:#5a6a82;--neutral-2:#2d4470;
+  --ink-ref:#ffffff;--good-ink:#4cc98a;--bad-ink:#ff8a7e;
+  --st-good:#1a9a5a;--st-warn:#e8910a;--st-crit:#e04a42;--st-missing:#5a6a82;
+  --pos-cell:#6f8fd0;--neg-cell:#e04a42;--warn-bg:#3a2e12;--warn-ink:#f2c86b;}}
+/* seule couleur écrite en dur dans styles.css (bouton à bascule actif) : Steel, bouton principal Wingchum */
+:root[data-hote="wingchum"] .seg-btn button[aria-pressed=true]{background:#2d4470}
 </style>
 </head>
 <body>
@@ -864,14 +909,18 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   <div id="mres-body"></div>
   <button type="button" class="mres-mod" id="mres-mod">Modifier les hypothèses</button>
 </section>
-<div class="recap"><button type="button" class="m-retour no-print" id="m-retour">← Résultat</button><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
+<div class="recap"><button type="button" class="m-retour no-print" id="m-retour">← Résultat</button><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><details class="fichier no-print" id="fichier"><summary>Fichier</summary><div class="menu">
+  <button type="button" id="f-enr">Enregistrer le fichier</button>
+  <button type="button" id="f-ouv">Ouvrir un fichier…</button><input type="file" id="f-in" accept=".json,application/json" hidden>
+  <button type="button" id="f-csv">Exporter pour Excel</button></div></details><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
 
 <!-- ======================= 1. Capital ======================= -->
 <div role="tabpanel" id="p-capital" aria-labelledby="tab-capital" tabindex="0">
   <section class="card" id="sec-capital">
     <div class="caphd"><div class="seg-btn no-print" id="mode-btn" role="group" aria-label="Situation de l'avion">
       <button type="button" data-m="deja" aria-pressed="true">Avion déjà acheté</button>
-      <button type="button" data-m="achat" aria-pressed="false">Projet d'achat</button></div><span id="cap-etat" aria-live="polite"></span></div>
+      <button type="button" data-m="achat" aria-pressed="false">Projet d'achat</button></div><span id="cap-etat" aria-live="polite"></span>
+      <label class="immat" for="immat-in">Immatriculation <input type="text" id="immat-in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="C-XXXX"></label></div>
     <div id="acq-bloc" hidden>
       <div class="acqb" data-b="avion">
         <div class="bhd"><button type="button" class="bt" data-b="avion" aria-expanded="true">L'avion et ses travaux<span class="bdet" id="det-avion"></span></button><span class="bsum" id="sum-avion"></span><button type="button" class="badd" id="amel-add">+ Ajouter</button></div>
@@ -1134,10 +1183,65 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 <div id="tip" role="tooltip"></div>
 
 <script>
+// page/stockage.js : où la page garde vos valeurs (P et R).
+// Par défaut dans ce navigateur (localStorage, une clé par fiche). Dans Wingchum, sur votre compte :
+// la page hôte fournit DATA.stockage = {url, etat, retour} et la page envoie ses valeurs à url (PUT).
+// sauver(null) : rien de changé par rapport à la fiche, rien à garder.
+// Premier fichier de la page assemblée (page.py) : porte la directive « use strict » pour toute la page.
+"use strict";
+function creerStockage({distant, cle, local, envoyer}){
+  if (distant) {
+    let dernier = JSON.stringify(distant.etat || null);          // n'envoie pas ce que le serveur a déjà
+    return {distant: true,
+      charger: () => distant.etat || null,
+      sauver: etat => { const s = JSON.stringify(etat || null);
+        if (s === dernier) return Promise.resolve();
+        dernier = s;
+        return Promise.resolve().then(() => envoyer(distant.url, etat || null)).catch(e => { dernier = null; throw e; }); }};
+  }
+  return {distant: false,
+    charger: () => { try { return JSON.parse((local && local.getItem(cle)) || "null"); } catch (e) { return null; } },
+    sauver: etat => { try { if (!local) return; etat ? local.setItem(cle, JSON.stringify(etat)) : local.removeItem(cle); } catch (e) {} }};
+}
+if (typeof module !== "undefined") module.exports = {creerStockage};
+// page/fichier.js : le fichier d'un calcul, pour le garder sans compte et le rouvrir plus tard (ou l'importer dans Fleet).
+// JSON lisible : {format, version, fiche, reglages: {P, R}} ; la fiche telle quelle, les réglages tels que la page les tient.
+const FORMAT = "calculateur-avion";
+function versFichier({fiche, P, R, version}){
+  return JSON.stringify({format: FORMAT, version, fiche, reglages: P ? {P, R: R || {}} : null}, null, 2) + "\n"; }
+function lireFichier(texte){
+  let o; try { o = JSON.parse(texte); } catch (e) { o = null; }
+  if (!o || o.format !== FORMAT) throw new Error("Ce n'est pas un fichier du calculateur.");
+  const f = o.fiche, obj = x => x && typeof x === "object" && !Array.isArray(x);
+  if (!obj(f) || !obj(f.avion) || !obj(f.fixes) || !obj(f.variables) || !obj(f.variables.par_heure))
+    throw new Error("Fichier du calculateur, mais fiche incomplète.");
+  const r = obj(o.reglages) && obj(o.reglages.P) ? o.reglages : null;
+  return {fiche: f, P: r ? r.P : null, R: r ? (r.R || {}) : null, version: o.version || ""}; }
+const nomFichier = fiche => ((fiche.avion && fiche.avion.immatriculation) || "avion").replace(/[^\w.-]+/g, "-") + ".calcul.json";
+// Export pour Excel (fr-CA) : BOM UTF-8 (accents), « ; » entre colonnes, virgule décimale, 2 décimales au plus, sans séparateur de milliers.
+// Un seul sens : Excel réécrit nombres, dates et encodage à sa façon ; pour rouvrir un calcul, c'est le fichier ci-dessus.
+function versCsv(lignes){
+  const cel = x => x == null ? "" : typeof x === "number" ? (Math.round(x * 100) / 100).toString().replace(".", ",")
+    : /[;"\r\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x);
+  return "\ufeff" + lignes.map(l => l.map(cel).join(";")).join("\r\n") + "\r\n"; }
+// Immatriculation écrite comme dans le carnet Wingchum (packages/logbook normalizeRegistration) : même clé pour relier
+// un calcul et les vols d'un avion. Majuscules ; tirets typographiques (macOS) ramenés à « - » ; marque canadienne
+// (lettre de groupe F, G ou I + 3 lettres) sans préfixe ou sans tiret → « C-XXXX ». Le reste (N12345…) tel quel.
+function normaliserImmat(x){
+  const s = String(x || "").replace(/[\u2010-\u2015\u2212]/g, "-").trim().toUpperCase();
+  if (s.startsWith("C-")) return s;
+  if (/^C[FGI][A-Z]{3}$/.test(s)) return "C-" + s.slice(1);
+  if (/^[FGI][A-Z]{3}$/.test(s)) return "C-" + s;
+  return s; }
+if (typeof module !== "undefined") module.exports = {versFichier, lireFichier, nomFichier, versCsv, normaliserImmat};
 // page/base.js : la fiche, les formats de nombres, le glossaire, le calcul (calcul/moteur.js) et l'historique.
 "use strict";
 const DATA = {"fiche": {"avion": {"type": "Monomoteur 4 places, 180 ch (classe Cessna 172 / Piper PA-28)", "moteur": "Lycoming O-360 (180 ch)", "helice": "pas fixe, métal", "sieges": 4}, "conventions": {"devise": "CAD", "taxes": "HT", "base_horaire": "hobbs", "regime": "prive", "taux_usd_cad": {"valeur": 1.4, "qualite": "estime", "note": "ordre de grandeur du dollar américain en dollars canadiens ; à dater au moment du calcul (Banque du Canada)"}}, "utilisation": {"heures_prevues": {"valeur": 300, "qualite": "estime", "note": "hypothèse : heures facturées par an"}, "heures_maintenance": {"valeur": 10, "qualite": "estime", "note": "remplacé par les heures par inspection ([inspections] vol_h, H50) ; hypothèse : vols d'essai ou de convoyage sans revenu"}, "heures_non_facturees_sup": {"valeur": 0, "fourchette": [0, 50], "qualite": "estime", "note": "heures non facturées en plus des inspections et réparations : marge de provision, vols offerts (H51, 06/12/2026)"}, "scenarios_heures": [200, 250, 300, 400, 500], "rapport_tach_hobbs": {"valeur": 0.85, "fourchette": [0.8, 0.9], "qualite": "estime", "note": "hypothèse : fourchette courante 0,80-0,90 sur un avion léger ; à mesurer sur votre avion"}, "budget": {"membres": {"valeur": 25, "note": "hypothèse : pilotes qui volent cet avion"}, "heures_par_membre": {"valeur": 12, "note": "hypothèse : heures par pilote et par an"}}, "capacite": {"meteo_pct": {"valeur": 40, "fourchette": [0, 70], "note": "hypothèse : part de l'année où la météo empêche le vol à vue"}, "jours_maintenance": {"valeur": 10, "fourchette": [0, 60], "note": "hypothèse : jours d'immobilisation (inspections)"}, "heures_par_jour": {"valeur": 8, "fourchette": [6, 24], "note": "hypothèse : plage horaire où les pilotes volent"}}, "pointes": {"blocage": {"valeur": 2.0, "fourchette": [1.2, 3.5], "note": "hypothèse : heures de calendrier réservées par heure facturée"}, "part_fin_semaine_pct": {"valeur": 50, "fourchette": [30, 80], "note": "hypothèse : part des heures facturées du vendredi au dimanche"}, "report_pct": {"valeur": 50, "fourchette": [0, 100], "note": "hypothèse : part des pilotes refusés en fin de semaine qui volent en semaine"}, "saison_pct": {"valeur": [3, 3, 4, 8, 10, 13, 14, 13, 11, 9, 7, 5], "note": "hypothèse : part de l'année par mois, climat à hiver marqué"}}}, "variables": {"carburant": {"paye_par": "membre", "consommation_l_h": {"valeur": 34, "qualite": "reference", "note": "≈ 9 gal US/h, ordre de grandeur publié pour un O-360 de 180 ch en croisière (manuel d'utilisation du motoriste)"}, "prix_l": {"valeur": 2.5, "qualite": "estime", "note": "100LL, ordre de grandeur toutes taxes ; à remplacer par le prix affiché à votre aérodrome"}, "prix_ttc": true}, "par_heure": {"entretien_courant": {"libelle": "Petites réparations", "vol_h": {"valeur": 1, "fourchette": [0, 4], "qualite": "estime", "note": "vol d'essai du mécanicien entre deux inspections, non facturé, par période ; hypothèse (H51, 06/12/2026)"}, "qualite": "estime", "note": "petites réparations entre les inspections, hors moteur et hélice : budget par période de vol, ramené à l'heure (H43, 06/12/2026)", "toutes_h": {"valeur": 20, "fourchette": [5, 100], "qualite": "estime", "note": "période de référence, en heures de vol"}, "heures": {"valeur": 3, "fourchette": [0, 20], "qualite": "estime", "note": "heures d'atelier par période (≈ 0,15 h par heure de vol)"}, "taux_horaire": {"valeur": 120, "fourchette": [60, 200], "qualite": "estime", "note": "taux de l'atelier, $ CA de l'heure"}, "pieces": {"valeur": 240, "fourchette": [0, 2000], "qualite": "estime", "note": "pièces par période, hors moteur et hélice"}}, "reserve_composants": {"libelle": "Autres pièces majeures", "qualite": "estime", "note": "réserve à l'heure pour les pièces qui s'usent avec les heures, hors moteur et hélice (H41, 06/12/2026) ; pour chaque pièce : prix d'une intervention (pièces + main-d'œuvre) ÷ heures entre deux interventions (H46)", "postes": [{"libelle": "Magnétos : révision des 500 h (les deux)", "prix": 900, "toutes_h": 500, "note": "inspection et révision des deux magnétos ; ordre de grandeur, pièces et main-d'œuvre"}, {"libelle": "Démarreur : remplacement", "prix": 1200, "toutes_h": 1500, "note": "ordre de grandeur, pièces et main-d'œuvre"}, {"libelle": "Alternateur : remplacement", "prix": 1000, "toutes_h": 1500, "note": "ordre de grandeur, pièces et main-d'œuvre"}, {"libelle": "Pompe à vide : remplacement", "prix": 800, "toutes_h": 600, "note": "pompe sèche : remplacement préventif conseillé ; ordre de grandeur, pièces et main-d'œuvre"}, {"libelle": "Batterie : remplacement", "prix": 600, "toutes_h": 500, "note": "≈ tous les 3 ans à 150-200 h par an ; ordre de grandeur, pièces et main-d'œuvre"}]}}, "huile": {"capacite_qt": {"valeur": 8, "fourchette": [6, 12], "qualite": "reference", "note": "capacité d'huile d'un O-360 : 8 pintes (quarts US) (fiche technique du motoriste) ; vérifier le POH de votre avion"}, "intervalle_heures": {"valeur": 50, "fourchette": [25, 100], "qualite": "reference", "note": "Lycoming SI 1014 : vidange et filtre toutes les 50 h (filtre à cartouche)"}, "intervalle_mois": {"valeur": 4, "fourchette": [3, 6], "qualite": "reference", "note": "Lycoming SI 1014 : au plus tard tous les 4 mois"}, "prix_qt": {"valeur": 20, "fourchette": [10, 30], "qualite": "estime", "note": "$ CA la pinte (quart US), huile aviation 20W-50 ou W100 Plus (prix catalogue des distributeurs canadiens)"}, "filtre": {"valeur": 50, "fourchette": [30, 90], "qualite": "estime", "note": "filtre à cartouche"}, "main_oeuvre": {"heures": {"valeur": 0.5, "fourchette": [0, 2], "qualite": "estime", "note": "temps d'atelier par vidange : ~0,5 h d'atelier par vidange"}, "taux_horaire": {"valeur": 120, "fourchette": [60, 200], "qualite": "estime", "note": "taux de l'atelier, $ CA de l'heure"}}, "appoint_toutes_h": {"valeur": 10, "fourchette": [3, 50], "qualite": "estime", "note": "une pinte ajoutée toutes les X heures de vol, entre deux vidanges (H42, 06/12/2026) ; avant : hypothèse : 1 quart toutes les 10 h de vol"}}, "reserve_moteur": {"cout_revision": {"valeur": 49000, "qualite": "reference", "note": "en $ CA (H41, 06/12/2026) : 35 000 $ US × 1.40 ; révision O-360 en atelier, dépose et accessoires compris : ordre de grandeur 30 000-45 000 USD (prix publiés d'échange et de révision)"}, "tbo_heures": {"valeur": 2000, "qualite": "reference", "note": "Lycoming SI 1009 : 2 000 h pour l'O-360"}, "tbo_annees": {"valeur": 12, "qualite": "reference", "note": "Lycoming SI 1009 : 12 ans ; recommandation en privé, obligatoire en commercial"}}, "reserve_helice": {"cout_revision": {"valeur": 2100, "qualite": "reference", "note": "en $ CA (H41, 06/12/2026) : 1 500 $ US × 1.40 ; révision d'une hélice à pas fixe : ordre de grandeur 1 000-2 000 USD"}, "intervalle_heures": {"valeur": 2000, "qualite": "reference", "note": "recommandation du fabricant (hélice à pas fixe) : 2 000 h"}, "intervalle_annees": {"valeur": 7, "qualite": "reference"}}}, "inspections": {"i50": {"libelle": "Inspection des 50 h", "mode": "detail", "vol_h": {"valeur": 1, "fourchette": [0, 4], "qualite": "estime", "note": "heures de vol non facturées par inspection : convoyage vers l'atelier et vol d'essai ; hypothèse (H50, 06/12/2026)"}, "forfait": {"valeur": 240, "fourchette": [0, 1000], "qualite": "estime", "note": "prix forfaitaire de l'atelier, si on le connaît (H44, 06/12/2026)"}, "taux_horaire": {"valeur": 120, "fourchette": [60, 200], "qualite": "estime", "note": "taux de l'atelier, $ CA de l'heure"}, "heures": {"valeur": 2, "fourchette": [0, 6], "qualite": "estime", "note": "hypothèse : heures d'atelier, hors vidange (comptée dans Huile)"}, "pieces": {"valeur": 0, "fourchette": [0, 500], "qualite": "estime", "note": "petites pièces et fournitures ; huile et filtre comptés dans Huile"}}, "i100": {"libelle": "Inspection des 100 h", "mode": "detail", "vol_h": {"valeur": 1, "fourchette": [0, 4], "qualite": "estime", "note": "heures de vol non facturées par inspection (annuelle comprise) : convoyage vers l'atelier et vol d'essai ; hypothèse (H50, 06/12/2026)"}, "forfait": {"valeur": 2000, "fourchette": [0, 5000], "qualite": "estime", "note": "prix forfaitaire de l'atelier, si on le connaît (H44, 06/12/2026)"}, "taux_horaire": {"valeur": 120, "fourchette": [60, 200], "qualite": "estime", "note": "taux de l'atelier, $ CA de l'heure"}, "heures": {"valeur": 12, "fourchette": [4, 30], "qualite": "estime", "note": "hypothèse : heures d'atelier"}, "pieces": {"valeur": 560, "fourchette": [0, 3000], "qualite": "estime", "note": "pièces et fournitures ; 12 h × 120 $ + 560 $ = 2 000 $, le forfait d'avant (H41, 06/12/2026)"}}, "exigee_100h": true, "lisser": true}, "fixes": {"assurance": {"libelle": "Assurance (taxe incluse)", "valeur": 6000, "fourchette": [2000, 12000], "qualite": "estime", "note": "hypothèse : dépend de la valeur assurée, des pilotes et de l'usage ; au Québec, la prime porte une taxe de 9 % non récupérable (pas de TPS/TVQ) : saisir la prime taxe comprise (à vérifier)"}, "hangar": {"libelle": "Hangar ou parking", "valeur": 5000, "fourchette": [0, 10000], "qualite": "estime", "note": "hypothèse : 0 si l'avion reste dehors"}, "inspection_annuelle": {"libelle": "Inspection annuelle", "valeur": 3500, "fourchette": [2000, 6000], "qualite": "estime", "note": "hypothèse : pièces courantes comprises"}, "modernisation": {"libelle": "Petites modernisations (enveloppe annuelle)", "valeur": 2000, "fourchette": [0, 5000], "qualite": "estime", "note": "enveloppe chaque année pour de petits ajouts et mises à niveau (équipement de cabine, prises USB, petit matériel avionique…), en plus des travaux prévus à l'achat ; compté dans les deux modes (H36, 06/12/2026)"}, "gestion": {"libelle": "Gestion (dispatch, secrétariat…)", "taux_horaire": {"valeur": 30, "fourchette": [0, 80], "qualite": "estime", "note": "hypothèse : temps de gestion payé au prix du marché"}, "heures_mois": {"valeur": 4, "fourchette": [0, 60], "qualite": "estime", "note": "hypothèse : 1 h par semaine au plus (réservations, suivi de l'entretien, facturation) ≈ 4 h par mois (H37, 06/12/2026)"}, "qualite": "estime", "note": "temps de gestion valorisé au prix du marché, même s'il est fait bénévolement"}, "licences_abonnements": {"libelle": "Licences et abonnements", "qualite": "estime", "note": "hypothèses ; à remplacer par les factures", "postes": [{"libelle": "Logiciel de réservation", "valeur": 300}, {"libelle": "Mise à jour du GPS (base de navigation)", "valeur": 400}, {"libelle": "Cartes et publications IFR", "valeur": 150}, {"libelle": "Application de vol (ForeFlight, Garmin Pilot…)", "valeur": 150}, {"libelle": "Suivi de l'entretien (logiciel)", "valeur": 0}]}}, "capital": {"mode": "a_acheter", "valeur_marchande": {"valeur": 150000, "qualite": "estime", "note": "hypothèse : valeur marchande si l'avion est déjà acheté"}, "depreciation_pct": {"valeur": 1.0, "qualite": "estime", "note": "hypothèse : un avion entretenu perd peu de valeur ; % par an"}, "cout_opportunite_pct": {"valeur": 5.0, "qualite": "estime", "note": "hypothèse : rendement espéré d'un placement"}}, "acquisition": {"provenance": "qc_entreprise", "acheteur_inscrit": true, "ameliorations": [], "frais": [{"libelle": "Inspection avant achat", "valeur": 1500, "qualite": "estime", "note": "hypothèse : inspection par un technicien indépendant"}, {"libelle": "Convoyage et transport", "valeur": 1000, "qualite": "estime", "note": "hypothèse : convoyage (pilote, carburant, retour) ou transport (démontage, conteneur) ; bien plus cher depuis l'Europe"}, {"libelle": "Immatriculation (Transports Canada)", "taxable": false, "valeur": 100, "qualite": "estime", "note": "barème de Transports Canada, à vérifier"}, {"libelle": "Courtier", "valeur": 0, "qualite": "estime", "note": "0 si achat direct"}, {"libelle": "Droits de douane", "valeur": 0, "qualite": "estime", "note": "0 si l'avion est déjà au Canada ; à vérifier auprès de l'ASFC sinon"}], "taxes": [{"cle": "tps", "libelle": "TPS", "taux_pct": 5.0, "recuperable": true, "qualite": "reference", "note": "taux fédéral de 5 % (Agence du revenu du Canada) ; récupérable si l'acheteur est inscrit et l'avion sert à une activité commerciale : à valider avec le comptable"}, {"cle": "tvq", "libelle": "TVQ", "taux_pct": 9.975, "recuperable": true, "qualite": "reference", "note": "taux du Québec de 9,975 % (Revenu Québec) ; récupérable aux mêmes conditions : à valider avec le comptable"}]}, "financement": {"prix_achat": {"valeur": 150000, "qualite": "estime", "note": "prix d'exemple"}, "annee_achat": {"valeur": 0, "qualite": "estime", "note": "facultatif ; 0 = non précisée"}, "emprunt": {"valeur": 100000, "fourchette": [0, 250000], "qualite": "estime", "note": "montant d'exemple ; 0 = payé comptant"}, "taux_pct": {"valeur": 7.0, "fourchette": [3, 12], "qualite": "estime", "note": "taux d'exemple ; à demander à votre prêteur"}, "duree_ans": {"valeur": 10, "fourchette": [3, 20], "qualite": "estime", "note": "durée du prêt"}}, "amortissement": {"dpa_taux_pct": {"valeur": 25, "qualite": "reference", "note": "catégorie 9 de la DPA (aéronefs), solde dégressif (Agence du revenu du Canada) ; à valider avec le comptable"}, "dpa_demi_annee": {"valeur": true, "note": "règle de la demi-année la 1re année (à valider)"}, "horizon_ans": {"valeur": 10, "fourchette": [3, 20], "qualite": "estime", "note": "durée de détention envisagée"}}, "revenus": {"tarif_moyen_ht": {"valeur": 180, "qualite": "estime", "note": "hypothèse : tarif de l'heure hors taxes, sans carburant"}}}, "marche": []};
-const F = DATA.fiche, MT = DATA.marche || [];
+// fichier ouvert (page/fichier.js) : posé dans sessionStorage puis page rechargée ; il remplace la fiche de la page, une fois
+const OUVERT = (() => { try { const s = sessionStorage.getItem("calculateur-avion:ouvrir");
+  if (s) { sessionStorage.removeItem("calculateur-avion:ouvrir"); return JSON.parse(s); } } catch (e) {} return null; })();
+const F = (OUVERT && OUVERT.fiche) || DATA.fiche, MT = DATA.marche || [];
+const VERSION = "5.81";                                        // version de la page : pied de page, envoi au compte Wingchum
 // les notes de la fiche gardent la trace des décisions, ex. « (H41, 06/12/2026) » : utile au projet, pas au lecteur
 (function sansTrace(o){ if (!o || typeof o !== "object") return;
   for (const k in o) { if (k === "note" && typeof o[k] === "string") o[k] = o[k].replace(/\s*\(H\d+[^)]*\)/g, ""); else sansTrace(o[k]); } })(F);
@@ -1606,6 +1710,7 @@ DEFAUT.s3 = ST.relancer ? ST.relancer.pilotes : 4;
 DEFAUT.s4e = BLOCS.length > 1 ? TARIFS[BLOCS[0]] - TARIFS[BLOCS[1]] : 0;
 BLOCS.forEach(b => DEFAUT["s4p_" + b] = Math.round(PART0[b] / sumPart0 * 100));
 DEFAUT.s4x = 0;
+DEFAUT.immat = F.avion.immatriculation || "";                // immatriculation : réglage comme les autres (onglet 1), au départ celle de la fiche
 let P = structuredClone(DEFAUT);
 
 // ---------- données d'historique ----------
@@ -1630,7 +1735,7 @@ const ARRET = (() => {
   return best.length >= 2 ? best : [];
 })();
 const POT = F.utilisation.potentiel || {};
-const immat = F.avion.immatriculation || "";
+let immat = DEFAUT.immat;                                    // immatriculation affichée (P.immat), tenue à jour par drawEntete()
 const PUB = !!DATA.public;                                  // page.py --public : outil générique, sans données d'exploitant
 if (PUB) document.querySelector(".viz-root").classList.add("pub");
 const HAS_MB = !!F.membres && !!(MB.pilotes_avion || MB.ayant_vole_flotte), ROT = MB.rotation || null;
@@ -1640,18 +1745,29 @@ const qualAnnee = y => y === AN ? "en cours" : "complète";
 
 
 // page/interface.js : info-bulles, en-tête, curseurs et onglets.
-// ---------- sauvegarde dans le navigateur (07/12/2026) ----------
-// P et R gardés dans ce navigateur seulement, une clé par fiche ; si la fiche change (autres valeurs de départ), on repart de la fiche.
+// ---------- sauvegarde des valeurs (07/12/2026, compte Wingchum 08/12/2026) ----------
+// P et R gardés dans ce navigateur (une clé par fiche ; si la fiche change, on repart de la fiche),
+// ou sur le compte Wingchum quand la page y est ouverte (DATA.stockage, voir page/stockage.js).
 const empreinte = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-const CLE = "calculateur-avion:" + (immat || "exemple") + ":" + empreinte(JSON.stringify([DEFAUT, R0]));
+const CLE = "calculateur-avion:" + (DEFAUT.immat || "exemple") + ":" + empreinte(JSON.stringify([{...DEFAUT, immat: undefined}, R0]))   // immat hors empreinte (08/12) : les valeurs gardées avant le champ restent reprises;
+const envoyer = (url, etat) => fetch(url, {method: "PUT", credentials: "same-origin", keepalive: true,
+  headers: {"Content-Type": "application/json"}, body: JSON.stringify({etat, version: VERSION})})
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); });
+const STOCK = creerStockage({distant: DATA.stockage, cle: CLE, envoyer,
+  local: (() => { try { return localStorage; } catch (e) { return null; } })()});
 let REPRIS = false;
-try { const x = JSON.parse(localStorage.getItem(CLE) || "null");
-  if (x && x.P) { P = Object.assign(structuredClone(DEFAUT), x.P); R = Object.assign(structuredClone(R0), x.R || {}); REPRIS = true; } } catch (e) {}
+{ const x = OUVERT ? OUVERT : STOCK.charger();          // un fichier ouvert l'emporte sur ce qui était gardé
+  if (x && x.P) { P = Object.assign(structuredClone(DEFAUT), x.P); R = Object.assign(structuredClone(R0), x.R || {}); REPRIS = !STOCK.distant && !OUVERT; } }
+if (STOCK.distant) P.immat = DEFAUT.immat;            // dans Wingchum, l'immatriculation se règle dans Fleet (registre CCAR)
+immat = P.immat || "";
 let tSauve = 0;
 const CALCULE = new Set(["H", "Hd", "HP"]);      // recalculés par heures(), pas saisis
 const commeFiche = () => Object.keys(DEFAUT).every(k => CALCULE.has(k) || JSON.stringify(P[k]) === JSON.stringify(DEFAUT[k])) && JSON.stringify(R) === JSON.stringify(R0);
-function sauver(){ clearTimeout(tSauve); tSauve = setTimeout(() => { try {      // rien de changé : rien à garder
-  if (commeFiche()) localStorage.removeItem(CLE); else localStorage.setItem(CLE, JSON.stringify({P, R})); } catch (e) {} }, 300); }
+function sauverMaintenant(){ clearTimeout(tSauve);                  // rien de changé par rapport à la fiche : rien à garder
+  const p = STOCK.sauver(commeFiche() ? null : {P, R});
+  if (p) p.catch(() => bandeau("Modification non enregistrée sur votre compte.", "Réessayer", sauverMaintenant, 15000)); }
+function sauver(){ clearTimeout(tSauve); tSauve = setTimeout(sauverMaintenant, STOCK.distant ? 1000 : 300); }
+addEventListener("pagehide", sauverMaintenant);    // fenêtre fermée avant la fin du délai : on envoie quand même
 // ---------- montants lisibles (07/12/2026) ----------
 // Les cases de saisie deviennent du texte : « 150 000 » hors saisie, « 150000 » ou « 82,5 » pendant la saisie.
 // .value rend toujours le nombre brut (« 150000 », « 82.5 ») : le reste du code lit les cases comme avant.
@@ -1698,16 +1814,24 @@ const plain = s => { const d = document.createElement("div"); d.innerHTML = s; r
 const QUAL_LIB = {mesure:"mesuré", estime:"estimé", reference:"référence publiée", devis:"devis", manquant:"à obtenir"};
 
 // ---------- en-tête ----------
-document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentabilité d'un avion";
-{ const type = F.avion.type || "", court = type.split(/[,(]/)[0].trim();
-  const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
-    `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
-  id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · <span class="nw">$ CA HT${I(tip, "L'avion et les unités")}</span></span>`; }
 // avertissement (07/12/2026) : en haut (mention courte), en bas de chaque onglet et dans le rapport imprimé
 const AVERT = "Les résultats de ce calculateur sont fournis à titre indicatif seulement. Ils reposent sur des hypothèses et des valeurs à vérifier, et peuvent contenir des erreurs de calcul, de formulation ou de méthode. Ils ne constituent pas un conseil financier, fiscal, comptable ou juridique, ni une recommandation d'achat, de financement ou de tarification. Avant toute décision, vérifiez les chiffres et consultez un professionnel qualifié. L'auteur ne peut être tenu responsable de l'usage qui en est fait ni des décisions prises sur cette base.";
 id("avert").innerHTML = `Résultats à titre indicatif, pas un conseil financier${I(AVERT, "Avertissement")}`;   // une ligne (07/12/2026) ; texte complet en info-bulle et dans le rapport imprimé
-id("soustitre").insertAdjacentHTML("beforeend", `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`);
-id("foot").innerHTML = `${immat ? "Fiche " + esc(immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v5.80<br>` +
+// titre et sous-titre suivent l'immatriculation saisie (onglet 1, 08/12/2026) : drawEntete(), appelée par draw()
+let entete = null;
+function drawEntete(){
+  immat = P.immat || "";
+  const champ = id("immat-in"); if (champ && document.activeElement !== champ) champ.value = immat;
+  if (entete === immat) return; entete = immat;
+  document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentabilité d'un avion";
+  const type = F.avion.type || "", court = type.split(/[,(]/)[0].trim();
+  const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
+    `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
+  id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · <span class="nw">$ CA HT${I(tip, "L'avion et les unités")}</span></span>` +
+    `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`; }
+drawEntete();
+// pied : la fiche d'où partent les valeurs (pas l'immatriculation saisie)
+id("foot").innerHTML = `${DEFAUT.immat ? "Fiche " + esc(DEFAUT.immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v${VERSION}<br>` +
   `<a href="#methode" data-tab="methode">Méthode et sources</a> · Un outil proposé par <a href="https://wingchum.ca" rel="noopener">Wingchum</a> · <a href="https://github.com/nicolasdelaby/calculateur-club-avion" rel="noopener">code source sur GitHub</a> (licence CC BY-NC 4.0)`;
 
 // ---------- curseurs ----------
@@ -3067,6 +3191,35 @@ function rapport(){
     <p class="r-avert"><b>Avertissement.</b> ${esc(AVERT)}</p>`;
   id("rapport").innerHTML = html; return html;
 }
+
+// ---------- export pour Excel (08/12/2026) ----------
+// Le contenu du rapport imprimé, en lignes de tableur (page/fichier.js, versCsv) : mêmes calculs, mêmes libellés,
+// plus le coût selon les heures pour chaque minimum. Montants bruts, sans arrondi d'affichage. Pas les hypothèses : sorties de
+// leur onglet, plusieurs libellés deviennent ambigus (« Taux de l'atelier » ×4) ; elles sont dans le fichier .calcul.json.
+function lignesExcel(){
+  const H = P.H, c = calc(H, P.t), nv = niveaux(c, H).filter(r => r.k !== "plancher");
+  const sug = PSUG ?? Math.ceil((nv.find(r => r.k === "treso") || nv.find(r => r.k === "cap")).p / 5) * 5;
+  const f = c.fin, achat_ = P.mode === "achat", vide = [];
+  const libF = k => k.startsWith("autre:") ? (P.autres[+k.slice(6)].lib || "Autre") : lib(k);
+  const sous = (() => { const x = id("soustitre").cloneNode(true); x.querySelectorAll(".i,.indic").forEach(e => e.remove()); return x.textContent.trim(); })();
+  const hs = Array.from({length: 20}, (_, i) => (i + 1) * 50);
+  return [
+    ["Coût de l'heure de vol et tarif horaire (à titre indicatif)"], [sous, new Date().toLocaleDateString("fr-CA")],
+    ["Montants en dollars canadiens hors taxes, à sec (carburant payé par le membre). calculateur-club-avion v" + VERSION], vide,
+    ["Chiffres clés", "Valeur", "Unité"],
+    ["Coût variable", c.varAP, "$/h"], ["Coût d'exploitation", c.coutH, "$/h"],
+    ["Tarif suggéré par le calculateur", sug, "$/h"], ["Tarif retenu", P.t, "$/h"], ["Heures facturées", H, "h par an"], vide,
+    ["Avion et financement", "Montant ($)"],
+    [achat_ ? "Coût d'acquisition" : "Valeur de l'avion", c.base], ...(f.emprunt ? [["Emprunt", f.emprunt]] : []), ["Apport", c.mise],
+    ...(f.emprunt ? [["Paiement du prêt (par an)", f.paiement_annuel]] : []), ["Coût de l'investissement (par an)", c.capital], vide,
+    ["Coûts fixes", "Par an ($)"], ...Object.entries(c.LF).filter(([, x]) => x).map(([k, x]) => [libF(k), x]), ["Total par an", c.fixes], vide,
+    ["Coûts variables", "Par heure ($)"], ...Object.entries(c.L).filter(([, x]) => x > 0.005).map(([k, x]) => [LIB_R[k] || lib(k), x]),
+    ["Total par heure", c.varAP], vide,
+    [`Tarifs à ${nf0.format(H)} h par an`, "Tarif minimum ($/h)", "Au tarif retenu", "Montant ($ par an)"],
+    ...nv.map(r => [r.lab, r.p, r.res.lab, r.res.v]), vide,
+    ["Heures facturées par an", ...nv.map(r => r.lab + " ($/h)")],
+    ...hs.map(h => { const ch = calc(h, P.t); return [h, ...niveaux(ch, h).filter(r => r.k !== "plancher").map(r => r.p)]; })];
+}
 // onglet 5 « Récap » (07/12/2026) : le même rapport, à l'écran, redessiné quand l'onglet est ouvert
 function drawRecap(){ const p = id("p-recap"); if (!p || p.hidden) return; id("recap-body").innerHTML = rapport(); }
 
@@ -3087,7 +3240,7 @@ function drawMobile(){
     treso: `exploitation + prêt ${nf0.format(Math.round(c.prixTreso) - ex)} $`};
   const ligne = (lab, v, extra = "", de = "") => `<div class="mres-row${de ? " de" : ""}"><span>${de ? lab.replace(/(<\/i>)(.*)$/, `$1<span class="mres-lb">$2<small class="mres-de">${de}</small></span>`) : lab}</span><span><b>${v}</b>${extra}</span></div>`;
   id("mres-body").innerHTML = `
-    <div class="mres-l">Tarif retenu, à ${nf0.format(H)} h par an${immat ? "" : `<span class="mres-ex"> · fiche d'exemple</span>`}</div>
+    <div class="mres-l">Tarif retenu, à ${nf0.format(H)} h par an${DEFAUT.immat ? "" : `<span class="mres-ex"> · fiche d'exemple</span>`}</div>
     <div class="mres-t"><button type="button" class="mres-pm" data-dt="-5" aria-label="Baisser le tarif de 5 $">−</button><div class="mres-v" aria-live="polite">${nf0.format(P.t)} $<small>/h</small></div><button type="button" class="mres-pm" data-dt="5" aria-label="Monter le tarif de 5 $">+</button></div>
     <div class="mres-st">${st}${Math.round(P.t) === sug ? "" : `<button type="button" class="lk mres-sug" data-sug="${sug}">tarif suggéré : <b>${nf0.format(sug)} $</b></button>`}</div>
     <h2 class="mres-h">Tarif minimum</h2>
@@ -3146,9 +3299,13 @@ function drawCtl(){
 }
 const heures = heuresRetenues;
 function drawCharts(){ heures(); drawPointes(); drawJauge(calc(P.H, P.t)); drawCout(); drawGrid(); drawCapital(); drawStrats(); drawHist(); drawMarche(); drawRecap(); drawMobile(); }
-function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); drawMobile(); sauver(); }
+function draw(from){ drawEntete(); heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); drawMobile(); sauver(); }
 syncCtl(); buildStrats(); buildEditors(); draw();
 if (REPRIS) bandeau("Vos valeurs de la dernière visite sont reprises.", "Repartir de la fiche", () => id("reset").click(), 10000);
+// ouverte depuis Wingchum : lien de retour vers la liste des avions
+if (DATA.stockage && DATA.stockage.retour) { const a = document.createElement("a");
+  a.href = DATA.stockage.retour; a.className = "retour"; a.textContent = "← Mes avions";
+  document.querySelector("header.hd").prepend(a); }
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw());   // couleurs des graphiques
 // thème : automatique (système) → clair → sombre ; le choix est gardé dans le navigateur
 { const b = id("theme"), H = document.documentElement, ORDRE = ["auto", "light", "dark"];
@@ -3164,6 +3321,27 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw(
     montre(); draw(); });
   montre(); }
 id("imprimer").addEventListener("click", () => print());
+// ---------- fichier : enregistrer, ouvrir (sans compte), exporter pour Excel (08/12/2026) ----------
+const telecharger = (nom, contenu, type) => { const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenu], {type})); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  id("fichier").open = false; };
+id("f-enr").onclick = () => telecharger(nomFichier({avion: {immatriculation: immat}}), versFichier({fiche: F, P: commeFiche() ? null : P, R, version: VERSION}), "application/json");
+document.addEventListener("click", e => { if (!e.target.closest("#fichier")) id("fichier").open = false; });   // menu fermé par un clic ailleurs
+document.addEventListener("keydown", e => { if (e.key === "Escape" && id("fichier").open) { id("fichier").open = false; id("fichier").querySelector("summary").focus(); } });
+if (DATA.stockage) id("f-ouv").hidden = true;
+// immatriculation (onglet 1) : écrite comme au carnet Wingchum ; dans Wingchum, réglée dans Fleet (lecture seule ici)
+{ const c = id("immat-in");
+  if (DATA.stockage) { c.readOnly = true; c.title = "L'immatriculation se règle dans Fleet, la liste de vos avions."; }
+  c.addEventListener("change", () => { const n = normaliserImmat(c.value); c.value = n; if (n === (P.immat || "")) return; P.immat = n; draw(); }); }          // dans Wingchum, un fichier s'importe depuis la liste des avions
+id("f-ouv").onclick = () => id("f-in").click();
+id("f-in").onchange = async () => { const f = id("f-in").files[0]; id("f-in").value = ""; if (!f) return;
+  try { const o = lireFichier(await f.text());
+    try { const M2 = creerMoteur(o.fiche); M2.avec(Object.assign(structuredClone(M2.DEFAUT), o.P || {})).heures(); }   // le moteur doit pouvoir le lire
+    catch (e) { throw new Error("Fichier illisible par le calculateur."); }
+    sessionStorage.setItem("calculateur-avion:ouvrir", JSON.stringify(o)); location.reload();
+  } catch (e) { id("fichier").open = false; bandeau(e.message, "OK", () => {}); } };
+id("f-csv").onclick = () => telecharger(nomFichier({avion: {immatriculation: immat}}).replace(".calcul.json", ".csv"), versCsv(lignesExcel()), "text/csv;charset=utf-8");
+if (OUVERT) bandeau(immat ? "Fichier ouvert : " + immat + "." : "Fichier ouvert.", "Fermer le fichier", () => location.reload(), 10000);
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
 // impression : tous les onglets s'affichent ; graphiques redessinés à la largeur du papier
 // impression : le rapport d'une ou deux pages (page/rapport.js) remplace les onglets
