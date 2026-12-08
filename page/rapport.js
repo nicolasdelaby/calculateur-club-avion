@@ -91,7 +91,7 @@ function drawMobile(){
   const ligne = (lab, v, extra = "") => `<div class="mres-row"><span>${lab}</span><span><b>${v}</b>${extra}</span></div>`;
   id("mres-body").innerHTML = `
     <div class="mres-l">Tarif retenu, à ${nf0.format(H)} h par an</div>
-    <div class="mres-v">${nf0.format(P.t)} $<small>/h</small></div>
+    <div class="mres-t"><button type="button" class="mres-pm" data-dt="-5" aria-label="Baisser le tarif de 5 $">−</button><div class="mres-v" aria-live="polite">${nf0.format(P.t)} $<small>/h</small></div><button type="button" class="mres-pm" data-dt="5" aria-label="Monter le tarif de 5 $">+</button></div>
     <div class="mres-st">${st}${Math.round(P.t) === sug ? "" : `<span class="mres-sug">tarif suggéré : <b>${nf0.format(sug)} $</b></span>`}</div>
     <h2 class="mres-h">Tarif minimum</h2>
     ${nv.filter(r => r.k !== "plancher").map(r => { const k = Math.round(P.t - r.p) >= 0;
@@ -104,6 +104,11 @@ function drawMobile(){
 }
 { const edit = on => { document.body.classList.toggle("m-edit", on); window.scrollTo(0, 0);
     if (!on) { history.replaceState(null, "", location.pathname + location.search); drawMobile(); } };
-  id("mres-mod").addEventListener("click", () => { edit(true); selectTab(tabSlug("capital"), false); });
+  id("mres-mod").addEventListener("click", () => { edit(true); selectTab(tabSlug("heures-prix"), false); });
+  // tarif réglable ici par pas de 5 $ (07/12) : même effet qu'à l'étape ④
+  id("mres-body").addEventListener("click", e => { const b = e.target.closest("[data-dt]"); if (!b) return;
+    const d = +b.dataset.dt, t = Math.max(0, d > 0 ? Math.floor(P.t / 5 + 1e-9) * 5 + 5 : Math.ceil(P.t / 5 - 1e-9) * 5 - 5);
+    P.t = t; id("t-n").value = t; borne(rt, t); rt.value = t; marque(id("t-n"), false); draw();
+    id("mres-body").querySelector(`[data-dt="${d}"]`)?.focus(); });
   id("m-retour").addEventListener("click", () => edit(false));
   if (location.hash.length > 1) document.body.classList.add("m-edit"); }   // un lien vers une étape ouvre l'étape
