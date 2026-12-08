@@ -20,8 +20,8 @@ import tomllib
 from pathlib import Path
 
 ICI = Path(__file__).parent
-# ordre d'exécution : stockage → base (données, calcul) → interface → graphiques → éditeurs → rapport imprimé → démarrage
-SCRIPTS = ["stockage.js", "base.js", "interface.js", "graphiques.js", "editeurs.js", "rapport.js", "demarrage.js"]
+# ordre d'exécution : stockage → fichier → base (données, calcul) → interface → graphiques → éditeurs → rapport imprimé → démarrage
+SCRIPTS = ["stockage.js", "fichier.js", "base.js", "interface.js", "graphiques.js", "editeurs.js", "rapport.js", "demarrage.js"]
 
 
 def lire(chemin):
