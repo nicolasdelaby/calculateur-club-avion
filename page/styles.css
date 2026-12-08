@@ -38,6 +38,9 @@ p{margin:0 0 10px;max-width:68ch}
 
 /* en-tête */
 .hd .sub{color:var(--text-secondary);font-size:15px;margin:0;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;max-width:none}
+.hd .retour{font-size:.85rem;color:var(--text-secondary);text-decoration:none;margin-right:.75rem}
+.hd .retour:hover{text-decoration:underline}
+@media print{.hd .retour{display:none}}
 .conv{display:inline-flex;gap:14px;align-items:center}
 .conv>span{display:inline-flex;align-items:center;gap:6px}
 .sw{display:inline-block;width:18px;height:11px;border-radius:3px;flex:none}

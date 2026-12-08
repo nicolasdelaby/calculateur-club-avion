@@ -1,16 +1,25 @@
 // page/interface.js : info-bulles, en-tête, curseurs et onglets.
-// ---------- sauvegarde dans le navigateur (07/12/2026) ----------
-// P et R gardés dans ce navigateur seulement, une clé par fiche ; si la fiche change (autres valeurs de départ), on repart de la fiche.
+// ---------- sauvegarde des valeurs (07/12/2026, compte Wingchum 08/12/2026) ----------
+// P et R gardés dans ce navigateur (une clé par fiche ; si la fiche change, on repart de la fiche),
+// ou sur le compte Wingchum quand la page y est ouverte (DATA.stockage, voir page/stockage.js).
 const empreinte = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const CLE = "calculateur-avion:" + (immat || "exemple") + ":" + empreinte(JSON.stringify([DEFAUT, R0]));
+const envoyer = (url, etat) => fetch(url, {method: "PUT", credentials: "same-origin", keepalive: true,
+  headers: {"Content-Type": "application/json"}, body: JSON.stringify({etat, version: VERSION})})
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); });
+const STOCK = creerStockage({distant: DATA.stockage, cle: CLE, envoyer,
+  local: (() => { try { return localStorage; } catch (e) { return null; } })()});
 let REPRIS = false;
-try { const x = JSON.parse(localStorage.getItem(CLE) || "null");
-  if (x && x.P) { P = Object.assign(structuredClone(DEFAUT), x.P); R = Object.assign(structuredClone(R0), x.R || {}); REPRIS = true; } } catch (e) {}
+{ const x = STOCK.charger();
+  if (x && x.P) { P = Object.assign(structuredClone(DEFAUT), x.P); R = Object.assign(structuredClone(R0), x.R || {}); REPRIS = !STOCK.distant; } }
 let tSauve = 0;
 const CALCULE = new Set(["H", "Hd", "HP"]);      // recalculés par heures(), pas saisis
 const commeFiche = () => Object.keys(DEFAUT).every(k => CALCULE.has(k) || JSON.stringify(P[k]) === JSON.stringify(DEFAUT[k])) && JSON.stringify(R) === JSON.stringify(R0);
-function sauver(){ clearTimeout(tSauve); tSauve = setTimeout(() => { try {      // rien de changé : rien à garder
-  if (commeFiche()) localStorage.removeItem(CLE); else localStorage.setItem(CLE, JSON.stringify({P, R})); } catch (e) {} }, 300); }
+function sauverMaintenant(){ clearTimeout(tSauve);                  // rien de changé par rapport à la fiche : rien à garder
+  const p = STOCK.sauver(commeFiche() ? null : {P, R});
+  if (p) p.catch(() => bandeau("Modification non enregistrée sur votre compte.", "Réessayer", sauverMaintenant, 15000)); }
+function sauver(){ clearTimeout(tSauve); tSauve = setTimeout(sauverMaintenant, STOCK.distant ? 1000 : 300); }
+addEventListener("pagehide", sauverMaintenant);    // fenêtre fermée avant la fin du délai : on envoie quand même
 // ---------- montants lisibles (07/12/2026) ----------
 // Les cases de saisie deviennent du texte : « 150 000 » hors saisie, « 150000 » ou « 82,5 » pendant la saisie.
 // .value rend toujours le nombre brut (« 150000 », « 82.5 ») : le reste du code lit les cases comme avant.

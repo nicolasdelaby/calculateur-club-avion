@@ -41,6 +41,10 @@ function drawCharts(){ heures(); drawPointes(); drawJauge(calc(P.H, P.t)); drawC
 function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); drawMobile(); sauver(); }
 syncCtl(); buildStrats(); buildEditors(); draw();
 if (REPRIS) bandeau("Vos valeurs de la dernière visite sont reprises.", "Repartir de la fiche", () => id("reset").click(), 10000);
+// ouverte depuis Wingchum : lien de retour vers la liste des avions
+if (DATA.stockage && DATA.stockage.retour) { const a = document.createElement("a");
+  a.href = DATA.stockage.retour; a.className = "retour"; a.textContent = "← Mes avions";
+  document.querySelector("header.hd").prepend(a); }
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw());   // couleurs des graphiques
 // thème : automatique (système) → clair → sombre ; le choix est gardé dans le navigateur
 { const b = id("theme"), H = document.documentElement, ORDRE = ["auto", "light", "dark"];
