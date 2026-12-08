@@ -63,7 +63,8 @@ id("prix-n").addEventListener("input", e => { const x = lire(e.target); if (x ==
 id("prix-n").addEventListener("change", e => { if (!e.target.classList.contains("bad")) return; marque(e.target, false); e.target.value = P.prix; });
 document.querySelectorAll("#insc-btn button").forEach(b => b.onclick = () => { P.inscrit = b.dataset.v === "1"; draw(); });
 // H24 (06/12/2026) : blocs repliables ; repliés au départ : frais et taxes ; un bloc replié montre son résultat
-const FERME = {avion: DEFAUT.smoh != null && DEFAUT.hsoh != null,   // H40 : tout replié au départ ; H52 : l'avion ouvert tant que les heures sont à saisir
+const FERME = {avion: (DEFAUT.smoh != null && DEFAUT.hsoh != null) || matchMedia("(max-width:600px)").matches,   // 07/12 : replié aussi sur téléphone
+    // H40 : tout replié au départ ; H52 : l'avion ouvert tant que les heures sont à saisir
   frais: true, taxes: true, fin: true, pret: true, rev: DEFAUT.smoh != null && DEFAUT.hsoh != null, hyp: true};   // déjà acheté (07/12) : prêt et hypothèses repliés
 // H52 (06/12/2026) : révisions du moteur et de l'hélice en tête des travaux prévus : coût de la révision et heures depuis la révision ;
 // champ d'heures vide = pas encore saisi. Le coût est le même que dans l'onglet Coûts variables.

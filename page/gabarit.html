@@ -17,16 +17,16 @@
 
 <header class="hd">
   <div class="hd-t"><h1>Combien coûte une heure de vol ?</h1><p class="hd-ctx"><span id="soustitre"></span></p></div>
-  <div class="hd-act no-print"><button id="theme" type="button"></button><button id="reset" type="button">↺ Valeurs de départ</button></div>
+  <div class="hd-act no-print"><button id="theme" type="button"></button><button id="reset" type="button" aria-label="Valeurs de départ" title="Valeurs de départ"><span aria-hidden="true">↺</span><span class="bl"> Valeurs de départ</span></button></div>
 </header>
 
 
 <div class="tabs" role="tablist" aria-label="Étapes du calcul">
-  <button role="tab" id="tab-capital" data-slug="capital" data-step aria-controls="p-capital" aria-selected="true" tabindex="0">Avion et financement</button>
-  <button role="tab" id="tab-couts-fixes" data-slug="couts-fixes" data-step aria-controls="p-couts-fixes" aria-selected="false" tabindex="-1">Coûts fixes</button>
-  <button role="tab" id="tab-couts-variables" data-slug="couts-variables" data-step aria-controls="p-couts-variables" aria-selected="false" tabindex="-1">Coûts variables</button>
-  <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
-  <button role="tab" id="tab-recap" data-slug="recap" data-step aria-controls="p-recap" aria-selected="false" tabindex="-1">Récap</button>
+  <button role="tab" id="tab-capital" data-slug="capital" data-court="Avion" data-step aria-controls="p-capital" aria-selected="true" tabindex="0">Avion et financement</button>
+  <button role="tab" id="tab-couts-fixes" data-slug="couts-fixes" data-court="Coûts fixes" data-step aria-controls="p-couts-fixes" aria-selected="false" tabindex="-1">Coûts fixes</button>
+  <button role="tab" id="tab-couts-variables" data-slug="couts-variables" data-court="Coûts variables" data-step aria-controls="p-couts-variables" aria-selected="false" tabindex="-1">Coûts variables</button>
+  <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-court="Tarifs" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
+  <button role="tab" id="tab-recap" data-slug="recap" data-court="Récap" data-step aria-controls="p-recap" aria-selected="false" tabindex="-1">Récap</button>
   <button role="tab" id="tab-marche" data-slug="marche" aria-controls="p-marche" aria-selected="false" tabindex="-1">Marché</button>
   <button role="tab" id="tab-suivi" data-slug="suivi" aria-controls="p-suivi" aria-selected="false" tabindex="-1">Suivi</button>
 </div>

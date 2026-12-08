@@ -767,3 +767,31 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 .mres-row.tot{border-bottom:none;font-weight:600}
 .mres-mod{display:block;width:100%;margin-top:18px;min-height:44px;border-radius:10px;border:1px solid var(--series-1);background:var(--series-1);color:#fff;font:inherit;font-weight:650;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- téléphone : étapes compactées (07/12/2026) ---------- */
+@media (max-width:600px){
+  .hd{gap:6px 10px;position:relative}.hd h1{font-size:18px}.hd-ctx{font-size:13px;padding-right:84px;min-height:36px}
+  /* thème et valeurs de départ : l'icône seule, en haut à droite */
+  .hd-act{position:absolute;top:28px;right:0;gap:6px}.hd-act .bl{display:none}
+  .hd-act button{min-width:36px;min-height:36px;padding:0;font-size:16px;display:inline-grid;place-items:center}
+  /* onglets : une barre d'étapes ; l'étape en cours porte son nom court, les autres leur numéro */
+  .tabs{mask-image:none;-webkit-mask-image:none;overflow:visible;gap:2px;margin-bottom:12px}
+  .tabs [role=tab]{font-size:0;padding:6px 8px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  .tabs [role=tab] .num{font-size:12px;margin:0;width:24px;height:24px}
+  .tabs [role=tab][aria-selected=true]{flex:1 1 auto;justify-content:flex-start}
+  .tabs [role=tab][aria-selected=true]::after{content:attr(data-court) / "";font-size:15px;margin-left:8px;color:var(--text-primary)}
+  .card{padding:14px 12px}
+  /* une ligne de saisie : nom au-dessus, case et curseur côte à côte */
+  .erow{grid-template-columns:auto minmax(0,1fr) 36px;gap:2px 12px}
+  .erow .er{grid-column:2;grid-row:2}
+  .erow .eb{grid-column:3;grid-row:2}
+  .erow .re:empty{display:none}
+  .erow .re{grid-column:1/-1;grid-row:3}
+  /* blocs repliables : le détail entre parenthèses reste sur ordinateur */
+  .bhd .bdet,.bhd .bsub{display:none!important}
+  /* tuiles de résultat plus petites */
+  .tile{padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px}
+  .tile>*{grid-column:1/-1}.tile>.lab{grid-column:1;grid-row:1}.tile>.val{grid-column:2;grid-row:1;font-size:22px;margin:0;white-space:nowrap}
+  /* TPS / TVQ par ligne : réglables sur ordinateur ; le bloc « Taxes » reste */
+  .lrow label.cb.tx,.lrow .tx{display:none!important}
+}

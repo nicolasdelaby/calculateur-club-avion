@@ -47,7 +47,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw(
   const NOM = {auto: "◐ Automatique", light: "☀ Clair", dark: "☾ Sombre"};
   // barre du navigateur sur téléphone : même couleur que le haut de la page, y compris quand le thème est forcé
   const BARRE = {light: "#f6f6f4", dark: "#0f0f0f"}, metas = document.querySelectorAll('meta[name="theme-color"]');
-  const montre = () => { const t = H.dataset.theme || "auto"; b.textContent = NOM[t];
+  const montre = () => { const t = H.dataset.theme || "auto"; b.innerHTML = `<span aria-hidden="true">${NOM[t].slice(0, 1)}</span><span class="bl"> ${NOM[t].slice(2)}</span>`;
     metas.forEach(m => m.content = t === "auto" ? (m.media.includes("dark") ? BARRE.dark : BARRE.light) : BARRE[t]);
     b.title = "Thème de la page : " + NOM[t].slice(2).toLowerCase() + " (cliquer pour changer)"; b.setAttribute("aria-label", b.title); };
   b.addEventListener("click", () => { const t = ORDRE[(ORDRE.indexOf(H.dataset.theme || "auto") + 1) % 3];

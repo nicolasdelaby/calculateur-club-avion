@@ -777,6 +777,34 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 .mres-row.tot{border-bottom:none;font-weight:600}
 .mres-mod{display:block;width:100%;margin-top:18px;min-height:44px;border-radius:10px;border:1px solid var(--series-1);background:var(--series-1);color:#fff;font:inherit;font-weight:650;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- téléphone : étapes compactées (07/12/2026) ---------- */
+@media (max-width:600px){
+  .hd{gap:6px 10px;position:relative}.hd h1{font-size:18px}.hd-ctx{font-size:13px;padding-right:84px;min-height:36px}
+  /* thème et valeurs de départ : l'icône seule, en haut à droite */
+  .hd-act{position:absolute;top:28px;right:0;gap:6px}.hd-act .bl{display:none}
+  .hd-act button{min-width:36px;min-height:36px;padding:0;font-size:16px;display:inline-grid;place-items:center}
+  /* onglets : une barre d'étapes ; l'étape en cours porte son nom court, les autres leur numéro */
+  .tabs{mask-image:none;-webkit-mask-image:none;overflow:visible;gap:2px;margin-bottom:12px}
+  .tabs [role=tab]{font-size:0;padding:6px 8px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  .tabs [role=tab] .num{font-size:12px;margin:0;width:24px;height:24px}
+  .tabs [role=tab][aria-selected=true]{flex:1 1 auto;justify-content:flex-start}
+  .tabs [role=tab][aria-selected=true]::after{content:attr(data-court) / "";font-size:15px;margin-left:8px;color:var(--text-primary)}
+  .card{padding:14px 12px}
+  /* une ligne de saisie : nom au-dessus, case et curseur côte à côte */
+  .erow{grid-template-columns:auto minmax(0,1fr) 36px;gap:2px 12px}
+  .erow .er{grid-column:2;grid-row:2}
+  .erow .eb{grid-column:3;grid-row:2}
+  .erow .re:empty{display:none}
+  .erow .re{grid-column:1/-1;grid-row:3}
+  /* blocs repliables : le détail entre parenthèses reste sur ordinateur */
+  .bhd .bdet,.bhd .bsub{display:none!important}
+  /* tuiles de résultat plus petites */
+  .tile{padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px}
+  .tile>*{grid-column:1/-1}.tile>.lab{grid-column:1;grid-row:1}.tile>.val{grid-column:2;grid-row:1;font-size:22px;margin:0;white-space:nowrap}
+  /* TPS / TVQ par ligne : réglables sur ordinateur ; le bloc « Taxes » reste */
+  .lrow label.cb.tx,.lrow .tx{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -785,16 +813,16 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 
 <header class="hd">
   <div class="hd-t"><h1>Combien coûte une heure de vol ?</h1><p class="hd-ctx"><span id="soustitre"></span></p></div>
-  <div class="hd-act no-print"><button id="theme" type="button"></button><button id="reset" type="button">↺ Valeurs de départ</button></div>
+  <div class="hd-act no-print"><button id="theme" type="button"></button><button id="reset" type="button" aria-label="Valeurs de départ" title="Valeurs de départ"><span aria-hidden="true">↺</span><span class="bl"> Valeurs de départ</span></button></div>
 </header>
 
 
 <div class="tabs" role="tablist" aria-label="Étapes du calcul">
-  <button role="tab" id="tab-capital" data-slug="capital" data-step aria-controls="p-capital" aria-selected="true" tabindex="0">Avion et financement</button>
-  <button role="tab" id="tab-couts-fixes" data-slug="couts-fixes" data-step aria-controls="p-couts-fixes" aria-selected="false" tabindex="-1">Coûts fixes</button>
-  <button role="tab" id="tab-couts-variables" data-slug="couts-variables" data-step aria-controls="p-couts-variables" aria-selected="false" tabindex="-1">Coûts variables</button>
-  <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
-  <button role="tab" id="tab-recap" data-slug="recap" data-step aria-controls="p-recap" aria-selected="false" tabindex="-1">Récap</button>
+  <button role="tab" id="tab-capital" data-slug="capital" data-court="Avion" data-step aria-controls="p-capital" aria-selected="true" tabindex="0">Avion et financement</button>
+  <button role="tab" id="tab-couts-fixes" data-slug="couts-fixes" data-court="Coûts fixes" data-step aria-controls="p-couts-fixes" aria-selected="false" tabindex="-1">Coûts fixes</button>
+  <button role="tab" id="tab-couts-variables" data-slug="couts-variables" data-court="Coûts variables" data-step aria-controls="p-couts-variables" aria-selected="false" tabindex="-1">Coûts variables</button>
+  <button role="tab" id="tab-heures-prix" data-slug="heures-prix" data-court="Tarifs" data-step aria-controls="p-heures-prix" aria-selected="false" tabindex="-1">Tarifs horaires (à sec)</button>
+  <button role="tab" id="tab-recap" data-slug="recap" data-court="Récap" data-step aria-controls="p-recap" aria-selected="false" tabindex="-1">Récap</button>
   <button role="tab" id="tab-marche" data-slug="marche" aria-controls="p-marche" aria-selected="false" tabindex="-1">Marché</button>
   <button role="tab" id="tab-suivi" data-slug="suivi" aria-controls="p-suivi" aria-selected="false" tabindex="-1">Suivi</button>
 </div>
@@ -2464,7 +2492,8 @@ id("prix-n").addEventListener("input", e => { const x = lire(e.target); if (x ==
 id("prix-n").addEventListener("change", e => { if (!e.target.classList.contains("bad")) return; marque(e.target, false); e.target.value = P.prix; });
 document.querySelectorAll("#insc-btn button").forEach(b => b.onclick = () => { P.inscrit = b.dataset.v === "1"; draw(); });
 // H24 (06/12/2026) : blocs repliables ; repliés au départ : frais et taxes ; un bloc replié montre son résultat
-const FERME = {avion: DEFAUT.smoh != null && DEFAUT.hsoh != null,   // H40 : tout replié au départ ; H52 : l'avion ouvert tant que les heures sont à saisir
+const FERME = {avion: (DEFAUT.smoh != null && DEFAUT.hsoh != null) || matchMedia("(max-width:600px)").matches,   // 07/12 : replié aussi sur téléphone
+    // H40 : tout replié au départ ; H52 : l'avion ouvert tant que les heures sont à saisir
   frais: true, taxes: true, fin: true, pret: true, rev: DEFAUT.smoh != null && DEFAUT.hsoh != null, hyp: true};   // déjà acheté (07/12) : prêt et hypothèses repliés
 // H52 (06/12/2026) : révisions du moteur et de l'hélice en tête des travaux prévus : coût de la révision et heures depuis la révision ;
 // champ d'heures vide = pas encore saisi. Le coût est le même que dans l'onglet Coûts variables.
@@ -3084,7 +3113,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => draw(
   const NOM = {auto: "◐ Automatique", light: "☀ Clair", dark: "☾ Sombre"};
   // barre du navigateur sur téléphone : même couleur que le haut de la page, y compris quand le thème est forcé
   const BARRE = {light: "#f6f6f4", dark: "#0f0f0f"}, metas = document.querySelectorAll('meta[name="theme-color"]');
-  const montre = () => { const t = H.dataset.theme || "auto"; b.textContent = NOM[t];
+  const montre = () => { const t = H.dataset.theme || "auto"; b.innerHTML = `<span aria-hidden="true">${NOM[t].slice(0, 1)}</span><span class="bl"> ${NOM[t].slice(2)}</span>`;
     metas.forEach(m => m.content = t === "auto" ? (m.media.includes("dark") ? BARRE.dark : BARRE.light) : BARRE[t]);
     b.title = "Thème de la page : " + NOM[t].slice(2).toLowerCase() + " (cliquer pour changer)"; b.setAttribute("aria-label", b.title); };
   b.addEventListener("click", () => { const t = ORDRE[(ORDRE.indexOf(H.dataset.theme || "auto") + 1) % 3];
