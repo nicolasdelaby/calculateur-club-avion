@@ -3,7 +3,7 @@
 // P et R gardés dans ce navigateur (une clé par fiche ; si la fiche change, on repart de la fiche),
 // ou sur le compte Wingchum quand la page y est ouverte (DATA.stockage, voir page/stockage.js).
 const empreinte = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-const CLE = "calculateur-avion:" + (immat || "exemple") + ":" + empreinte(JSON.stringify([DEFAUT, R0]));
+const CLE = "calculateur-avion:" + (DEFAUT.immat || "exemple") + ":" + empreinte(JSON.stringify([{...DEFAUT, immat: undefined}, R0]))   // immat hors empreinte (08/12) : les valeurs gardées avant le champ restent reprises;
 const envoyer = (url, etat) => fetch(url, {method: "PUT", credentials: "same-origin", keepalive: true,
   headers: {"Content-Type": "application/json"}, body: JSON.stringify({etat, version: VERSION})})
   .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); });
@@ -12,6 +12,8 @@ const STOCK = creerStockage({distant: DATA.stockage, cle: CLE, envoyer,
 let REPRIS = false;
 { const x = OUVERT ? OUVERT : STOCK.charger();          // un fichier ouvert l'emporte sur ce qui était gardé
   if (x && x.P) { P = Object.assign(structuredClone(DEFAUT), x.P); R = Object.assign(structuredClone(R0), x.R || {}); REPRIS = !STOCK.distant && !OUVERT; } }
+if (STOCK.distant) P.immat = DEFAUT.immat;            // dans Wingchum, l'immatriculation se règle dans Fleet (registre CCAR)
+immat = P.immat || "";
 let tSauve = 0;
 const CALCULE = new Set(["H", "Hd", "HP"]);      // recalculés par heures(), pas saisis
 const commeFiche = () => Object.keys(DEFAUT).every(k => CALCULE.has(k) || JSON.stringify(P[k]) === JSON.stringify(DEFAUT[k])) && JSON.stringify(R) === JSON.stringify(R0);
@@ -66,16 +68,24 @@ const plain = s => { const d = document.createElement("div"); d.innerHTML = s; r
 const QUAL_LIB = {mesure:"mesuré", estime:"estimé", reference:"référence publiée", devis:"devis", manquant:"à obtenir"};
 
 // ---------- en-tête ----------
-document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentabilité d'un avion";
-{ const type = F.avion.type || "", court = type.split(/[,(]/)[0].trim();
-  const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
-    `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
-  id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · <span class="nw">$ CA HT${I(tip, "L'avion et les unités")}</span></span>`; }
 // avertissement (07/12/2026) : en haut (mention courte), en bas de chaque onglet et dans le rapport imprimé
 const AVERT = "Les résultats de ce calculateur sont fournis à titre indicatif seulement. Ils reposent sur des hypothèses et des valeurs à vérifier, et peuvent contenir des erreurs de calcul, de formulation ou de méthode. Ils ne constituent pas un conseil financier, fiscal, comptable ou juridique, ni une recommandation d'achat, de financement ou de tarification. Avant toute décision, vérifiez les chiffres et consultez un professionnel qualifié. L'auteur ne peut être tenu responsable de l'usage qui en est fait ni des décisions prises sur cette base.";
 id("avert").innerHTML = `Résultats à titre indicatif, pas un conseil financier${I(AVERT, "Avertissement")}`;   // une ligne (07/12/2026) ; texte complet en info-bulle et dans le rapport imprimé
-id("soustitre").insertAdjacentHTML("beforeend", `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`);
-id("foot").innerHTML = `${immat ? "Fiche " + esc(immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v${VERSION}<br>` +
+// titre et sous-titre suivent l'immatriculation saisie (onglet 1, 08/12/2026) : drawEntete(), appelée par draw()
+let entete = null;
+function drawEntete(){
+  immat = P.immat || "";
+  const champ = id("immat-in"); if (champ && document.activeElement !== champ) champ.value = immat;
+  if (entete === immat) return; entete = immat;
+  document.title = immat ? `${immat} : coûts et rentabilité` : "Coûts et rentabilité d'un avion";
+  const type = F.avion.type || "", court = type.split(/[,(]/)[0].trim();
+  const tip = [type, F.avion.base ? `Base : ${F.avion.base}.` : "", "Montants en dollars canadiens hors taxes (HT : sans TPS ni TVQ, que l'exploitant récupère).",
+    `Heures facturées au compteur Hobbs${SRC ? ", relevées dans " + SRC : ""}${EXCL ? " ; " + EXCL : ""}.`].filter(Boolean).join("\n");
+  id("soustitre").innerHTML = `<span>${immat ? `<b>${esc(immat)}</b> · ` : ""}${esc(court)}${F.avion.base ? " · " + esc(F.avion.base) : ""} · <span class="nw">$ CA HT${I(tip, "L'avion et les unités")}</span></span>` +
+    `<span class="indic">À titre indicatif${I(AVERT, "Avertissement")}</span>`; }
+drawEntete();
+// pied : la fiche d'où partent les valeurs (pas l'immatriculation saisie)
+id("foot").innerHTML = `${DEFAUT.immat ? "Fiche " + esc(DEFAUT.immat) : "Fiche d'exemple, valeurs à remplacer"} · structure de coûts inspirée de Conklin &amp; de Decker · calculateur-club-avion v${VERSION}<br>` +
   `<a href="#methode" data-tab="methode">Méthode et sources</a> · Un outil proposé par <a href="https://wingchum.ca" rel="noopener">Wingchum</a> · <a href="https://github.com/nicolasdelaby/calculateur-club-avion" rel="noopener">code source sur GitHub</a> (licence CC BY-NC 4.0)`;
 
 // ---------- curseurs ----------

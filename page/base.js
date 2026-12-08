@@ -178,6 +178,7 @@ DEFAUT.s3 = ST.relancer ? ST.relancer.pilotes : 4;
 DEFAUT.s4e = BLOCS.length > 1 ? TARIFS[BLOCS[0]] - TARIFS[BLOCS[1]] : 0;
 BLOCS.forEach(b => DEFAUT["s4p_" + b] = Math.round(PART0[b] / sumPart0 * 100));
 DEFAUT.s4x = 0;
+DEFAUT.immat = F.avion.immatriculation || "";                // immatriculation : réglage comme les autres (onglet 1), au départ celle de la fiche
 let P = structuredClone(DEFAUT);
 
 // ---------- données d'historique ----------
@@ -202,7 +203,7 @@ const ARRET = (() => {
   return best.length >= 2 ? best : [];
 })();
 const POT = F.utilisation.potentiel || {};
-const immat = F.avion.immatriculation || "";
+let immat = DEFAUT.immat;                                    // immatriculation affichée (P.immat), tenue à jour par drawEntete()
 const PUB = !!DATA.public;                                  // page.py --public : outil générique, sans données d'exploitant
 if (PUB) document.querySelector(".viz-root").classList.add("pub");
 const HAS_MB = !!F.membres && !!(MB.pilotes_avion || MB.ayant_vole_flotte), ROT = MB.rotation || null;

@@ -18,4 +18,13 @@ function versCsv(lignes){
   const cel = x => x == null ? "" : typeof x === "number" ? (Math.round(x * 100) / 100).toString().replace(".", ",")
     : /[;"\r\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x);
   return "\ufeff" + lignes.map(l => l.map(cel).join(";")).join("\r\n") + "\r\n"; }
-if (typeof module !== "undefined") module.exports = {versFichier, lireFichier, nomFichier, versCsv};
+// Immatriculation écrite comme dans le carnet Wingchum (packages/logbook normalizeRegistration) : même clé pour relier
+// un calcul et les vols d'un avion. Majuscules ; tirets typographiques (macOS) ramenés à « - » ; marque canadienne
+// (lettre de groupe F, G ou I + 3 lettres) sans préfixe ou sans tiret → « C-XXXX ». Le reste (N12345…) tel quel.
+function normaliserImmat(x){
+  const s = String(x || "").replace(/[\u2010-\u2015\u2212]/g, "-").trim().toUpperCase();
+  if (s.startsWith("C-")) return s;
+  if (/^C[FGI][A-Z]{3}$/.test(s)) return "C-" + s.slice(1);
+  if (/^[FGI][A-Z]{3}$/.test(s)) return "C-" + s;
+  return s; }
+if (typeof module !== "undefined") module.exports = {versFichier, lireFichier, nomFichier, versCsv, normaliserImmat};

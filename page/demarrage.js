@@ -38,7 +38,7 @@ function drawCtl(){
 }
 const heures = heuresRetenues;
 function drawCharts(){ heures(); drawPointes(); drawJauge(calc(P.H, P.t)); drawCout(); drawGrid(); drawCapital(); drawStrats(); drawHist(); drawMarche(); drawRecap(); drawMobile(); }
-function draw(from){ heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); drawMobile(); sauver(); }
+function draw(from){ drawEntete(); heures(); syncTm(from); drawPointes(); drawCtl(); drawPrix(); drawB1(); drawCout(); drawSit(); drawGrid(); drawRetour(); drawStrats(); drawInds(); drawHist(); drawMarche(); drawEditors(); drawCapital(); tipsEditeurs(); drawRecap(); drawMobile(); sauver(); }
 syncCtl(); buildStrats(); buildEditors(); draw();
 if (REPRIS) bandeau("Vos valeurs de la dernière visite sont reprises.", "Repartir de la fiche", () => id("reset").click(), 10000);
 // ouverte depuis Wingchum : lien de retour vers la liste des avions
@@ -64,10 +64,14 @@ id("imprimer").addEventListener("click", () => print());
 const telecharger = (nom, contenu, type) => { const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([contenu], {type})); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   id("fichier").open = false; };
-id("f-enr").onclick = () => telecharger(nomFichier(F), versFichier({fiche: F, P: commeFiche() ? null : P, R, version: VERSION}), "application/json");
+id("f-enr").onclick = () => telecharger(nomFichier({avion: {immatriculation: immat}}), versFichier({fiche: F, P: commeFiche() ? null : P, R, version: VERSION}), "application/json");
 document.addEventListener("click", e => { if (!e.target.closest("#fichier")) id("fichier").open = false; });   // menu fermé par un clic ailleurs
 document.addEventListener("keydown", e => { if (e.key === "Escape" && id("fichier").open) { id("fichier").open = false; id("fichier").querySelector("summary").focus(); } });
-if (DATA.stockage) id("f-ouv").hidden = true;          // dans Wingchum, un fichier s'importe depuis la liste des avions
+if (DATA.stockage) id("f-ouv").hidden = true;
+// immatriculation (onglet 1) : écrite comme au carnet Wingchum ; dans Wingchum, réglée dans Fleet (lecture seule ici)
+{ const c = id("immat-in");
+  if (DATA.stockage) { c.readOnly = true; c.title = "L'immatriculation se règle dans Fleet, la liste de vos avions."; }
+  c.addEventListener("change", () => { const n = normaliserImmat(c.value); c.value = n; if (n === (P.immat || "")) return; P.immat = n; draw(); }); }          // dans Wingchum, un fichier s'importe depuis la liste des avions
 id("f-ouv").onclick = () => id("f-in").click();
 id("f-in").onchange = async () => { const f = id("f-in").files[0]; id("f-in").value = ""; if (!f) return;
   try { const o = lireFichier(await f.text());
@@ -75,7 +79,7 @@ id("f-in").onchange = async () => { const f = id("f-in").files[0]; id("f-in").va
     catch (e) { throw new Error("Fichier illisible par le calculateur."); }
     sessionStorage.setItem("calculateur-avion:ouvrir", JSON.stringify(o)); location.reload();
   } catch (e) { id("fichier").open = false; bandeau(e.message, "OK", () => {}); } };
-id("f-csv").onclick = () => telecharger(nomFichier(F).replace(".calcul.json", ".csv"), versCsv(lignesExcel()), "text/csv;charset=utf-8");
+id("f-csv").onclick = () => telecharger(nomFichier({avion: {immatriculation: immat}}).replace(".calcul.json", ".csv"), versCsv(lignesExcel()), "text/csv;charset=utf-8");
 if (OUVERT) bandeau(immat ? "Fichier ouvert : " + immat + "." : "Fichier ouvert.", "Fermer le fichier", () => location.reload(), 10000);
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
 // impression : tous les onglets s'affichent ; graphiques redessinés à la largeur du papier

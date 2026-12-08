@@ -2,7 +2,7 @@
 // Recette du fichier d'un calcul (page/fichier.js) : enregistrer puis rouvrir rend exactement la même chose.
 "use strict";
 const assert = require("assert");
-const {versFichier, lireFichier, nomFichier, versCsv} = require("../page/fichier.js");
+const {versFichier, lireFichier, nomFichier, versCsv, normaliserImmat} = require("../page/fichier.js");
 const {creerMoteur} = require("../calcul/moteur.js");
 const fs = require("fs"), path = require("path"), {execFileSync} = require("child_process");
 const lireToml = f => JSON.parse(execFileSync("python3", ["-c",
@@ -38,6 +38,10 @@ t("CSV pour Excel québécois : BOM, point-virgule, virgule décimale, guillemet
   assert.strictEqual(l[2], '"Dit ""fixe""";1234567,89;$');
   assert.strictEqual(l[3], "Vide;;"); });
 
+t("immatriculation écrite comme au carnet Wingchum (normalizeRegistration)", () => {
+  const cas = {"gbjg": "C-GBJG", "CGBJG": "C-GBJG", " c-gbjg ": "C-GBJG", "C\u2011GBJG": "C-GBJG", "c\u2013fabc": "C-FABC",
+    "iiqc": "C-IIQC", "n12345": "N12345", "": "", "   ": "", "ABCD": "ABCD"};
+  for (const [e, s] of Object.entries(cas)) assert.strictEqual(normaliserImmat(e), s, JSON.stringify(e)); });
 let ko = 0;
 for (const [nom, f] of cas) { try { f(); console.log("ok   " + nom); } catch (e) { ko++; console.log("ÉCHEC " + nom + " : " + e.message); } }
 console.log(`${cas.length - ko}/${cas.length}`); process.exit(ko ? 1 : 0);
