@@ -75,8 +75,8 @@ p{margin:0 0 10px;max-width:68ch}
 .immat input{width:8.5em;font:inherit;font-weight:650;letter-spacing:.02em;color:var(--text-primary);text-transform:uppercase;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1)}
 .immat input::placeholder{color:var(--text-muted);font-weight:400;text-transform:none}
 .immat input[readonly]{background:var(--surface-2);cursor:default}
-.fichier{position:relative}
-.fichier>summary{list-style:none;border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;color:var(--text-primary);cursor:pointer;min-height:30px;display:flex;align-items:center}
+.fichier{position:relative;margin:0}   /* pas la marge des details de la page (aligné sur « Imprimer le rapport ») */
+.fichier>summary{list-style:none;font-size:inherit;border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;color:var(--text-primary);cursor:pointer;min-height:30px;display:flex;align-items:center}
 .fichier>summary::-webkit-details-marker{display:none}
 .fichier>summary::after{content:" ▾";margin-left:4px;font-size:12px}
 .fichier .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;min-width:210px;padding:4px;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
