@@ -89,11 +89,11 @@ p{margin:0 0 10px;max-width:68ch}
 .fichier>summary{list-style:none;font-size:inherit;border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;color:var(--text-primary);cursor:pointer;min-height:30px;display:flex;align-items:center}
 .fichier>summary::-webkit-details-marker{display:none}
 .fichier>summary::after{content:" ▾";margin-left:4px;font-size:12px}
-.fichier .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;min-width:210px;padding:4px;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.fichier .menu{position:absolute;left:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;min-width:210px;padding:4px;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .fichier .menu button{border:0;background:none;font:inherit;color:var(--text-primary);text-align:left;padding:7px 10px;border-radius:6px;cursor:pointer}
 .fichier .menu button:hover{background:var(--surface-2)}
 .fichier .menu button[hidden]{display:none}
-.recap #imprimer,.hd-act button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:30px}
+.hd-act button{border:1px solid var(--border);background:var(--surface-1);border-radius:8px;padding:3px 10px;font:inherit;color:var(--text-primary);cursor:pointer;min-height:30px}
 .hrow .ctl .mj{display:inline;margin:0 0 0 6px;font-weight:500}
 .tabs .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);color:var(--text-secondary);font-size:12px;font-weight:700;margin-right:7px;vertical-align:1px}
 .tabs [aria-selected=true] .num{background:var(--series-1);color:#fff}
@@ -659,8 +659,8 @@ details.pli[open]>summary::before{transform:rotate(90deg)}details.pli[open]>summ
 .tres-lab{grid-column:1/-1;display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--text-primary)}
 .tres-it{display:inline-flex;align-items:center;gap:6px}.tres-it b{font-variant-numeric:tabular-nums}.tres-it b.pos{color:var(--good-ink)}.tres-it b.neg{color:var(--bad-ink)}
 
-/* en haut : thème et impression */
-.hd-act{display:flex;gap:8px;font-size:14px}
+/* en haut : les actions de la page (08/12/2026) : le calcul (Fichier, Imprimer), puis l'affichage (Valeurs de départ, thème) */
+.hd-act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:14px;margin-left:auto}.hd-act #reset{margin-left:10px}
 /* onglet 4 : réglages de la capacité maximum */
 .capa-set{display:grid;gap:8px;margin-top:14px}
 .capa-res{margin-top:4px;font-size:15px;color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
@@ -781,7 +781,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   body:not(.m-edit) .mres{display:block}
   body:not(.m-edit) .tabs,body:not(.m-edit) .recap,body:not(.m-edit) [role=tabpanel],body:not(.m-edit) .hd-act{display:none!important}
   body.m-edit .m-retour{display:inline-flex}
-  .recap .go-tarif,.recap #imprimer,.recap .fichier{display:none!important}   /* le Résultat fait office de tarif ; pas d'impression depuis un téléphone */
+  .recap .go-tarif,.hd-act #imprimer,.hd-act .fichier{display:none!important}   /* le Résultat fait office de tarif ; pas d'impression depuis un téléphone */
   .recap .m-retour{border:none;background:none;padding:0;font:inherit;font-weight:600;color:var(--series-1);cursor:pointer;min-height:30px}
 }
 .mres{padding:18px 18px 16px;margin-top:14px}
@@ -809,7 +809,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 @media (max-width:600px){
   .hd{gap:6px 10px;position:relative}.hd h1{font-size:18px}.hd-ctx{font-size:13px;padding-right:84px;min-height:36px}
   /* thème et valeurs de départ : l'icône seule, en haut à droite */
-  .hd-act{position:absolute;top:28px;right:0;gap:6px}.hd-act .bl{display:none}
+  .hd-act{position:absolute;top:28px;right:0;gap:6px;flex-wrap:nowrap}.hd-act #reset{margin-left:0}.hd-act .bl{display:none}
   .hd-act button{min-width:36px;min-height:36px;padding:0;font-size:16px;display:inline-grid;place-items:center}
   /* onglets : une barre d'étapes ; l'étape en cours porte son nom court, les autres leur numéro */
   .tabs{mask-image:none;-webkit-mask-image:none;overflow:visible;gap:2px;margin-bottom:12px}
@@ -891,7 +891,10 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
 
 <header class="hd">
   <div class="hd-t"><h1>Combien coûte une heure de vol ?</h1><p class="hd-ctx"><span id="soustitre"></span></p></div>
-  <div class="hd-act no-print"><button id="theme" type="button"></button><button id="reset" type="button" aria-label="Valeurs de départ" title="Valeurs de départ"><span aria-hidden="true">↺</span><span class="bl"> Valeurs de départ</span></button></div>
+  <div class="hd-act no-print"><details class="fichier" id="fichier"><summary>Fichier</summary><div class="menu">
+  <button type="button" id="f-enr">Enregistrer le fichier</button>
+  <button type="button" id="f-ouv">Ouvrir un fichier…</button><input type="file" id="f-in" accept=".json,application/json" hidden>
+  <button type="button" id="f-csv">Exporter pour Excel</button></div></details><button id="imprimer" type="button" title="Imprimer le rapport"><span aria-hidden="true">⎙</span> Imprimer</button><button id="reset" type="button" aria-label="Valeurs de départ" title="Valeurs de départ"><span aria-hidden="true">↺</span><span class="bl"> Valeurs de départ</span></button><button id="theme" type="button"></button></div>
 </header>
 
 
@@ -909,10 +912,7 @@ button:not(.i):not([role=tab]):not(:disabled):active{transform:scale(.97)}
   <div id="mres-body"></div>
   <button type="button" class="mres-mod" id="mres-mod">Modifier les hypothèses</button>
 </section>
-<div class="recap"><button type="button" class="m-retour no-print" id="m-retour">← Résultat</button><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span><details class="fichier no-print" id="fichier"><summary>Fichier</summary><div class="menu">
-  <button type="button" id="f-enr">Enregistrer le fichier</button>
-  <button type="button" id="f-ouv">Ouvrir un fichier…</button><input type="file" id="f-in" accept=".json,application/json" hidden>
-  <button type="button" id="f-csv">Exporter pour Excel</button></div></details><button id="imprimer" type="button" class="no-print">⎙ Imprimer le rapport</button></div>
+<div class="recap"><button type="button" class="m-retour no-print" id="m-retour">← Résultat</button><a class="go-tarif no-print" id="go-tarif" href="#heures-prix" data-tab="heures-prix">Aller au tarif →</a><span class="sp"></span></div>
 
 <!-- ======================= 1. Capital ======================= -->
 <div role="tabpanel" id="p-capital" aria-labelledby="tab-capital" tabindex="0">
